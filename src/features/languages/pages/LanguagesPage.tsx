@@ -16,6 +16,7 @@ import {
   verticalListSortingStrategy,
 } from '@dnd-kit/sortable'
 import {
+  Star,
   AlertTriangle,
   Loader2,
 } from 'lucide-react'
@@ -23,6 +24,8 @@ import { toast } from 'sonner'
 
 import { Card } from '@/shared/components/ui/card'
 import { Button } from '@/shared/components/ui/button'
+import { Switch } from '@/shared/components/ui/switch'
+import { Badge } from '@/shared/components/ui/badge'
 import {
   Table,
   TableHeader,
@@ -45,6 +48,11 @@ import {
 import { languageService } from '../services/languageService'
 import { SortableTableRow } from '../components/SortableTableRow'
 import type { Language } from '../types'
+
+const FLAG_MAP: Record<string, string> = {
+  vi: '🇻🇳',
+  en: '🇬🇧',
+}
 
 export function LanguagesPage() {
   const queryClient = useQueryClient()

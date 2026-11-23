@@ -1,4 +1,5 @@
 import { Edit, Trash2, MoreHorizontal, ExternalLink, ArrowUpDown, BookOpen } from 'lucide-react'
+import type { ColumnDef } from '@tanstack/react-table'
 import { Button } from '@/shared/components/ui/button'
 import { Badge } from '@/shared/components/ui/badge'
 import { Checkbox } from '@/shared/components/ui/checkbox'

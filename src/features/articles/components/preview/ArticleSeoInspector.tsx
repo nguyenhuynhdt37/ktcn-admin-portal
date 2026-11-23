@@ -14,7 +14,7 @@ import {
   AlertCircle,
 } from 'lucide-react'
 import { cn } from '@/lib/utils'
-import type { SeoAnalysis, PreviewLang } from '../hooks/useArticlePreview'
+import type { SeoAnalysis, PreviewLang } from '../../hooks/useArticlePreview'
 
 interface ArticleSeoInspectorProps {
   seoAnalysis: SeoAnalysis

@@ -319,7 +319,10 @@ export function MenuItemCreatePanel({
             onValueChange={(val) => {
               setTargetType(val)
               setTargetId('')
-              setExternalUrl('')
+              setTranslations((prev) => ({
+                vi: { ...prev.vi, external_url: '' },
+                en: { ...prev.en, external_url: '' },
+              }))
             }}
           >
             <SelectTrigger id="create-targetType" className="h-9 text-sm">

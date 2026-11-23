@@ -3,8 +3,8 @@ import { Calendar, User, Eye, Tag, Clock, BookOpen } from 'lucide-react'
 import dayjs from 'dayjs'
 import { cn } from '@/lib/utils'
 import { sanitizeRichHtml } from '@/shared/utils/security'
-import type { Article } from '../types/articles.types'
-import type { DisplayData, PreviewLang } from '../hooks/useArticlePreview'
+import type { Article } from '../../types/articles.types'
+import type { DisplayData, PreviewLang } from '../../hooks/useArticlePreview'
 
 interface ArticlePreviewContentProps {
   article: Article
