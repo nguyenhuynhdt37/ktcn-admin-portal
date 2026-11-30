@@ -7,6 +7,8 @@ RUN npm install -g pnpm@10.11.0
 WORKDIR /app
 
 # Add ARG and ENV for build-time environment variables
+ARG VITE_PUBLIC_SITE_URL=http://localhost:3000
+ENV VITE_PUBLIC_SITE_URL=$VITE_PUBLIC_SITE_URL
 ARG VITE_API_URL
 ENV VITE_API_URL=$VITE_API_URL
 

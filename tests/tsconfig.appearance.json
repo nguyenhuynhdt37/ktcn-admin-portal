@@ -1,0 +1,9 @@
+{
+  "extends": "../tsconfig.app.json",
+  "compilerOptions": { "tsBuildInfoFile": "../node_modules/.tmp/tsconfig.appearance.tsbuildinfo" },
+  "include": [
+    "../src/features/appearance/**/*.ts",
+    "../src/features/appearance/**/*.tsx",
+    "../src/vite-env.d.ts"
+  ]
+}

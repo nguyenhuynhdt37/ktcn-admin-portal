@@ -194,11 +194,15 @@ function SidebarContent({ user, onClose }: SidebarContentProps) {
     { label: 'Chức vụ', href: '/positions', icon: Briefcase, permission: null },
     { label: 'Giảng viên', href: '/teachers', icon: GraduationCap, permission: null },
     
+    ...(isAdmin ? [
+      { type: 'group' as const, label: 'Giao diện' },
+      { label: 'Header & Footer', href: '/appearance/header-footer', icon: Settings, permission: null },
+      { label: 'Cấu hình giao diện', href: '/settings', icon: Settings, permission: null },
+    ] : []),
     { type: 'group', label: 'Hệ thống & AI' },
     { label: 'AI Management Hub', href: '/languages/ai-hub', icon: BrainCircuit, permission: null },
     { label: 'Cấu hình Embedding', href: '/languages/embedding', icon: Fingerprint, permission: null },
     { label: 'Ngôn ngữ', href: '/languages', icon: Languages, permission: null },
-    { label: 'Cấu hình giao diện', href: '/settings', icon: Settings, permission: null },
     { label: 'Thành viên', href: '/users', icon: Users, permission: null },
     { label: 'Nhật ký hoạt động', href: '/audit-logs', icon: FileSpreadsheet, permission: 'menu.audit' },
   ]
@@ -418,10 +422,10 @@ export function AdminLayout() {
                   <User className="mr-2 h-4 w-4" />
                   <span>Hồ sơ cá nhân</span>
                 </DropdownMenuItem>
-                <DropdownMenuItem onClick={() => navigate('/settings')}>
+                {isAdminUser(user) && <DropdownMenuItem onClick={() => navigate('/settings')}>
                   <Settings className="mr-2 h-4 w-4" />
                   <span>Cấu hình hệ thống</span>
-                </DropdownMenuItem>
+                </DropdownMenuItem>}
                 <DropdownMenuItem onClick={() => setIsHelpOpen(true)}>
                   <HelpCircle className="mr-2 h-4 w-4" />
                   <span>Trợ giúp phím tắt</span>

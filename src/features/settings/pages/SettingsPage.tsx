@@ -1,4 +1,6 @@
 import { useEffect, useRef, useState } from 'react'
+import { Link } from 'react-router'
+import { isAdminUser, useAuthStore } from '@/stores/authStore'
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import { useFieldArray, useForm, useWatch } from 'react-hook-form'
 import { z } from 'zod'
@@ -538,6 +540,9 @@ function SettingsFormInner({
               : 'Cấu hình đã đồng bộ. Thay đổi chỉ áp dụng sau khi lưu.'}
           </p>
 
+          <Button asChild variant="outline">
+            <Link to="/appearance/header-footer">Thiết kế Header & Footer cho theme cet-v2</Link>
+          </Button>
           <Tabs value={activeTab} onValueChange={setActiveTab} className="space-y-6">
             <TabsList className="flex h-auto w-full flex-wrap justify-start bg-muted/60 border p-1 rounded-lg">
               <TabsTrigger value="builder" className="text-xs font-semibold cursor-pointer">
@@ -559,6 +564,7 @@ function SettingsFormInner({
             </TabsList>
 
             <TabsContent value="builder">
+              <p className="mb-3 text-sm text-muted-foreground">Tab Footer này chỉ áp dụng cho theme mặc định. Theme cet-v2 sử dụng trình thiết kế Header & Footer riêng ở liên kết phía trên.</p>
               <FooterBuilderEditor
                 history={footerHistory}
                 settings={{ ...initialData, ...formValues } as SiteSettings}
@@ -979,10 +985,10 @@ function SettingsFormInner({
   )
 }
 
-export function SettingsPage() {
+function SettingsPageContent() {
   const queryClient = useQueryClient()
 
-  const { data, isLoading, isError, refetch } = useQuery({
+  const { data, isLoading, isError, error, refetch } = useQuery({
     queryKey: ['site-settings'],
     queryFn: settingService.getSiteSettings,
   })
@@ -1015,15 +1021,18 @@ export function SettingsPage() {
   }
 
   if (isError || !data) {
+    const forbidden = (error as { response?: { status?: number } })?.response?.status === 403
     return (
       <Card className="border-destructive/30 bg-destructive/5 max-w-xl mx-auto mt-10">
         <CardContent className="flex flex-col items-center justify-center p-10 text-center">
           <AlertCircle className="h-10 w-10 text-destructive mb-3" />
           <h3 className="font-semibold text-base text-destructive">
-            Không thể tải cấu hình hệ thống
+            {forbidden ? 'Không có quyền truy cập' : 'Không thể tải cấu hình hệ thống'}
           </h3>
           <p className="text-muted-foreground text-xs mt-1">
-            Vui lòng kiểm tra kết nối đến máy chủ và thử lại.
+            {forbidden
+              ? 'Chỉ quản trị viên được xem và thay đổi cấu hình giao diện.'
+              : 'Vui lòng kiểm tra kết nối đến máy chủ và thử lại.'}
           </p>
           <Button
             variant="outline"
@@ -1047,6 +1056,17 @@ export function SettingsPage() {
       isSaving={saveMutation.isPending}
     />
   )
+}
+
+export function SettingsPage() {
+  const user = useAuthStore((state) => state.user)
+  if (!isAdminUser(user)) return (
+    <div role="alert" className="rounded-md border p-6">
+      <h1 className="text-xl font-semibold">Không có quyền truy cập</h1>
+      <p className="mt-2 text-muted-foreground">Chỉ quản trị viên được xem và thay đổi cấu hình giao diện.</p>
+    </div>
+  )
+  return <SettingsPageContent />
 }
 
 export default SettingsPage

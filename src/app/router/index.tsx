@@ -93,6 +93,7 @@ const ConsultationsPage = lazy(() =>
     default: m.ConsultationsPage,
   }))
 )
+const ChromeBuilderPage = lazy(() => import('@/features/appearance/BuilderPage'))
 const SettingsPage = lazy(() =>
   import('@/features/settings/pages/SettingsPage').then((m) => ({ default: m.SettingsPage }))
 )
@@ -324,6 +325,10 @@ export const router = createBrowserRouter([
       {
         path: 'profile',
         element: withSuspense(<ProfilePage />),
+      },
+      {
+        path: 'appearance/header-footer',
+        element: withSuspense(<ChromeBuilderPage />),
       },
       {
         path: 'settings',
