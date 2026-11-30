@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState } from 'react'
 import { useLayoutHistory } from './useLayoutHistory'
 import { fieldEditKey } from './history'
-import { readBackup, writeBackup, clearBackup } from './backup'
+import { readBackup, writeBackup, clearBackup, syncBackup } from './backup'
 import { describeLayoutIssue } from './validation'
 import { Button } from '@/shared/components/ui/button'
 import { Alert, AlertDescription, AlertTitle } from '@/shared/components/ui/alert'
@@ -68,8 +68,7 @@ export function BuilderSession({
     onDirty(initial.slot, dirty || uploads > 0 || !!busy)
   }, [dirty, uploads, busy, initial.slot, onDirty])
   useEffect(() => {
-    // Invalid fields cannot be restored safely; retain the last valid backup.
-    if (dirty && !recovery) writeBackup(layout, server.revision)
+    syncBackup(layout, server.revision, dirty, !!recovery)
   }, [layout, dirty, recovery, server.revision])
   useEffect(() => {
     const key = (event: KeyboardEvent) => {

@@ -23,7 +23,92 @@ import {
   writeBackup,
   clearBackup,
   backupKey,
+  syncBackup,
 } from '../src/features/appearance/backup.ts'
+
+function memoryStorage() {
+  const values = new Map()
+  return {
+    getItem: (key) => values.get(key) ?? null,
+    setItem: (key, value) => values.set(key, value),
+    removeItem: (key) => values.delete(key),
+  }
+}
+
+for (const slot of ['header', 'footer']) {
+  test(`${slot} backup stays untouched while recovery is pending, even when clean`, () => {
+    const calls = []
+    const storage = {
+      getItem: () => calls.push('get'),
+      setItem: () => calls.push('set'),
+      removeItem: () => calls.push('remove'),
+    }
+    for (const dirty of [false, true]) {
+      syncBackup(defaultLayouts[slot], 9, dirty, true, storage)
+    }
+    assert.deepEqual(calls, [])
+  })
+
+  test(`${slot} dirty valid layout replaces the backup with its current base revision`, () => {
+    const storage = memoryStorage()
+    writeBackup(defaultLayouts[slot], 7, storage)
+    const edited = addBlock(defaultLayouts[slot], defaultLayouts[slot].rows[0].zones[0].id, 'text')
+    syncBackup(edited, 9, true, false, storage)
+    assert.deepEqual(readBackup(slot, storage), { layout: edited, base_revision: 9 })
+  })
+
+  test(`${slot} dirty invalid layout retains the last valid backup`, () => {
+    const storage = memoryStorage()
+    writeBackup(defaultLayouts[slot], 7, storage)
+    const previous = storage.getItem(backupKey(slot))
+    const invalid = { ...defaultLayouts[slot], version: 2 }
+    syncBackup(invalid, 9, true, false, storage)
+    assert.equal(storage.getItem(backupKey(slot)), previous)
+    clearBackup(slot, storage)
+    syncBackup(invalid, 9, true, false, storage)
+    assert.equal(readBackup(slot, storage), null)
+  })
+
+  test(`${slot} clean layout removes only its own backup after a manual revert`, () => {
+    const storage = memoryStorage()
+    for (const layout of Object.values(defaultLayouts)) writeBackup(layout, 7, storage)
+    syncBackup(defaultLayouts[slot], 9, false, false, storage)
+    assert.equal(storage.getItem(backupKey(slot)), null)
+    const other = slot === 'header' ? 'footer' : 'header'
+    assert.deepEqual(readBackup(other, storage), {
+      layout: defaultLayouts[other],
+      base_revision: 7,
+    })
+  })
+
+  test(`${slot} undo to clean removes recovery on reload and redo writes it again`, () => {
+    const storage = memoryStorage()
+    const baseline = JSON.stringify(defaultLayouts[slot])
+    let history = createHistory(defaultLayouts[slot])
+    const edited = addBlock(history.present, history.present.rows[0].zones[0].id, 'text')
+    const sync = () =>
+      syncBackup(history.present, 7, JSON.stringify(history.present) !== baseline, false, storage)
+    history = commitHistory(history, edited)
+    sync()
+    assert.deepEqual(readBackup(slot, storage), { layout: edited, base_revision: 7 })
+    history = undoHistory(history)
+    sync()
+    assert.equal(readBackup(slot, storage), null)
+    history = redoHistory(history)
+    sync()
+    assert.deepEqual(readBackup(slot, storage), { layout: edited, base_revision: 7 })
+  })
+}
+
+test('backup synchronization tolerates unavailable storage when dirty or clean', () => {
+  const denied = () => {
+    throw Error('denied')
+  }
+  const storage = { getItem: denied, setItem: denied, removeItem: denied }
+  for (const dirty of [false, true]) {
+    assert.doesNotThrow(() => syncBackup(defaultLayouts.header, 7, dirty, false, storage))
+  }
+})
 
 test('A4 same-field edits coalesce; pauses, other fields and structural actions form boundaries', () => {
   let state = createHistory(defaultLayouts.header)

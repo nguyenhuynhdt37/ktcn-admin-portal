@@ -36,3 +36,15 @@ export function clearBackup(slot: ChromeSlot, storage?: SessionStore) {
     /* Storage may be disabled. */
   }
 }
+export function syncBackup(
+  layout: ChromeLayout,
+  revision: number,
+  dirty: boolean,
+  recoveryPending: boolean,
+  storage?: SessionStore
+) {
+  if (recoveryPending) return
+  // Invalid fields cannot be restored safely; retain the last valid backup.
+  if (dirty) writeBackup(layout, revision, storage)
+  else clearBackup(layout.slot, storage)
+}
