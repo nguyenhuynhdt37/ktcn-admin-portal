@@ -3,6 +3,7 @@ import { Card, CardContent, CardHeader, CardTitle, CardDescription } from '@/sha
 import { Button } from '@/shared/components/ui/button'
 import { Label } from '@/shared/components/ui/label'
 import { CmsEditor } from '@/shared/components/CmsEditor'
+import { ARTICLE_HTML_SNIPPETS } from '@/shared/components/cms-editor/htmlUtils'
 import { Languages, Loader2, Sparkles } from 'lucide-react'
 import { AiRewriteModal } from './AiRewriteModal'
 
@@ -43,7 +44,9 @@ export function ArticleEditorSection({
         <CardHeader className="pb-3">
           <div className="space-y-1">
             <CardTitle className="text-base font-semibold">Nội dung bài viết</CardTitle>
-            <CardDescription className="text-xs">Soạn thảo chi tiết nội dung hiển thị của bài viết tin tức.</CardDescription>
+            <CardDescription className="text-xs">
+              Hỗ trợ soạn trực quan, kéo thả khối kiểu Gutenberg, chỉnh mã HTML tự do và xem trước chia đôi.
+            </CardDescription>
           </div>
         </CardHeader>
         <CardContent className="space-y-2">
@@ -84,9 +87,12 @@ export function ArticleEditorSection({
             value={content}
             onChange={setContent}
             disabled={disabled}
+            enableBlockBuilder
             placeholder="Viết nội dung bài viết ở đây..."
-            minHeight={300}
-            maxHeight={500}
+            minHeight={340}
+            maxHeight={620}
+            snippets={ARTICLE_HTML_SNIPPETS}
+            ariaLabel={`Mã HTML nội dung bài viết (${lang === 'vi' ? 'Tiếng Việt' : 'English'})`}
           />
           {errors?.content && (
             <p className="text-xs text-destructive font-medium mt-1 animate-fade-in">{errors.content}</p>

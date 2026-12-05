@@ -1,4 +1,4 @@
-import { SEO_CONFIG } from '../constants/seo'
+import { SEO_CONFIG } from '../constants/seo.ts'
 
 /**
  * Decode các thực thể HTML entities (ví dụ: &nbsp;, &lt;, &gt;, &amp;, &#39;, &quot;,...) về văn bản thuần.

@@ -6,7 +6,7 @@ import { toast } from 'sonner'
 
 export const httpClient = axios.create({
   baseURL: env.VITE_API_URL,
-  timeout: 10000,
+  timeout: 20000,
   withCredentials: true,
   headers: {
     'Content-Type': 'application/json',
@@ -86,7 +86,7 @@ httpClient.interceptors.response.use(
           await axios.post(
             `${env.VITE_API_URL}/auth/refresh`,
             {},
-            { withCredentials: true, timeout: 10000 }
+            { withCredentials: true, timeout: 20000 }
           )
 
           processQueue(null)

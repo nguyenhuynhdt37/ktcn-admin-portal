@@ -13,6 +13,7 @@ import { ArticleMediaSection } from './form/ArticleMediaSection'
 import { MyDraftsModal } from './form/MyDraftsModal'
 import { AiGenerateModal } from './form/AiGenerateModal'
 import { useArticleForm } from '../hooks/useArticleForm'
+import { hasMeaningfulHtmlContent } from '../utils/articleFormHelpers'
 import type { ArticleGenerateByIdeaResponse } from '../types/articles.types'
 
 interface ArticleFormProps {
@@ -180,8 +181,7 @@ export function ArticleForm({ articleId, showDraftsFeature = true }: ArticleForm
   }
 
   const onTranslateContentClick = () => {
-    const cleanEnContent = enContent.replace(/<[^>]*>/g, '').trim()
-    if (cleanEnContent) {
+    if (hasMeaningfulHtmlContent(enContent)) {
       setConfirmAction(() => handleTranslateContent)
       setConfirmOpen(true)
     } else {
