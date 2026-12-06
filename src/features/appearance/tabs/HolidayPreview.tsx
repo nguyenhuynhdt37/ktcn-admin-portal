@@ -2,6 +2,7 @@ import { useState } from 'react'
 import logoDhVinh from '@/assets/logo-dhvinh.png'
 import { Monitor, Pause, Play, RotateCcw, Smartphone } from 'lucide-react'
 import { Button } from '@/shared/components/ui/button'
+import { getMediaUrl } from '@/features/articles/utils/media'
 import { SPECIAL_EFFECT_PRESETS, type SettingsFormValues } from './settingsFormSchema'
 
 export function HolidayPreview({
@@ -15,6 +16,10 @@ export function HolidayPreview({
   const [mobile, setMobile] = useState(false)
   const [paused, setPaused] = useState(false)
   const [replay, setReplay] = useState(0)
+  const [failedDecorationUrl, setFailedDecorationUrl] = useState<string | null>(null)
+  const decorationKey = effect.logo_decorations?.[effect.effect_type]
+  const decorationUrl = decorationKey ? getMediaUrl(decorationKey) : null
+  const showCustomDecoration = Boolean(decorationUrl && failedDecorationUrl !== decorationUrl)
   const meta = SPECIAL_EFFECT_PRESETS[effect.effect_type]
   const title =
     (locale === 'vi' ? effect.greeting_title_vi : effect.greeting_title_en).trim() ||
@@ -87,6 +92,7 @@ export function HolidayPreview({
           className={`holiday-site-sample ${mobile ? 'holiday-site-mobile' : ''}`}
           data-holiday-preview={effect.effect_type}
           data-paused={paused}
+          data-custom-decoration={showCustomDecoration}
         >
           {effect.show_greeting_banner && (
             <div
@@ -166,15 +172,28 @@ export function HolidayPreview({
               <span className="holiday-sample-seal" style={{ borderColor: color, color }}>
                 <img src={logoDhVinh} alt="Biểu trưng Đại học Vinh" />
               </span>
-              {effect.effect_type === 'noel' && (
+              {showCustomDecoration && decorationUrl ? (
                 <img
-                  className="holiday-sample-tree"
-                  src="/holiday-art/noel-tree.svg"
+                  key={decorationUrl}
+                  className="holiday-sample-decoration"
+                  src={decorationUrl}
                   alt=""
                   aria-hidden="true"
-                  width="40"
-                  height="56"
+                  width="16"
+                  height="22"
+                  onError={() => setFailedDecorationUrl(decorationUrl)}
                 />
+              ) : (
+                effect.effect_type === 'noel' && (
+                  <img
+                    className="holiday-sample-tree"
+                    src="/holiday-art/noel-tree.svg"
+                    alt=""
+                    aria-hidden="true"
+                    width="40"
+                    height="56"
+                  />
+                )
               )}
             </span>
             <div>

@@ -15,9 +15,16 @@ import type { SpecialEffectType } from '@/features/settings/types'
 import { SPECIAL_EFFECT_PRESETS, type SettingsFormValues } from './settingsFormSchema'
 import { ThemeColorCard, useResolvedThemeHex } from './ThemeColorCard'
 import { HolidayPreview } from './HolidayPreview'
+import { ImageUploadBox } from '../ImageUploadBox'
 import './holiday-studio.css'
 
-export function ThemeEffectsTab({ form }: { form: UseFormReturn<SettingsFormValues> }) {
+export function ThemeEffectsTab({
+  form,
+  onUploadStateChange,
+}: {
+  form: UseFormReturn<SettingsFormValues>
+  onUploadStateChange?: (busy: boolean) => void
+}) {
   const fx = useWatch({ control: form.control, name: 'special_effect' })
   const color = useResolvedThemeHex(form)
   const meta = SPECIAL_EFFECT_PRESETS[fx.effect_type]
@@ -89,6 +96,36 @@ export function ThemeEffectsTab({ form }: { form: UseFormReturn<SettingsFormValu
                 </button>
               ))}
             </div>
+          </section>
+          <section className="holiday-section" aria-labelledby="holiday-decoration-title">
+            <span className="holiday-eyebrow">ẢNH THIẾT KẾ THEO CHỦ ĐỀ</span>
+            <h3 id="holiday-decoration-title" className="mt-2">
+              Ảnh trang trí góc logo
+            </h3>
+            <p className="holiday-section-subtitle">
+              Ảnh riêng cho {meta.label}. Đổi chủ đề để tải ảnh khác; logo trường được giữ nguyên.
+            </p>
+            <FormField
+              control={form.control}
+              name={`special_effect.logo_decorations.${fx.effect_type}`}
+              render={({ field }) => (
+                <FormItem className="mt-4">
+                  <ImageUploadBox
+                    key={fx.effect_type}
+                    label={`Ảnh trang trí ${meta.label}`}
+                    uploadLabel="Tải ảnh trang trí"
+                    description="Ưu tiên PNG nền trong suốt (tối đa 10 MB). Dùng mặc định để trở về mẫu có sẵn."
+                    value={field.value}
+                    onChange={field.onChange}
+                    onUploadStateChange={onUploadStateChange}
+                  />
+                  <FormMessage />
+                </FormItem>
+              )}
+            />
+            <p className="mt-3 text-xs text-muted-foreground">
+              Ảnh chỉ xuất hiện trên website sau khi lưu cấu hình.
+            </p>
           </section>
           <section className="holiday-section" aria-labelledby="holiday-mode-title">
             <span className="holiday-eyebrow">02 / CHỌN THỜI ĐIỂM</span>

@@ -8,6 +8,21 @@ local SVG artwork is included in both applications; no third-party image request
 or uploaded markup are required. The admin preview is an illustration, not an iframe
 of the full public website; changes are only persisted by the existing save action.
 
+## Custom logo decorations
+In the holiday tab, choose a theme and use **Tải ảnh trang trí** in **Ảnh trang trí góc logo**.
+The existing media uploader accepts images up to 10 MB; transparent PNG is recommended.
+Each theme retains its own image. Use **Dùng mặc định** to clear the selected theme's
+custom image, then **Lưu cấu hình** to apply it. The main school logo is unaffected.
+Admin preview updates before save. Public custom ornaments preload before replacing
+built-ins, and fall back to built-ins if the image cannot load. Dismissing an effect
+removes its custom CSS decoration too.
+
+The optional `special_effect.logo_decorations` map has only `tet`, `noel`,
+`teachers_day`, `celebration` keys, with raw media object keys or null values. Backend
+and clients reject URLs, controls, traversal and CSS syntax. A full map replaces the
+map, `{}` clears all, and omission by an older client preserves stored images.
+Settings remain in the existing JSON column; no migration is required.
+
 ## Behavior and boundaries
 - Keep off/manual/scheduled API values. A scheduled campaign needs at least one real
   ISO calendar date or automatic holiday detection. Dates use Vietnam time.
@@ -36,13 +51,13 @@ of the full public website; changes are only persisted by the existing save acti
   versions. Preserve the existing UTF-16 layout contract after the migration.
 
 ## Verified
-- Admin: all 50 Node tests pass; appearance TypeScript check and changed-file ESLint
+- Admin: all 52 Node tests pass; appearance TypeScript check and changed-file ESLint
   pass; production build passes.
-- Website: all 73 Node tests pass, including live route/redirect smoke tests against
+- Website: all 77 Node tests pass, including live route/redirect smoke tests against
   local Next.js; TypeScript, changed-file ESLint and production build pass.
 - Backend: 453 selected builder/schema/sanitizer tests pass, including HTTP 422 checks
   against the actual settings router without connecting to a database.
-- Backend offline security suite: 152 tests pass with --confcutdir=tests/security.
+- Backend offline security suite: 220 tests pass with --confcutdir=tests/security.
 - pnpm audit: zero advisories in both applications after lockfile updates.
 - Browser: verified compact greeting, logo decoration, snow/blossom particles, marquee hover/focus,
   dismissal cleanup and theme changes. Long greeting text does not cause horizontal

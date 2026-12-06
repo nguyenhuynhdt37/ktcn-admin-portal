@@ -33,6 +33,7 @@ export interface SpecialEffectConfig {
   greeting_message_en: string
   start_date: string | null
   end_date: string | null
+  logo_decorations?: Partial<Record<SpecialEffectType, string | null>>
 }
 
 export interface FooterLinkItem {

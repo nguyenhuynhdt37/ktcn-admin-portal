@@ -267,7 +267,7 @@ function AppearanceWorkspace({
                 forceMount
                 className="data-[state=inactive]:hidden"
               >
-                <ThemeEffectsTab form={form} />
+                <ThemeEffectsTab form={form} onUploadStateChange={onUploadStateChange} />
               </TabsContent>
 
               <TabsContent value="branding" forceMount className="data-[state=inactive]:hidden">

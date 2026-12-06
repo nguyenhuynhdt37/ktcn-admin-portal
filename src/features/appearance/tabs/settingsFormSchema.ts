@@ -112,6 +112,24 @@ function isCalendarDate(value: string): boolean {
   return Number.isFinite(date.getTime()) && date.toISOString().slice(0, 10) === value
 }
 
+const decorationKeySchema = z
+  .string()
+  // Check controls before trimming so pasted newline/tab values are not normalized into valid keys.
+  // eslint-disable-next-line no-control-regex
+  .refine((value) => !/[\x00-\x1f\x7f]/.test(value), 'Ảnh trang trí không hợp lệ')
+  .transform((value) => value.trim())
+  .refine(
+    (value) =>
+      value.length <= 512 &&
+      (!value ||
+        (/^[A-Za-z0-9._/-]+$/.test(value) &&
+          !value.startsWith('/') &&
+          !value.split('/').some((part) => ['', '.', '..'].includes(part)))),
+    'Ảnh trang trí không hợp lệ'
+  )
+  .transform((value) => value || null)
+  .nullable()
+
 const specialEffectSchema = z
   .object({
     mode: z.enum(['off', 'manual', 'scheduled']),
@@ -126,6 +144,15 @@ const specialEffectSchema = z
     greeting_message_en: z.string().max(500),
     start_date: z.string().refine(isCalendarDate, 'Chọn ngày hợp lệ (YYYY-MM-DD)').nullable(),
     end_date: z.string().refine(isCalendarDate, 'Chọn ngày hợp lệ (YYYY-MM-DD)').nullable(),
+    logo_decorations: z
+      .object({
+        tet: decorationKeySchema.optional(),
+        noel: decorationKeySchema.optional(),
+        teachers_day: decorationKeySchema.optional(),
+        celebration: decorationKeySchema.optional(),
+      })
+      .strict()
+      .optional(),
   })
   .refine(
     (val) => val.mode !== 'scheduled' || val.auto_holiday || !!val.start_date || !!val.end_date,
@@ -197,6 +224,7 @@ export function defaultSpecialEffect(): SpecialEffectConfig {
     greeting_message_en: '',
     start_date: null,
     end_date: null,
+    logo_decorations: {},
   }
 }
 
@@ -211,6 +239,7 @@ export function toSettingsFormDefaults(data: SiteSettings): SettingsFormValues {
       ...fx,
       start_date: fx.start_date || null,
       end_date: fx.end_date || null,
+      logo_decorations: { ...fx.logo_decorations },
     },
     header_logo_width: data.header_logo_width || 320,
     header_logo_height: data.header_logo_height || 56,

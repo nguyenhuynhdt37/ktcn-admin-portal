@@ -4,10 +4,12 @@ import { toast } from 'sonner'
 import { Button } from '@/shared/components/ui/button'
 import { getMediaUrl } from '@/features/articles/utils/media'
 import { settingService } from '@/features/settings/services/settingService'
+import { validateImageFile } from '@/shared/utils/security'
 
 interface ImageUploadBoxProps {
   label: string
   description: string
+  uploadLabel?: string
   value: string | null | undefined
   onChange: (key: string | null) => void
   disabled?: boolean
@@ -17,6 +19,7 @@ interface ImageUploadBoxProps {
 export function ImageUploadBox({
   label,
   description,
+  uploadLabel = 'Nhấn để tải ảnh lên',
   value,
   onChange,
   disabled,
@@ -31,8 +34,9 @@ export function ImageUploadBox({
   const handleFileChange = async (e: React.ChangeEvent<HTMLInputElement>) => {
     const file = e.target.files?.[0]
     if (!file) return
-    if (!file.type.startsWith('image/') || file.size > 10 * 1024 * 1024) {
-      toast.error('Chọn ảnh có dung lượng tối đa 10 MB.')
+    const error = validateImageFile(file, { maxSizeMb: 10, allowSvg: true })
+    if (error) {
+      toast.error(error)
       e.target.value = ''
       return
     }
@@ -111,7 +115,7 @@ export function ImageUploadBox({
         ) : (
           <div className="flex flex-col items-center gap-1.5 text-muted-foreground text-center p-3">
             <Upload className="h-5 w-5 text-primary/70" />
-            <span className="text-xs font-medium text-foreground">Nhấn để tải ảnh lên</span>
+            <span className="text-xs font-medium text-foreground">{uploadLabel}</span>
             <span className="text-[10px]">PNG, JPG, WebP hoặc SVG nền trong suốt</span>
           </div>
         )}
