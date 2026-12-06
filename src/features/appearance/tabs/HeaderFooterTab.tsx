@@ -6,13 +6,15 @@ import { Skeleton } from '@/shared/components/ui/skeleton'
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/shared/components/ui/tabs'
 import { BuilderSession } from '../BuilderSession'
 import { chromeError, chromeService } from '../service'
-import type { ChromeSlot } from '../types'
+import type { ChromeContactInfo, ChromeSlot } from '../types'
 
 function SlotPane({
+  contactInfo,
   slot,
   active,
   onDirty,
 }: {
+  contactInfo: ChromeContactInfo
   slot: ChromeSlot
   active: boolean
   onDirty: (slot: ChromeSlot, dirty: boolean) => void
@@ -55,14 +57,23 @@ function SlotPane({
     )
   }
 
-  return <BuilderSession initial={query.data} active={active} onDirty={onDirty} />
+  return (
+    <BuilderSession
+      initial={query.data}
+      active={active}
+      onDirty={onDirty}
+      contactInfo={contactInfo}
+    />
+  )
 }
 
 export function HeaderFooterTab({
+  contactInfo,
   isPageTabActive,
   dirty,
   onDirty,
 }: {
+  contactInfo: ChromeContactInfo
   isPageTabActive: boolean
   dirty: { header: boolean; footer: boolean }
   onDirty: (slot: ChromeSlot, value: boolean) => void
@@ -81,7 +92,12 @@ export function HeaderFooterTab({
       </TabsList>
       {(['header', 'footer'] as const).map((item) => (
         <TabsContent key={item} value={item} forceMount className="data-[state=inactive]:hidden">
-          <SlotPane slot={item} active={isPageTabActive && slot === item} onDirty={onDirty} />
+          <SlotPane
+            slot={item}
+            active={isPageTabActive && slot === item}
+            onDirty={onDirty}
+            contactInfo={contactInfo}
+          />
         </TabsContent>
       ))}
     </Tabs>

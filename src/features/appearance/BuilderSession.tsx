@@ -58,7 +58,11 @@ function Segmented<T extends string | number>({
   options: { value: T; label: string; icon?: LucideIcon; text?: string }[]
 }) {
   return (
-    <div role="radiogroup" aria-label={label} className="flex items-center rounded-md bg-muted p-0.5">
+    <div
+      role="radiogroup"
+      aria-label={label}
+      className="flex items-center rounded-md bg-muted p-0.5"
+    >
       {options.map((option, index) => {
         const Icon = option.icon
         const selected = option.value === value
@@ -71,12 +75,22 @@ function Segmented<T extends string | number>({
             tabIndex={selected ? 0 : -1}
             onKeyDown={(event) => {
               const key = event.key
-              if (!['ArrowLeft', 'ArrowRight', 'ArrowUp', 'ArrowDown', 'Home', 'End'].includes(key)) return
+              if (!['ArrowLeft', 'ArrowRight', 'ArrowUp', 'ArrowDown', 'Home', 'End'].includes(key))
+                return
               event.preventDefault()
-              const next = key === 'Home' ? 0 : key === 'End' ? options.length - 1 :
-                (index + (key === 'ArrowLeft' || key === 'ArrowUp' ? -1 : 1) + options.length) % options.length
+              const next =
+                key === 'Home'
+                  ? 0
+                  : key === 'End'
+                    ? options.length - 1
+                    : (index +
+                        (key === 'ArrowLeft' || key === 'ArrowUp' ? -1 : 1) +
+                        options.length) %
+                      options.length
               onChange(options[next].value)
-              event.currentTarget.parentElement?.querySelectorAll<HTMLButtonElement>('button')[next]?.focus()
+              event.currentTarget.parentElement
+                ?.querySelectorAll<HTMLButtonElement>('button')
+                [next]?.focus()
             }}
             aria-label={option.label}
             title={option.label}
@@ -94,13 +108,15 @@ function Segmented<T extends string | number>({
     </div>
   )
 }
-import type { ChromeLayout, ChromeSlot, ChromeState } from './types'
+import type { ChromeContactInfo, ChromeLayout, ChromeSlot, ChromeState } from './types'
 
 export function BuilderSession({
+  contactInfo,
   initial,
   active,
   onDirty,
 }: {
+  contactInfo?: ChromeContactInfo
   initial: ChromeState
   active: boolean
   onDirty: (slot: ChromeSlot, dirty: boolean) => void
@@ -444,7 +460,9 @@ export function BuilderSession({
           />
           {busy ? 'Đang xử lý…' : status || (dirty ? 'Chưa lưu' : 'Đã lưu')}
           {' · '}
-          {server.published_version ? `Đang công khai v${server.published_version}` : 'Chưa xuất bản'}
+          {server.published_version
+            ? `Đang công khai v${server.published_version}`
+            : 'Chưa xuất bản'}
         </span>
         <DropdownMenu>
           <DropdownMenuTrigger asChild>
@@ -593,6 +611,8 @@ export function BuilderSession({
           }
           inspector={
             <Inspector
+              contactInfo={contactInfo}
+              locale={locale}
               layout={layout}
               selection={selection}
               onChange={(next) => change(next, undefined, undefined, fieldEditKey(layout, next))}

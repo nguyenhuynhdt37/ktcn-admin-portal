@@ -5,7 +5,7 @@ import { Button } from '@/shared/components/ui/button'
 import { Input } from '@/shared/components/ui/input'
 import { Switch } from '@/shared/components/ui/switch'
 import { blockLabels, findBlock, rowLabels, zones } from './operations'
-import type { ChromeBlock, ChromeLayout } from './types'
+import type { ChromeBlock, ChromeContactInfo, ChromeLayout } from './types'
 import { isChromeUrl } from './schema'
 
 function UrlField({
@@ -110,17 +110,26 @@ const sources: Record<ChromeBlock['source'], string> = {
   footer_menu: 'Menu footer',
 }
 function BlockFields({
+  contactInfo,
+  locale,
   layout,
   id,
   onPatch,
   onUploadStateChange,
 }: {
+  contactInfo?: ChromeContactInfo
+  locale: 'vi' | 'en'
   layout: ChromeLayout
   id: string
   onPatch: (values: Partial<ChromeBlock>) => void
   onUploadStateChange: (busy: boolean) => void
 }) {
   const { block: b, row, zone } = findBlock(layout, id)!
+  const contactValue = (key: ChromeBlock['contact_items'][number]) => {
+    const field =
+      key === 'address' ? (`address_${locale}` as const) : key === 'facebook' ? 'facebook_url' : key
+    return contactInfo?.[field]?.trim() || ''
+  }
   const title =
     ['brand', 'search', 'link', 'button', 'links', 'text'].includes(b.type) ||
     (b.type === 'contact' && layout.slot === 'footer')
@@ -252,43 +261,54 @@ function BlockFields({
       {b.type === 'contact' && (
         <fieldset className="flex flex-col gap-2">
           <legend className="mb-2 text-sm font-medium">Thông tin liên hệ (theo thứ tự)</legend>
+          <p className="text-xs text-muted-foreground">
+            Giá trị lấy từ mục Liên hệ, Lối tắt & Bản quyền. Bản chỉnh sửa chưa lưu cũng hiển thị
+            tại đây.
+          </p>
           {b.contact_items.map((key, index) => (
-            <div key={key} className="flex flex-wrap items-center gap-1 text-sm">
-              <span className="flex-1">{contacts[key]}</span>
-              <Button
-                variant="outline"
-                size="sm"
-                disabled={!index}
-                aria-label={`Đưa ${contacts[key]} lên`}
-                onClick={() => {
-                  const items = [...b.contact_items]
-                  ;[items[index - 1], items[index]] = [items[index], items[index - 1]]
-                  onPatch({ contact_items: items })
-                }}
-              >
-                ↑
-              </Button>
-              <Button
-                variant="outline"
-                size="sm"
-                disabled={index === b.contact_items.length - 1}
-                aria-label={`Đưa ${contacts[key]} xuống`}
-                onClick={() => {
-                  const items = [...b.contact_items]
-                  ;[items[index], items[index + 1]] = [items[index + 1], items[index]]
-                  onPatch({ contact_items: items })
-                }}
-              >
-                ↓
-              </Button>
-              <Button
-                variant="ghost"
-                size="sm"
-                aria-label={`Bỏ ${contacts[key]}`}
-                onClick={() => onPatch({ contact_items: b.contact_items.filter((k) => k !== key) })}
-              >
-                Bỏ
-              </Button>
+            <div key={key} className="rounded-md border bg-muted/10 p-2 text-sm">
+              <div className="flex items-center gap-1">
+                <span className="min-w-0 flex-1 font-medium">{contacts[key]}</span>
+                <Button
+                  variant="outline"
+                  size="sm"
+                  disabled={!index}
+                  aria-label={`Đưa ${contacts[key]} lên`}
+                  onClick={() => {
+                    const items = [...b.contact_items]
+                    ;[items[index - 1], items[index]] = [items[index], items[index - 1]]
+                    onPatch({ contact_items: items })
+                  }}
+                >
+                  ↑
+                </Button>
+                <Button
+                  variant="outline"
+                  size="sm"
+                  disabled={index === b.contact_items.length - 1}
+                  aria-label={`Đưa ${contacts[key]} xuống`}
+                  onClick={() => {
+                    const items = [...b.contact_items]
+                    ;[items[index], items[index + 1]] = [items[index + 1], items[index]]
+                    onPatch({ contact_items: items })
+                  }}
+                >
+                  ↓
+                </Button>
+                <Button
+                  variant="ghost"
+                  size="sm"
+                  aria-label={`Bỏ ${contacts[key]}`}
+                  onClick={() =>
+                    onPatch({ contact_items: b.contact_items.filter((k) => k !== key) })
+                  }
+                >
+                  Bỏ
+                </Button>
+              </div>
+              <p className="mt-1 break-words text-xs text-muted-foreground [overflow-wrap:anywhere]">
+                {contactValue(key) || 'Chưa có thông tin — chưa hiển thị trên website.'}
+              </p>
             </div>
           ))}
           <Field label="Thêm thông tin">
@@ -312,7 +332,9 @@ function BlockFields({
                 )
                 .map(([key, label]) => (
                   <option key={key} value={key}>
-                    {label}
+                    {label} —{' '}
+                    {contactValue(key as ChromeBlock['contact_items'][number]) ||
+                      'Chưa có thông tin'}
                   </option>
                 ))}
             </select>
@@ -501,11 +523,15 @@ function BlockFields({
   )
 }
 export function Inspector({
+  contactInfo,
+  locale = 'vi',
   layout,
   selection,
   onChange,
   onUploadStateChange,
 }: {
+  contactInfo?: ChromeContactInfo
+  locale?: 'vi' | 'en'
   layout: ChromeLayout
   selection: string | null
   onChange: (layout: ChromeLayout) => void
@@ -517,6 +543,8 @@ export function Inspector({
   if (entry)
     return (
       <BlockFields
+        contactInfo={contactInfo}
+        locale={locale}
         layout={layout}
         id={entry.block.id}
         onUploadStateChange={onUploadStateChange}

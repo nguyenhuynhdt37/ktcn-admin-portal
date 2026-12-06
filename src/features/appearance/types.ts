@@ -1,5 +1,10 @@
 import { z } from 'zod'
 import { chromeLayoutSchema } from './schema.ts'
+import type { SiteSettings } from '@/features/settings/types'
+export type ChromeContactInfo = Pick<
+  SiteSettings,
+  'address_vi' | 'address_en' | 'phone' | 'email' | 'website' | 'facebook_url'
+>
 export type { ChromeBlock, ChromeLayout, ChromeRow, ChromeSlot } from './schema'
 export type { ChromeZone, BlockType, RowKind } from './operations'
 export const chromeStateSchema = z

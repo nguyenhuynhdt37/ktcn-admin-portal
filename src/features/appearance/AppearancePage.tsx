@@ -1,7 +1,7 @@
 import { useCallback, useEffect, useRef, useState } from 'react'
 import { useSearchParams } from 'react-router'
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
-import { useForm } from 'react-hook-form'
+import { useForm, useWatch } from 'react-hook-form'
 import { zodResolver } from '@hookform/resolvers/zod'
 import {
   AlertCircle,
@@ -68,6 +68,10 @@ function AppearanceWorkspace({
   const form = useForm<SettingsFormValues>({
     resolver: zodResolver(siteSettingsSchema),
     defaultValues: toSettingsFormDefaults(initialSettings),
+  })
+  const [address_vi, address_en, phone, email, website, facebook_url] = useWatch({
+    control: form.control,
+    name: ['address_vi', 'address_en', 'phone', 'email', 'website', 'facebook_url'],
   })
 
   const onChromeDirty = useCallback(
@@ -213,11 +217,17 @@ function AppearanceWorkspace({
 
       <Tabs value={activeTab} onValueChange={handleTabChange} className="space-y-5">
         <TabsList className="flex h-auto w-full flex-wrap justify-start rounded-lg border bg-muted/60 p-1">
-          <TabsTrigger value="header-footer" className="gap-1.5 text-xs font-semibold cursor-pointer">
+          <TabsTrigger
+            value="header-footer"
+            className="gap-1.5 text-xs font-semibold cursor-pointer"
+          >
             <LayoutTemplate className="h-3.5 w-3.5" />
             Header & Footer{chromeDirty.header || chromeDirty.footer ? ' *' : ''}
           </TabsTrigger>
-          <TabsTrigger value="theme-effects" className="gap-1.5 text-xs font-semibold cursor-pointer">
+          <TabsTrigger
+            value="theme-effects"
+            className="gap-1.5 text-xs font-semibold cursor-pointer"
+          >
             <Palette className="h-3.5 w-3.5" />
             Màu sắc & Hiệu ứng ngày lễ
           </TabsTrigger>
@@ -225,18 +235,18 @@ function AppearanceWorkspace({
             <ImageIcon className="h-3.5 w-3.5" />
             Logo & Nhận diện
           </TabsTrigger>
-          <TabsTrigger value="contact-links" className="gap-1.5 text-xs font-semibold cursor-pointer">
+          <TabsTrigger
+            value="contact-links"
+            className="gap-1.5 text-xs font-semibold cursor-pointer"
+          >
             <Link2 className="h-3.5 w-3.5" />
             Liên hệ, Lối tắt & Bản quyền
           </TabsTrigger>
         </TabsList>
 
-        <TabsContent
-          value="header-footer"
-          forceMount
-          className="data-[state=inactive]:hidden"
-        >
+        <TabsContent value="header-footer" forceMount className="data-[state=inactive]:hidden">
           <HeaderFooterTab
+            contactInfo={{ address_vi, address_en, phone, email, website, facebook_url }}
             isPageTabActive={activeTab === 'header-footer'}
             dirty={chromeDirty}
             onDirty={onChromeDirty}
