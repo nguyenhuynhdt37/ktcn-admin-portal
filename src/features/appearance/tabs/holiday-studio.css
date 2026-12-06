@@ -222,69 +222,45 @@
 .holiday-site-mobile {
   max-width: 300px;
 }
+/* The greeting stays compact; decoration surrounds the logo and page. */
 .holiday-scene {
   position: relative;
-  isolation: isolate;
-  overflow: hidden;
-  min-height: 205px;
-  display: flex;
-  align-items: center;
-  background: #6d1424;
-  color: #fff9e9;
+  background: #fff9ec;
+  color: #634925;
 }
 .holiday-scene-noel {
-  background: #123c37;
-  color: #fff7de;
+  background: #eff6f5;
+  color: #244d48;
 }
 .holiday-scene-teachers_day {
-  background: #f8eddb;
-  color: #653a28;
-}
-.holiday-scene-celebration {
-  background: #122b4a;
-  color: #fff0c4;
-}
-.holiday-scene-art {
-  position: absolute;
-  inset: 0;
-  width: 100%;
-  height: 100%;
-  object-fit: cover;
-  z-index: -1;
+  background: #fff5ef;
+  color: #694232;
 }
 .holiday-scene-copy {
-  padding: 26px 24px;
-  max-width: 76%;
+  padding: 10px 14px;
   position: relative;
   z-index: 1;
 }
 .holiday-scene-copy > span {
-  font-size: 8px;
-  letter-spacing: 0.13em;
-  display: block;
-  margin-bottom: 12px;
-  opacity: 0.8;
+  display: none;
 }
 .holiday-scene-copy strong {
-  font-family: Georgia, serif;
-  font-size: 25px;
-  line-height: 1.17;
+  font:
+    600 11px/1.5 system-ui,
+    sans-serif;
   display: block;
-  text-wrap: balance;
-  font-weight: 500;
+  overflow-wrap: anywhere;
+}
+.holiday-scene-copy summary {
+  font-size: 9px;
+  text-decoration: underline;
+  cursor: pointer;
+  margin-top: 4px;
 }
 .holiday-scene-copy p {
   font-size: 10px;
-  line-height: 1.65;
-  margin-top: 10px;
-  opacity: 0.9;
-}
-.holiday-site-mobile .holiday-scene-copy {
-  max-width: 85%;
-  padding: 24px 16px;
-}
-.holiday-site-mobile .holiday-scene-copy strong {
-  font-size: 22px;
+  line-height: 1.6;
+  margin-top: 8px;
 }
 .holiday-sample-header {
   padding: 17px 14px;
@@ -367,31 +343,28 @@
   inset: 0;
   overflow: hidden;
   pointer-events: none;
+  z-index: 2;
 }
 .holiday-scene-sparks i {
   position: absolute;
-  top: -10px;
-  width: 5px;
-  height: 7px;
-  background: #f6cd78;
-  border-radius: 80% 10%;
-  animation: studio-fall 8s linear infinite;
+  top: -12px;
+  color: #c9788a;
+  font: normal 12px/1 system-ui;
+  animation: studio-fall 10s linear infinite;
+  opacity: 0.55;
 }
-.holiday-scene-noel .holiday-scene-sparks i {
-  background: #fff;
-  border-radius: 50%;
-  width: 3px;
-  height: 3px;
+[data-holiday-preview='noel'] .holiday-scene-sparks i {
+  color: #b2d5e5;
 }
-.holiday-scene-teachers_day .holiday-scene-sparks i {
-  background: #c97870;
+[data-holiday-preview='celebration'] .holiday-scene-sparks i {
+  color: #c19c4d;
 }
-.holiday-scene[data-paused='true'] .holiday-scene-sparks i {
+[data-paused='true'] .holiday-scene-sparks i {
   animation-play-state: paused;
 }
 @keyframes studio-fall {
   to {
-    transform: translate(20px, 240px) rotate(160deg);
+    transform: translate(20px, 600px) rotate(160deg);
   }
 }
 @media (max-width: 1100px) {
@@ -425,9 +398,6 @@
   .holiday-preview-stage {
     padding: 12px;
   }
-  .holiday-scene-copy {
-    padding: 22px 16px;
-  }
 }
 @media (prefers-reduced-motion: reduce) {
   .holiday-scene-sparks {
@@ -437,4 +407,66 @@
   .holiday-theme {
     transition: none;
   }
+}
+
+.holiday-site-sample {
+  position: relative;
+}
+.holiday-sample-seal {
+  position: relative;
+  animation: studio-logo 5s ease-in-out infinite;
+  border: 0;
+  outline: 1px solid #be9c5c70;
+  outline-offset: 3px;
+}
+.holiday-sample-seal img {
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+}
+[data-holiday-preview='noel'] .holiday-sample-seal:after {
+  content: '❄' / '';
+  color: #7daac1;
+  position: absolute;
+  right: -8px;
+  top: -6px;
+  font-size: 15px;
+}
+[data-holiday-preview='tet'] .holiday-sample-seal:after {
+  content: '✿' / '';
+  color: #c56a86;
+  position: absolute;
+  right: -8px;
+  top: -6px;
+  font-size: 15px;
+}
+[data-holiday-preview='celebration'] .holiday-sample-seal:after {
+  content: '✦' / '';
+  color: #bd974c;
+  position: absolute;
+  right: -8px;
+  top: -6px;
+  font-size: 15px;
+}
+[data-paused='true'] .holiday-sample-seal {
+  animation-play-state: paused;
+}
+@keyframes studio-logo {
+  50% {
+    box-shadow: 0 0 8px #c19c4d50;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .holiday-sample-seal {
+    animation: none;
+  }
+}
+
+[data-holiday-preview='teachers_day'] .holiday-sample-seal:after {
+  content: '✿' / '';
+  color: #b78353;
+  position: absolute;
+  right: -8px;
+  top: -6px;
+  font-size: 15px;
 }

@@ -1,7 +1,9 @@
 # Appearance Studio — 2026-12-07
 
-The holiday tab now provides an illustrated four-theme library, VI/EN preview,
-mobile/desktop composition, pause/replay, scheduling and greeting controls. Original
+The holiday tab provides a four-theme library, VI/EN preview,
+mobile/desktop composition, pause/replay, scheduling and greeting controls. The public
+greeting is now a compact strip, with an expandable message and themed logo/background
+decoration (snowflakes, blossoms or stars). Original
 local SVG artwork is included in both applications; no third-party image requests
 or uploaded markup are required. The admin preview is an illustration, not an iframe
 of the full public website; changes are only persisted by the existing save action.
@@ -12,9 +14,12 @@ of the full public website; changes are only persisted by the existing save acti
 - Automatic holidays use their own greetings, including after an old campaign ends.
 - Public effects honor reduced-motion; animations pause while the tab is hidden.
   Visitors can pause or dismiss; dismissal is scoped to day and campaign content.
-- Fireworks load lazily, have no sound, stop after the opening sequence and clean up.
-  Failed animation imports do not break the page. Artwork has empty alt text and
-  decorative layers do not intercept pointer events.
+- Holiday particles are bounded (14 subtle / 24 normal), silent and pointer-transparent.
+  Logo ornaments are hidden from assistive technology. Expanding the greeting uses
+  normal page flow so long messages stay within small screens.
+- Contact blocks in the Header/Footer inspector show current values from the shared
+  settings form, including unsaved edits. Available items show their values; blank
+  values explain that they will not appear on the website. Address follows preview locale.
 - Header/Footer palettes support Vietnamese searches without diacritics. Device,
   language and mode radio controls support arrows/Home/End. A bounded hello/ready
   handshake recovers missed startup messages without wildcard origins or changing CSP.
@@ -32,17 +37,24 @@ of the full public website; changes are only persisted by the existing save acti
   against the actual settings router without connecting to a database.
 - Backend offline security suite: 152 tests pass with --confcutdir=tests/security.
 - pnpm audit: zero advisories in both applications after lockfile updates.
-- Browser: inspected illustrated studio at desktop and 390px (no horizontal overflow),
-  theme selection, English preview and pause; public illustration loads and pause/dismiss
-  work. Header and Footer iframe previews connect locally, selecting a block opens the
-  inspector, and Footer English at 390px renders successfully. No remote save/publish.
+- Browser: verified compact greeting, logo decoration, snow/blossom particles, pause,
+  dismissal cleanup and theme changes. Long expanded messages do not cause horizontal
+  overflow at 320/768/1024/1440px. Admin contact inspector shows the public phone/email
+  values and reordering retains each value. Local test harnesses are excluded.
+- Live TEST API: all six faculty accounts and the school collaborator logged in,
+  created/edited/read their own articles, published via PUT, unpublished and deleted
+  test articles. Cross-scope reads returned 403, sanitizer removed scripts, all seven
+  articles were cleaned up (204). This run used status DRAFT with is_draft false;
+  private drafts are a separate authorization case covered by backend regression tests.
+- Claude Code performed an independent read-only review. Findings about temporary
+  routes, greeting overflow, accessible logo ornaments and preview parity were addressed.
 
 ## Existing limitations
 Admin full-project TypeScript still reports 79 errors outside the changed appearance
 and editor files. The scoped appearance check is clean. Do not treat the Vite build
 as a full-project typecheck. Existing production bundle size warnings remain.
 Automatic lunar New Year windows are currently listed through 2030; later campaigns
-can use explicit dates. No server deployment is included in this change.
+can use explicit dates. Pushing dev triggers deployment to TEST; main is reserved for production.
 
 ## Commands
 Admin: `node --experimental-strip-types --test tests/*.test.mjs`,

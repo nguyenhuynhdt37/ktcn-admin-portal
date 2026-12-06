@@ -222,7 +222,7 @@ export function ThemeEffectsTab({ form }: { form: UseFormReturn<SettingsFormValu
                   [
                     'show_greeting_banner',
                     'Hiển thị lời chúc',
-                    'Dải minh họa phía trên Header, có nút tạm dừng và đóng.',
+                    'Dòng thông báo gọn. Logo và nền có trang trí riêng theo ngày lễ.',
                   ],
                 ] as const
               ).map(([name, label, help]) => (

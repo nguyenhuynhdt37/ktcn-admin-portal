@@ -1,4 +1,5 @@
 import { useState } from 'react'
+import logoDhVinh from '@/assets/logo-dhvinh.png'
 import { Monitor, Pause, Play, RotateCcw, Smartphone } from 'lucide-react'
 import { Button } from '@/shared/components/ui/button'
 import { SPECIAL_EFFECT_PRESETS, type SettingsFormValues } from './settingsFormSchema'
@@ -82,42 +83,43 @@ export function HolidayPreview({
         </div>
       </div>
       <div className="holiday-preview-stage">
-        <div className={`holiday-site-sample ${mobile ? 'holiday-site-mobile' : ''}`}>
-          <div
-            className={`holiday-scene holiday-scene-${effect.effect_type}`}
-            data-paused={paused}
-            key={`${effect.effect_type}-${replay}`}
-          >
-            <img
-              className="holiday-scene-art"
-              src={`/holiday-art/${effect.effect_type}.svg`}
-              alt=""
-            />
-            <div className="holiday-scene-sparks" aria-hidden="true">
-              {Array.from({ length: effect.intensity === 'normal' ? 12 : 6 }, (_, i) => (
-                <i key={i} style={{ left: `${6 + i * 8}%`, animationDelay: `${-i * 0.7}s` }} />
-              ))}
-            </div>
-            {effect.show_greeting_banner ? (
+        <div
+          className={`holiday-site-sample ${mobile ? 'holiday-site-mobile' : ''}`}
+          data-holiday-preview={effect.effect_type}
+          data-paused={paused}
+        >
+          {effect.show_greeting_banner && (
+            <div
+              className={`holiday-scene holiday-scene-${effect.effect_type}`}
+              key={`greeting-${effect.effect_type}-${replay}`}
+            >
               <div className="holiday-scene-copy" lang={locale}>
-                <span>
-                  {locale === 'vi'
-                    ? 'TRƯỜNG KỸ THUẬT VÀ CÔNG NGHỆ'
-                    : 'COLLEGE OF ENGINEERING AND TECHNOLOGY'}
-                </span>
                 <strong>{title}</strong>
-                <p>{message}</p>
+                <details>
+                  <summary>{locale === 'vi' ? 'Xem lời chúc' : 'Read greeting'}</summary>
+                  <p>{message}</p>
+                </details>
               </div>
-            ) : (
-              <div className="holiday-scene-copy">
-                <span>CHỈ HIỆU ỨNG TRANG TRÍ</span>
-                <strong>{meta.badge}</strong>
-              </div>
-            )}
+            </div>
+          )}
+          <div
+            className="holiday-scene-sparks"
+            aria-hidden="true"
+            key={`particles-${effect.effect_type}-${replay}`}
+          >
+            {Array.from({ length: effect.intensity === 'normal' ? 12 : 6 }, (_, i) => (
+              <i key={i} style={{ left: `${6 + i * 8}%`, animationDelay: `${-i * 0.7}s` }}>
+                {effect.effect_type === 'noel'
+                  ? '❄'
+                  : effect.effect_type === 'celebration'
+                    ? '✦'
+                    : '✿'}
+              </i>
+            ))}
           </div>
           <div className="holiday-sample-header">
             <span className="holiday-sample-seal" style={{ borderColor: color, color }}>
-              V
+              <img src={logoDhVinh} alt="Biểu trưng Đại học Vinh" />
             </span>
             <div>
               <small>TRƯỜNG ĐẠI HỌC VINH</small>

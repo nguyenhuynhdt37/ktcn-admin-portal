@@ -38,7 +38,7 @@ export const SPECIAL_EFFECT_PRESETS: Record<
   tet: {
     label: 'Tết Nguyên Đán & Xuân mới',
     badge: 'Hoa đào · Hoa mai',
-    summary: 'Cánh đào, mai rơi nhẹ nhàng kèm pháo hoa chào xuân mở màn.',
+    summary: 'Hoa đào, hoa mai rơi nhẹ trên nền cùng điểm nhấn ở logo.',
     defaultTitleVi: 'Chúc Mừng Năm Mới — Xuân An Khang Thịnh Vượng',
     defaultTitleEn: 'Happy Lunar New Year — Prosperity & Peace',
     defaultMessageVi:
@@ -70,8 +70,8 @@ export const SPECIAL_EFFECT_PRESETS: Record<
   },
   celebration: {
     label: 'Kỷ niệm / Thành lập trường / Quốc khánh',
-    badge: 'Pháo hoa chúc mừng',
-    summary: 'Hiệu ứng pháo hoa trang trọng cho các sự kiện kỷ niệm lớn.',
+    badge: 'Ánh sao chúc mừng',
+    summary: 'Ánh sao nhẹ nhàng trên nền và logo cho các sự kiện kỷ niệm.',
     defaultTitleVi: 'Nhiệt Liệt Chào Mừng Sự Kiện Kỷ Niệm Trọng Đại',
     defaultTitleEn: 'Celebrating Our Milestone Anniversary',
     defaultMessageVi:
