@@ -1,4 +1,4 @@
-import { useState } from 'react'
+import { useEffect, useState } from 'react'
 import { Link, NavLink, Outlet, useNavigate } from 'react-router'
 import {
   ROLE_LABELS,
@@ -48,6 +48,8 @@ import {
   MessageSquareText,
   BookOpen,
   Palette,
+  PanelLeftClose,
+  PanelLeftOpen,
 } from 'lucide-react'
 
 import { cn } from '@/lib/utils'
@@ -87,29 +89,33 @@ interface NavGroupHeader {
 interface SidebarNavItemProps {
   item: NavItem
   onClose?: () => void
+  collapsed?: boolean
 }
 
-function SidebarNavItem({ item, onClose }: SidebarNavItemProps) {
+function SidebarNavItem({ item, onClose, collapsed = false }: SidebarNavItemProps) {
   const [isOpen, setIsOpen] = useState(false)
   const hasChildren = item.children && item.children.length > 0
 
-  if (!hasChildren) {
+  if (!hasChildren || collapsed) {
     return (
       <NavLink
-        to={item.href!}
+        to={item.href ?? item.children?.[0]?.href ?? '/'}
         end
         onClick={onClose}
+        title={collapsed ? item.label : undefined}
+        aria-label={collapsed ? item.label : undefined}
         className={({ isActive }) =>
           cn(
-            'flex items-center gap-3 rounded-lg px-3 py-2.5 text-sm font-medium transition-all hover:bg-accent hover:text-accent-foreground',
+            'flex items-center gap-3 rounded-lg py-2.5 text-sm font-medium transition-all hover:bg-accent hover:text-accent-foreground',
+            collapsed ? 'justify-center px-0' : 'px-3',
             isActive
               ? 'bg-primary text-primary-foreground hover:bg-primary/95 hover:text-primary-foreground shadow-sm'
               : 'text-muted-foreground'
           )
         }
       >
-        <item.icon className="h-4.5 w-4.5" />
-        {item.label}
+        <item.icon className="h-4.5 w-4.5 shrink-0" />
+        {!collapsed && item.label}
       </NavLink>
     )
   }
@@ -177,9 +183,10 @@ function SidebarNavItem({ item, onClose }: SidebarNavItemProps) {
 interface SidebarContentProps {
   user: AuthUser | null
   onClose?: () => void
+  collapsed?: boolean
 }
 
-function SidebarContent({ user, onClose }: SidebarContentProps) {
+function SidebarContent({ user, onClose, collapsed = false }: SidebarContentProps) {
   const isAdmin = isAdminUser(user)
   const isFaculty = isFacultyAdmin(user)
   const userRole = getUserRole(user)
@@ -237,10 +244,10 @@ function SidebarContent({ user, onClose }: SidebarContentProps) {
 
   return (
     <div className="flex h-full flex-col border-r bg-card text-card-foreground">
-      <div className="flex h-16 items-center border-b px-4">
-        <Link to="/" className="flex items-center gap-2.5 font-semibold">
+      <div className={cn('flex h-16 items-center border-b', collapsed ? 'justify-center px-2' : 'px-4')}>
+        <Link to="/" className="flex items-center gap-2.5 font-semibold" title="Trường Đại học Vinh">
           <img src={logoDhVinh} alt="Đại học Vinh Logo" className="h-9 w-9 object-contain" />
-          <div className="flex flex-col text-left">
+          <div className={cn('flex flex-col text-left', collapsed && 'hidden')}>
             <span className="text-[13px] font-bold tracking-tight text-foreground leading-tight">
               TRƯỜNG ĐẠI HỌC VINH
             </span>
@@ -251,13 +258,15 @@ function SidebarContent({ user, onClose }: SidebarContentProps) {
         </Link>
       </div>
 
-      <nav className="flex-1 overflow-y-auto px-4 py-4 space-y-1.5">
+      <nav className={cn('flex-1 overflow-y-auto py-4 space-y-1.5', collapsed ? 'px-2' : 'px-4')}>
         {finalNavItems.map((item, idx) => {
           if ('type' in item) {
             if (item.type === 'separator') {
               return <div key={idx} className="my-2 border-t border-border/40 mx-2" />
             }
             if (item.type === 'group') {
+              if (collapsed)
+                return <div key={idx} className="mx-2 my-3 border-t border-border/50" aria-hidden />
               return (
                 <div
                   key={idx}
@@ -269,12 +278,17 @@ function SidebarContent({ user, onClose }: SidebarContentProps) {
             }
           }
           const navItem = item as NavItem
-          return <SidebarNavItem key={navItem.label} item={navItem} onClose={onClose} />
+          return (
+            <SidebarNavItem key={navItem.label} item={navItem} onClose={onClose} collapsed={collapsed} />
+          )
         })}
       </nav>
 
-      <div className="border-t p-4">
-        <div className="flex items-center gap-3 px-2 py-1">
+      <div className={cn('border-t', collapsed ? 'p-2' : 'p-4')}>
+        <div
+          className={cn('flex items-center gap-3 py-1', collapsed ? 'justify-center' : 'px-2')}
+          title={collapsed ? user?.full_name || user?.username || undefined : undefined}
+        >
           <div className="flex h-9 w-9 items-center justify-center rounded-full bg-muted border overflow-hidden shrink-0">
             {user?.avatar_url ? (
               <img src={getMediaUrl(user.avatar_url)} alt={user.full_name} className="h-full w-full object-cover" />
@@ -282,7 +296,7 @@ function SidebarContent({ user, onClose }: SidebarContentProps) {
               <User className="h-4 w-4 text-muted-foreground" />
             )}
           </div>
-          <div className="flex-1 overflow-hidden text-left">
+          <div className={cn('flex-1 overflow-hidden text-left', collapsed && 'hidden')}>
             <p className="truncate text-sm font-medium text-foreground">
               {user?.full_name || user?.username || 'Administrator'}
             </p>
@@ -297,6 +311,8 @@ function SidebarContent({ user, onClose }: SidebarContentProps) {
   )
 }
 
+const SIDEBAR_COLLAPSED_KEY = 'ktcn-admin-sidebar-collapsed'
+
 export function AdminLayout() {
   const { user, logout } = useAuthStore()
   const isAdmin = isAdminUser(user)
@@ -307,7 +323,21 @@ export function AdminLayout() {
   // State điều khiển các phím tắt & thanh lệnh nhanh
   const [isCommandPaletteOpen, setIsCommandPaletteOpen] = useState(false)
   const [isHelpOpen, setIsHelpOpen] = useState(false)
-  const [isSidebarCollapsed, setIsSidebarCollapsed] = useState(false)
+  // Thu gọn sidebar thành cột icon để trang rộng hơn; nhớ lựa chọn trên trình duyệt này.
+  const [isSidebarCollapsed, setIsSidebarCollapsed] = useState(() => {
+    try {
+      return localStorage.getItem(SIDEBAR_COLLAPSED_KEY) === '1'
+    } catch {
+      return false
+    }
+  })
+  useEffect(() => {
+    try {
+      localStorage.setItem(SIDEBAR_COLLAPSED_KEY, isSidebarCollapsed ? '1' : '0')
+    } catch {
+      /* storage may be disabled */
+    }
+  }, [isSidebarCollapsed])
 
   const handleLogout = async () => {
     try {
@@ -348,11 +378,11 @@ export function AdminLayout() {
       <aside
         className={cn(
           'hidden md:block flex-shrink-0 overflow-hidden transition-all duration-300 ease-in-out border-r bg-card',
-          isSidebarCollapsed ? 'w-0 border-r-0' : 'w-64'
+          isSidebarCollapsed ? 'w-16' : 'w-64'
         )}
       >
-        <div className="w-64 h-full">
-          <SidebarContent user={user} />
+        <div className={cn('h-full', isSidebarCollapsed ? 'w-16' : 'w-64')}>
+          <SidebarContent user={user} collapsed={isSidebarCollapsed} />
         </div>
       </aside>
 
@@ -371,6 +401,22 @@ export function AdminLayout() {
                 <SidebarContent user={user} onClose={() => setMobileOpen(false)} />
               </DrawerContent>
             </Drawer>
+
+            <Button
+              variant="ghost"
+              size="icon"
+              className="hidden md:inline-flex"
+              onClick={() => setIsSidebarCollapsed((prev) => !prev)}
+              title={`${isSidebarCollapsed ? 'Mở rộng' : 'Thu gọn'} menu (${modKey}B)`}
+              aria-label={isSidebarCollapsed ? 'Mở rộng menu' : 'Thu gọn menu'}
+              aria-expanded={!isSidebarCollapsed}
+            >
+              {isSidebarCollapsed ? (
+                <PanelLeftOpen className="h-5 w-5" />
+              ) : (
+                <PanelLeftClose className="h-5 w-5" />
+              )}
+            </Button>
 
             <h1 className="text-sm font-medium text-muted-foreground hidden lg:block">
               Hệ thống Quản trị Nội dung (CMS)

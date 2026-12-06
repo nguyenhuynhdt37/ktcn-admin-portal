@@ -98,7 +98,7 @@
 }
 @container chrome-builder (min-width:1120px) {
   .chrome-panels {
-    grid-template-columns: 180px minmax(0, 1fr) 280px;
+    grid-template-columns: 200px minmax(0, 1fr) 280px;
     grid-template-rows: minmax(5rem, max-content) minmax(0, 1fr);
     grid-template-areas: 'palette preview inspector' 'palette structure inspector';
   }

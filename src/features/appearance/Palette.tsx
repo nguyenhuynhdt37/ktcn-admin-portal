@@ -1,7 +1,45 @@
 import { useDraggable } from '@dnd-kit/core'
+import {
+  AlignLeft,
+  Award,
+  BarChart3,
+  Copyright,
+  Image,
+  Languages,
+  Link2,
+  List,
+  Menu,
+  MousePointerClick,
+  Phone,
+  Plus,
+  Search,
+  Share2,
+  SeparatorHorizontal,
+  Space,
+  Square,
+  type LucideIcon,
+} from 'lucide-react'
 import { Button } from '@/shared/components/ui/button'
 import { blockLabels, paletteAvailability } from './operations'
 import type { BlockType, ChromeLayout } from './types'
+const blockIcons: Record<BlockType, LucideIcon> = {
+  brand: Award,
+  logo: Square,
+  image: Image,
+  navigation: Menu,
+  search: Search,
+  language_switcher: Languages,
+  contact: Phone,
+  link: Link2,
+  links: List,
+  text: AlignLeft,
+  button: MousePointerClick,
+  social: Share2,
+  copyright: Copyright,
+  statistics: BarChart3,
+  divider: SeparatorHorizontal,
+  spacer: Space,
+}
 function Item({
   type,
   drag,
@@ -21,33 +59,36 @@ function Item({
     data: { kind: 'palette', type },
     disabled: !drag,
   })
+  const Icon = blockIcons[type]
   return (
     <div className="flex items-center gap-1">
       <Button
         ref={setNodeRef}
-        variant="outline"
+        variant="ghost"
         size="sm"
         disabled={!drag}
         {...attributes}
         {...listeners}
         aria-label={`Kéo ${blockLabels[type]}`}
-        className="h-auto min-w-0 flex-1 whitespace-normal py-2 text-left"
+        title={drag ? `Kéo ${blockLabels[type]} vào một vùng` : reason}
+        className="h-8 min-w-0 flex-1 justify-start gap-2 px-2 text-xs font-normal"
         style={{ opacity: isDragging ? 0.4 : 1 }}
       >
-        {blockLabels[type]}
+        <Icon className="h-4 w-4 shrink-0 text-muted-foreground" aria-hidden />
+        <span className="truncate">{blockLabels[type]}</span>
       </Button>
       <Button
-        variant="outline"
-        size="sm"
+        variant="ghost"
+        size="icon"
         aria-disabled={!add}
-        className="aria-disabled:opacity-50"
+        className="h-7 w-7 shrink-0 aria-disabled:opacity-40"
         title={!add ? reason : `Thêm ${blockLabels[type]} vào vùng đang chọn`}
         onClick={() => {
           if (add) onAdd()
         }}
         aria-label={`Thêm ${blockLabels[type]}${!add ? ` — ${reason}` : ''}`}
       >
-        +
+        <Plus className="h-4 w-4" />
       </Button>
     </div>
   )
@@ -62,8 +103,10 @@ export function Palette({
   onAdd: (type: BlockType) => void
 }) {
   return (
-    <section aria-label="Thư viện khối" className="flex flex-col gap-2">
-      <h2 className="text-sm font-semibold">Thư viện khối</h2>
+    <section aria-label="Thư viện khối" className="flex flex-col gap-0.5">
+      <h2 className="px-2 pb-1 text-xs font-semibold uppercase tracking-wide text-muted-foreground">
+        Thư viện khối
+      </h2>
       {(Object.keys(blockLabels) as BlockType[]).map((type) => (
         <Item
           key={type}

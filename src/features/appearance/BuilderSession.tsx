@@ -13,7 +13,6 @@ import {
   DialogHeader,
   DialogTitle,
 } from '@/shared/components/ui/dialog'
-import { Field } from '@/features/settings/builder/BuilderFields'
 import { chromeLayoutSchema, validLayout } from './schema'
 import { chromeError, chromeService } from './service'
 import { findBlock, zones } from './operations'
@@ -21,6 +20,70 @@ import { Inspector } from './Inspector'
 import { StructureEditor, type EditorPanel } from './StructureEditor'
 import { PreviewFrame } from './PreviewFrame'
 import { HistoryDialog } from './HistoryDialog'
+import { BuilderHelpDialog } from './BuilderHelpDialog'
+import {
+  CloudOff,
+  Eye,
+  History,
+  Monitor,
+  MoreHorizontal,
+  Pencil,
+  Redo2,
+  RotateCcw,
+  Save,
+  Send,
+  Smartphone,
+  Tablet,
+  Undo2,
+  type LucideIcon,
+} from 'lucide-react'
+import {
+  DropdownMenu,
+  DropdownMenuContent,
+  DropdownMenuItem,
+  DropdownMenuSeparator,
+  DropdownMenuTrigger,
+} from '@/shared/components/ui/dropdown-menu'
+
+/** Small icon/text toggle group used in the builder toolbar. */
+function Segmented<T extends string | number>({
+  label,
+  value,
+  onChange,
+  options,
+}: {
+  label: string
+  value: T
+  onChange: (value: T) => void
+  options: { value: T; label: string; icon?: LucideIcon; text?: string }[]
+}) {
+  return (
+    <div role="radiogroup" aria-label={label} className="flex items-center rounded-md bg-muted p-0.5">
+      {options.map((option) => {
+        const Icon = option.icon
+        const selected = option.value === value
+        return (
+          <button
+            key={String(option.value)}
+            type="button"
+            role="radio"
+            aria-checked={selected}
+            aria-label={option.label}
+            title={option.label}
+            onClick={() => onChange(option.value)}
+            className={`flex h-7 min-w-7 items-center justify-center rounded px-1.5 text-xs font-medium transition-colors disabled:opacity-50 ${
+              selected
+                ? 'bg-background text-foreground shadow-sm'
+                : 'text-muted-foreground hover:text-foreground'
+            }`}
+          >
+            {Icon ? <Icon className="h-4 w-4" /> : option.text}
+          </button>
+        )
+      })}
+    </div>
+  )
+}
 import type { ChromeLayout, ChromeSlot, ChromeState } from './types'
 
 export function BuilderSession({
@@ -42,6 +105,7 @@ export function BuilderSession({
   const [width, setWidth] = useState(1280)
   const [locale, setLocale] = useState<'vi' | 'en'>('vi')
   const [mode, setMode] = useState<'edit' | 'view'>('edit')
+  const [historyOpen, setHistoryOpen] = useState(false)
   const [busy, setBusy] = useState('')
   const busyRef = useRef(false)
   const [uploads, setUploads] = useState(0)
@@ -294,28 +358,45 @@ export function BuilderSession({
           </AlertDescription>
         </Alert>
       )}
-      <fieldset disabled={locked} className="flex min-w-0 flex-wrap items-end gap-2">
-        <Field label="Thiết bị">
-          <select value={width} onChange={(e) => setWidth(Number(e.target.value))}>
-            <option value={1280}>Desktop 1280px</option>
-            <option value={768}>Tablet 768px</option>
-            <option value={390}>Mobile 390px</option>
-          </select>
-        </Field>
-        <Field label="Ngôn ngữ">
-          <select value={locale} onChange={(e) => setLocale(e.target.value as 'vi' | 'en')}>
-            <option value="vi">VI</option>
-            <option value="en">EN</option>
-          </select>
-        </Field>
-        <Field label="Chế độ preview">
-          <select value={mode} onChange={(e) => setMode(e.target.value as 'edit' | 'view')}>
-            <option value="edit">Chỉnh sửa</option>
-            <option value="view">Xem tương tác</option>
-          </select>
-        </Field>
+      <fieldset
+        disabled={locked}
+        className="flex min-w-0 flex-wrap items-center gap-2 rounded-lg border bg-card px-2 py-1.5"
+      >
+        <Segmented<number>
+          label="Thiết bị xem trước"
+          value={width}
+          onChange={setWidth}
+          options={[
+            { value: 1280, label: 'Máy tính (1280px)', icon: Monitor },
+            { value: 768, label: 'Máy tính bảng (768px)', icon: Tablet },
+            { value: 390, label: 'Điện thoại (390px)', icon: Smartphone },
+          ]}
+        />
+        <Segmented<'vi' | 'en'>
+          label="Ngôn ngữ xem trước"
+          value={locale}
+          onChange={setLocale}
+          options={[
+            { value: 'vi', label: 'Tiếng Việt', text: 'VI' },
+            { value: 'en', label: 'English', text: 'EN' },
+          ]}
+        />
+        <Segmented<'edit' | 'view'>
+          label="Chế độ xem trước"
+          value={mode}
+          onChange={setMode}
+          options={[
+            { value: 'edit', label: 'Sửa: bấm vào khối để chọn', icon: Pencil },
+            { value: 'view', label: 'Xem tương tác như khách truy cập', icon: Eye },
+          ]}
+        />
+        <div className="mx-1 h-6 w-px bg-border" aria-hidden />
         <Button
-          variant="outline"
+          variant="ghost"
+          size="icon"
+          className="h-8 w-8"
+          title="Hoàn tác (Ctrl+Z)"
+          aria-label="Hoàn tác"
           disabled={!history.canUndo || locked}
           onClick={() => {
             history.undo()
@@ -323,10 +404,14 @@ export function BuilderSession({
             setStatus('')
           }}
         >
-          Hoàn tác (phiên)
+          <Undo2 className="h-4 w-4" />
         </Button>
         <Button
-          variant="outline"
+          variant="ghost"
+          size="icon"
+          className="h-8 w-8"
+          title="Làm lại (Ctrl+Y)"
+          aria-label="Làm lại"
           disabled={!history.canRedo || locked}
           onClick={() => {
             history.redo()
@@ -334,59 +419,92 @@ export function BuilderSession({
             setStatus('')
           }}
         >
-          Làm lại (phiên)
+          <Redo2 className="h-4 w-4" />
         </Button>
+        <span
+          id={`chrome-status-${layout.slot}`}
+          role="status"
+          tabIndex={-1}
+          className="ml-auto flex items-center gap-1.5 truncate text-xs text-muted-foreground"
+          title={`Revision ${server.revision}`}
+        >
+          <span
+            aria-hidden
+            className={`h-2 w-2 shrink-0 rounded-full ${busy ? 'bg-amber-500' : dirty ? 'bg-orange-500' : 'bg-emerald-500'}`}
+          />
+          {busy ? 'Đang xử lý…' : status || (dirty ? 'Chưa lưu' : 'Đã lưu')}
+          {' · '}
+          {server.published_version ? `Đang công khai v${server.published_version}` : 'Chưa xuất bản'}
+        </span>
+        <DropdownMenu>
+          <DropdownMenuTrigger asChild>
+            <Button
+              variant="ghost"
+              size="icon"
+              className="h-8 w-8"
+              title="Thao tác khác"
+              aria-label="Thao tác khác"
+            >
+              <MoreHorizontal className="h-4 w-4" />
+            </Button>
+          </DropdownMenuTrigger>
+          <DropdownMenuContent align="end" className="w-56">
+            <DropdownMenuItem onSelect={() => setHistoryOpen(true)}>
+              <History className="mr-2 h-4 w-4" />
+              Lịch sử xuất bản
+            </DropdownMenuItem>
+            <DropdownMenuItem
+              onSelect={() =>
+                change(
+                  structuredClone(server.default_layout),
+                  null,
+                  'Đã nạp bố cục gốc. Có thể hoàn tác.'
+                )
+              }
+            >
+              <RotateCcw className="mr-2 h-4 w-4" />
+              Nạp bố cục gốc
+            </DropdownMenuItem>
+            <DropdownMenuSeparator />
+            <DropdownMenuItem
+              disabled={!server.published || conflict}
+              className="text-destructive focus:text-destructive"
+              onSelect={() => ask({ type: 'unpublish' })}
+            >
+              <CloudOff className="mr-2 h-4 w-4" />
+              {busy === 'unpublish' ? 'Đang gỡ xuất bản…' : 'Gỡ xuất bản…'}
+            </DropdownMenuItem>
+          </DropdownMenuContent>
+        </DropdownMenu>
+        <BuilderHelpDialog />
         <Button
           variant="outline"
-          disabled={locked || !server.published || conflict}
-          onClick={() => ask({ type: 'unpublish' })}
-        >
-          {busy === 'unpublish' ? 'Đang gỡ xuất bản…' : 'Gỡ xuất bản…'}
-        </Button>
-        <Button
-          variant="outline"
-          onClick={() =>
-            change(
-              structuredClone(server.default_layout),
-              null,
-              'Đã nạp bố cục gốc. Có thể hoàn tác.'
-            )
-          }
-        >
-          Nạp bố cục gốc
-        </Button>
-        <HistoryDialog
-          state={server}
-          disabled={locked}
-          onRestore={(version) => ask({ type: 'restore', version })}
-        />
-        <Button
+          size="sm"
           disabled={locked || !validation.success || conflict}
           onClick={() => void run('save')}
         >
-          {busy === 'save' ? 'Đang lưu…' : 'Lưu bản nháp'}
+          <Save className="mr-1.5 h-4 w-4" />
+          {busy === 'save' ? 'Đang lưu…' : 'Lưu nháp'}
         </Button>
         <Button
+          size="sm"
           disabled={locked || !validLayout(layout, layout.slot, true) || conflict}
           onClick={() => ask({ type: 'publish' })}
         >
+          <Send className="mr-1.5 h-4 w-4" />
           {busy === 'publish' ? 'Đang xuất bản…' : 'Xuất bản…'}
         </Button>
       </fieldset>
-      <p
-        id={`chrome-status-${layout.slot}`}
-        role="status"
-        tabIndex={-1}
-        className="text-xs text-muted-foreground"
-      >
-        {busy
-          ? 'Đang xử lý…'
-          : status || (dirty ? 'Có thay đổi chưa lưu.' : 'Đã đồng bộ.')}{' '}
-        · Rev {server.revision}
-        {server.published_version
-          ? ` · Công khai v${server.published_version}`
-          : ' · Chưa xuất bản'}
-      </p>
+      <HistoryDialog
+        state={server}
+        disabled={locked}
+        open={historyOpen}
+        onOpenChange={setHistoryOpen}
+        onRestore={(version) => {
+          setHistoryOpen(false)
+          ask({ type: 'restore', version })
+        }}
+      />
       {error && (
         <Alert variant="destructive">
           <AlertTitle>Thao tác chưa hoàn tất</AlertTitle>

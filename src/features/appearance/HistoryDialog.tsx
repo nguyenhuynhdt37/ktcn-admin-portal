@@ -13,18 +13,26 @@ export function HistoryDialog({
   state,
   disabled,
   onRestore,
+  open,
+  onOpenChange,
 }: {
   state: ChromeState
   disabled: boolean
   onRestore: (version: number) => void
+  /** When controlled, the dialog is opened from elsewhere (e.g. a menu) and renders no trigger. */
+  open?: boolean
+  onOpenChange?: (open: boolean) => void
 }) {
+  const controlled = open !== undefined
   return (
-    <Dialog>
-      <DialogTrigger asChild>
-        <Button variant="outline" disabled={disabled}>
-          Lịch sử xuất bản
-        </Button>
-      </DialogTrigger>
+    <Dialog {...(controlled ? { open, onOpenChange } : {})}>
+      {!controlled && (
+        <DialogTrigger asChild>
+          <Button variant="outline" disabled={disabled}>
+            Lịch sử xuất bản
+          </Button>
+        </DialogTrigger>
+      )}
       <DialogContent showCloseButton={false} className="max-h-[85dvh] overflow-y-auto">
         <DialogHeader>
           <DialogTitle>Lịch sử đã xuất bản</DialogTitle>
