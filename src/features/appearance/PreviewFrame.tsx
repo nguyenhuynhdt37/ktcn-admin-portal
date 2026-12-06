@@ -36,7 +36,15 @@ function Frame({
   }, [layout, mode, selectedId, onSelect])
   useEffect(() => {
     let connected = false
+    const hello = window.setInterval(() => {
+      if (!connected)
+        iframe.current?.contentWindow?.postMessage(
+          { source: PREVIEW_SOURCE, type: 'hello' },
+          origin
+        )
+    }, 1000)
     const timer = window.setTimeout(() => {
+      window.clearInterval(hello)
       if (!connected)
         setError(
           'Không kết nối được sau 10 giây. Kiểm tra URL website, route /builder-preview và BUILDER_PREVIEW_ADMIN_ORIGINS trên website, rồi thử lại. Bạn vẫn có thể chỉnh sửa và lưu bản nháp.'
@@ -47,6 +55,7 @@ function Frame({
       if (!message) return
       if (message.type === 'ready') {
         connected = true
+        window.clearInterval(hello)
         window.clearTimeout(timer)
         setReady(true)
         setError('')
@@ -81,6 +90,7 @@ function Frame({
     if (container.current) observer.observe(container.current)
     return () => {
       window.clearTimeout(timer)
+      window.clearInterval(hello)
       window.removeEventListener('message', receive)
       observer.disconnect()
     }
@@ -97,12 +107,24 @@ function Frame({
     <section aria-label="Xem trước website" className="flex min-w-0 flex-col gap-3">
       {error ? (
         <Alert variant="destructive">
-          <AlertTitle>Preview chưa sẵn sàng</AlertTitle>
+          <AlertTitle>Chưa tải được bản xem trước</AlertTitle>
           <AlertDescription>
             <p>{error}</p>
             <Button variant="outline" onClick={onRetry}>
               Thử kết nối lại
             </Button>
+            <a
+              href={origin}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="inline-flex min-h-10 items-center px-3 text-sm underline"
+            >
+              Mở website ở tab riêng
+            </a>
+            <p className="text-xs">
+              Nếu website mở được nhưng khung này bị chặn, hãy thử quản trị trong tab trình duyệt
+              riêng. Bản nháp vẫn được giữ an toàn.
+            </p>
           </AlertDescription>
         </Alert>
       ) : (
@@ -116,6 +138,12 @@ function Frame({
         <div style={{ height: height * scale, position: 'relative' }}>
           <iframe
             ref={iframe}
+            onLoad={() =>
+              iframe.current?.contentWindow?.postMessage(
+                { source: PREVIEW_SOURCE, type: 'hello' },
+                origin
+              )
+            }
             title={`Xem trước ${layout.slot} ${locale.toUpperCase()}`}
             src={`${origin}/builder-preview?locale=${locale}`}
             sandbox="allow-scripts allow-same-origin"

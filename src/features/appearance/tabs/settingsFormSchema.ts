@@ -105,6 +105,13 @@ const homeShortcutSchema = footerLinkSchema.extend({
   icon: z.string().trim().min(1).max(40),
 })
 
+function isCalendarDate(value: string): boolean {
+  if (!value) return true
+  if (!/^\d{4}-\d{2}-\d{2}$/.test(value)) return false
+  const date = new Date(`${value}T00:00:00Z`)
+  return Number.isFinite(date.getTime()) && date.toISOString().slice(0, 10) === value
+}
+
 const specialEffectSchema = z
   .object({
     mode: z.enum(['off', 'manual', 'scheduled']),
@@ -117,9 +124,16 @@ const specialEffectSchema = z
     greeting_title_en: z.string().max(200),
     greeting_message_vi: z.string().max(500),
     greeting_message_en: z.string().max(500),
-    start_date: z.string().nullable(),
-    end_date: z.string().nullable(),
+    start_date: z.string().refine(isCalendarDate, 'Chọn ngày hợp lệ (YYYY-MM-DD)').nullable(),
+    end_date: z.string().refine(isCalendarDate, 'Chọn ngày hợp lệ (YYYY-MM-DD)').nullable(),
   })
+  .refine(
+    (val) => val.mode !== 'scheduled' || val.auto_holiday || !!val.start_date || !!val.end_date,
+    {
+      message: 'Chọn ít nhất một ngày hoặc bật tự nhận diện ngày lễ',
+      path: ['start_date'],
+    }
+  )
   .refine(
     (val) => {
       if (val.start_date && val.end_date) {

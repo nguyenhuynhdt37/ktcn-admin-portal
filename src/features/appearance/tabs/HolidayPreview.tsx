@@ -1,0 +1,154 @@
+import { useState } from 'react'
+import { Monitor, Pause, Play, RotateCcw, Smartphone } from 'lucide-react'
+import { Button } from '@/shared/components/ui/button'
+import { SPECIAL_EFFECT_PRESETS, type SettingsFormValues } from './settingsFormSchema'
+
+export function HolidayPreview({
+  effect,
+  color,
+}: {
+  effect: SettingsFormValues['special_effect']
+  color: string
+}) {
+  const [locale, setLocale] = useState<'vi' | 'en'>('vi')
+  const [mobile, setMobile] = useState(false)
+  const [paused, setPaused] = useState(false)
+  const [replay, setReplay] = useState(0)
+  const meta = SPECIAL_EFFECT_PRESETS[effect.effect_type]
+  const title =
+    (locale === 'vi' ? effect.greeting_title_vi : effect.greeting_title_en).trim() ||
+    (locale === 'vi' ? meta.defaultTitleVi : meta.defaultTitleEn)
+  const message =
+    (locale === 'vi' ? effect.greeting_message_vi : effect.greeting_message_en).trim() ||
+    (locale === 'vi' ? meta.defaultMessageVi : meta.defaultMessageEn)
+  return (
+    <section className="holiday-preview" aria-label="Xem thử chủ đề ngày lễ">
+      <div className="holiday-preview-toolbar">
+        <div>
+          <span className="holiday-eyebrow">KHÔNG GIAN XEM THỬ</span>
+          <h3>{meta.label}</h3>
+        </div>
+        <div className="flex flex-wrap gap-1">
+          <Button
+            type="button"
+            variant="ghost"
+            size="sm"
+            aria-pressed={!mobile}
+            aria-label="Xem thử máy tính"
+            onClick={() => setMobile(false)}
+          >
+            <Monitor size={16} />
+          </Button>
+          <Button
+            type="button"
+            variant="ghost"
+            size="sm"
+            aria-pressed={mobile}
+            aria-label="Xem thử điện thoại"
+            onClick={() => setMobile(true)}
+          >
+            <Smartphone size={16} />
+          </Button>
+          <Button
+            type="button"
+            variant="ghost"
+            size="sm"
+            aria-label="Đổi ngôn ngữ xem thử"
+            onClick={() => setLocale(locale === 'vi' ? 'en' : 'vi')}
+          >
+            {locale.toUpperCase()}
+          </Button>
+          <Button
+            type="button"
+            variant="ghost"
+            size="sm"
+            aria-label={paused ? 'Phát hiệu ứng' : 'Tạm dừng hiệu ứng'}
+            onClick={() => setPaused(!paused)}
+          >
+            {paused ? <Play size={16} /> : <Pause size={16} />}
+          </Button>
+          <Button
+            type="button"
+            variant="ghost"
+            size="sm"
+            aria-label="Phát lại hiệu ứng"
+            onClick={() => {
+              setReplay(replay + 1)
+              setPaused(false)
+            }}
+          >
+            <RotateCcw size={16} />
+          </Button>
+        </div>
+      </div>
+      <div className="holiday-preview-stage">
+        <div className={`holiday-site-sample ${mobile ? 'holiday-site-mobile' : ''}`}>
+          <div
+            className={`holiday-scene holiday-scene-${effect.effect_type}`}
+            data-paused={paused}
+            key={`${effect.effect_type}-${replay}`}
+          >
+            <img
+              className="holiday-scene-art"
+              src={`/holiday-art/${effect.effect_type}.svg`}
+              alt=""
+            />
+            <div className="holiday-scene-sparks" aria-hidden="true">
+              {Array.from({ length: effect.intensity === 'normal' ? 12 : 6 }, (_, i) => (
+                <i key={i} style={{ left: `${6 + i * 8}%`, animationDelay: `${-i * 0.7}s` }} />
+              ))}
+            </div>
+            {effect.show_greeting_banner ? (
+              <div className="holiday-scene-copy" lang={locale}>
+                <span>
+                  {locale === 'vi'
+                    ? 'TRƯỜNG KỸ THUẬT VÀ CÔNG NGHỆ'
+                    : 'COLLEGE OF ENGINEERING AND TECHNOLOGY'}
+                </span>
+                <strong>{title}</strong>
+                <p>{message}</p>
+              </div>
+            ) : (
+              <div className="holiday-scene-copy">
+                <span>CHỈ HIỆU ỨNG TRANG TRÍ</span>
+                <strong>{meta.badge}</strong>
+              </div>
+            )}
+          </div>
+          <div className="holiday-sample-header">
+            <span className="holiday-sample-seal" style={{ borderColor: color, color }}>
+              V
+            </span>
+            <div>
+              <small>TRƯỜNG ĐẠI HỌC VINH</small>
+              <b>TRƯỜNG KỸ THUẬT VÀ CÔNG NGHỆ</b>
+            </div>
+          </div>
+          <div className="holiday-sample-nav" style={{ background: color }}>
+            <span>Trang chủ</span>
+            <span>Giới thiệu</span>
+            <span>Đào tạo</span>
+            <span>Tin tức</span>
+          </div>
+          <div className="holiday-sample-content">
+            <span className="holiday-eyebrow">TRI THỨC · SÁNG TẠO · KẾT NỐI</span>
+            <h4>Không gian cho những khởi đầu mới.</h4>
+            <p>Hiệu ứng đồng hành cùng nội dung, giữ trọn trải nghiệm đọc.</p>
+            <div>
+              <i />
+              <i />
+              <i />
+            </div>
+          </div>
+          <div className="holiday-sample-footer" style={{ borderColor: color }}>
+            Trường Kỹ thuật và Công nghệ · Đại học Vinh
+          </div>
+        </div>
+      </div>
+      <p className="holiday-preview-note">
+        Bản minh họa chưa lưu. Website chỉ thay đổi sau khi bạn bấm “Lưu cấu hình”. Chuyển động tự
+        giảm theo thiết lập của thiết bị.
+      </p>
+    </section>
+  )
+}

@@ -59,7 +59,7 @@ function Segmented<T extends string | number>({
 }) {
   return (
     <div role="radiogroup" aria-label={label} className="flex items-center rounded-md bg-muted p-0.5">
-      {options.map((option) => {
+      {options.map((option, index) => {
         const Icon = option.icon
         const selected = option.value === value
         return (
@@ -68,6 +68,16 @@ function Segmented<T extends string | number>({
             type="button"
             role="radio"
             aria-checked={selected}
+            tabIndex={selected ? 0 : -1}
+            onKeyDown={(event) => {
+              const key = event.key
+              if (!['ArrowLeft', 'ArrowRight', 'ArrowUp', 'ArrowDown', 'Home', 'End'].includes(key)) return
+              event.preventDefault()
+              const next = key === 'Home' ? 0 : key === 'End' ? options.length - 1 :
+                (index + (key === 'ArrowLeft' || key === 'ArrowUp' ? -1 : 1) + options.length) % options.length
+              onChange(options[next].value)
+              event.currentTarget.parentElement?.querySelectorAll<HTMLButtonElement>('button')[next]?.focus()
+            }}
             aria-label={option.label}
             title={option.label}
             onClick={() => onChange(option.value)}
