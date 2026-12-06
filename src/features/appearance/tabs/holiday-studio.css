@@ -248,7 +248,7 @@
   font:
     600 11px/1.5 system-ui,
     sans-serif;
-  display: block;
+  display: inline;
   overflow-wrap: anywhere;
 }
 .holiday-greeting-marquee {
@@ -265,10 +265,14 @@
   min-width: 200%;
   animation: studio-greeting-scroll 18s linear infinite;
 }
-.holiday-greeting-track strong {
+.holiday-greeting-item {
+  overflow-wrap: anywhere;
   flex: 1 0 auto;
   padding-inline-end: 48px;
   white-space: nowrap;
+  font:
+    10px/1.5 system-ui,
+    sans-serif;
 }
 .holiday-greeting-marquee:hover .holiday-greeting-track,
 .holiday-greeting-marquee:focus-within .holiday-greeting-track,
@@ -279,17 +283,6 @@
   to {
     transform: translateX(-50%);
   }
-}
-.holiday-scene-copy summary {
-  font-size: 9px;
-  text-decoration: underline;
-  cursor: pointer;
-  margin-top: 4px;
-}
-.holiday-scene-copy p {
-  font-size: 10px;
-  line-height: 1.6;
-  margin-top: 8px;
 }
 .holiday-sample-header {
   padding: 17px 14px;
@@ -476,12 +469,12 @@
     width: auto;
     min-width: 0;
   }
-  .holiday-greeting-track strong {
+  .holiday-greeting-item {
     white-space: normal;
     padding-inline-end: 0;
     flex-basis: 100%;
   }
-  .holiday-greeting-track strong[aria-hidden='true'] {
+  .holiday-greeting-item[aria-hidden='true'] {
     display: none;
   }
   .holiday-sample-tree {

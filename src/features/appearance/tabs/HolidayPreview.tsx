@@ -106,16 +106,23 @@ export function HolidayPreview({
                 >
                   <div
                     className="holiday-greeting-track"
-                    style={{ animationDuration: `${Math.max(14, title.length * 0.23)}s` }}
+                    style={{
+                      animationDuration: `${Math.max(24, (title.length + message.length) * 0.3)}s`,
+                    }}
                   >
-                    <strong>{title}</strong>
-                    <strong aria-hidden="true">{title}</strong>
+                    {[false, true].map((duplicate) => (
+                      <span
+                        key={String(duplicate)}
+                        className="holiday-greeting-item"
+                        aria-hidden={duplicate || undefined}
+                      >
+                        <strong>{title}</strong>
+                        <span aria-hidden="true"> · </span>
+                        <span>{message}</span>
+                      </span>
+                    ))}
                   </div>
                 </div>
-                <details>
-                  <summary>{locale === 'vi' ? 'Xem lời chúc' : 'Read greeting'}</summary>
-                  <p>{message}</p>
-                </details>
               </div>
             </div>
           )}

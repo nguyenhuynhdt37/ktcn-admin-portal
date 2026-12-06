@@ -2,7 +2,7 @@
 
 The holiday tab provides a four-theme library, VI/EN preview,
 mobile/desktop composition, pause/replay, scheduling and greeting controls. The public
-greeting is now a compact strip, with an expandable message and themed logo/background
+greeting is a single compact scrolling line combining title and message, with themed logo/background
 decoration (snowflakes, blossoms or stars). Original
 local SVG artwork is included in both applications; no third-party image requests
 or uploaded markup are required. The admin preview is an illustration, not an iframe
@@ -19,8 +19,8 @@ of the full public website; changes are only persisted by the existing save acti
 - Holiday particles are bounded (Noel: 28 subtle / 40 normal; other themes: 14 / 24),
   silent and pointer-transparent. Small screens show at most 18 particles. Noel has
   a local SVG Christmas tree at the upper corner of the emblem, animated lights and more visible snow.
-  Logo ornaments are hidden from assistive technology. Expanding the greeting uses
-  normal page flow so long messages stay within small screens.
+  Logo ornaments are hidden from assistive technology. The greeting combines title and message in one scrolling line; reduced motion
+  keeps one static, wrapping copy. Noel uses a tree badge icon.
 - Contact blocks in the Header/Footer inspector show current values from the shared
   settings form, including unsaved edits. Available items show their values; blank
   values explain that they will not appear on the website. Address follows preview locale.
@@ -45,7 +45,7 @@ of the full public website; changes are only persisted by the existing save acti
 - Backend offline security suite: 152 tests pass with --confcutdir=tests/security.
 - pnpm audit: zero advisories in both applications after lockfile updates.
 - Browser: verified compact greeting, logo decoration, snow/blossom particles, marquee hover/focus,
-  dismissal cleanup and theme changes. Long expanded messages do not cause horizontal
+  dismissal cleanup and theme changes. Long greeting text does not cause horizontal
   overflow at 320/768/1024/1440px. Admin contact inspector shows the public phone/email
   values and reordering retains each value. Local test harnesses are excluded.
 - Live TEST API: all six faculty accounts and the school collaborator logged in,
