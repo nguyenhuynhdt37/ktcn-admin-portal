@@ -290,7 +290,7 @@ export const CmsEditor = memo(function CmsEditor({
                 plugins: [
                   'advlist', 'autolink', 'lists', 'link', 'image', 'charmap', 'preview',
                   'anchor', 'searchreplace', 'visualblocks', 'code', 'fullscreen',
-                  'insertdatetime', 'media', 'table', 'help', 'wordcount', 'autogrow',
+                  'insertdatetime', 'media', 'table', 'help', 'wordcount', 'autoresize',
                 ],
                 toolbar:
                   'undo redo | blocks | ' +
