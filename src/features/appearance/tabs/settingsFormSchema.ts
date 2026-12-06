@@ -48,8 +48,8 @@ export const SPECIAL_EFFECT_PRESETS: Record<
   },
   noel: {
     label: 'Giáng sinh / Noel',
-    badge: 'Tuyết rơi dịu nhẹ',
-    summary: 'Bông tuyết rơi mềm mại trên nền trang giáo dục thanh lịch.',
+    badge: 'Cây thông · Tuyết rơi',
+    summary: 'Cây thông sáng đèn ở góc logo, tuyết rơi và lời chúc chạy ngang.',
     defaultTitleVi: 'Chúc Mừng Giáng Sinh An Lành & Năm Mới Hạnh Phúc',
     defaultTitleEn: 'Merry Christmas & Happy New Year',
     defaultMessageVi:

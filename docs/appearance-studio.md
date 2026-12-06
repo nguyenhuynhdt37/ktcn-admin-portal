@@ -13,13 +13,20 @@ of the full public website; changes are only persisted by the existing save acti
   ISO calendar date or automatic holiday detection. Dates use Vietnam time.
 - Automatic holidays use their own greetings, including after an old campaign ends.
 - Public effects honor reduced-motion; animations pause while the tab is hidden.
-  Visitors can pause or dismiss; dismissal is scoped to day and campaign content.
-- Holiday particles are bounded (14 subtle / 24 normal), silent and pointer-transparent.
+  Visitors can dismiss effects; dismissal is scoped to day and campaign content. The greeting
+  scrolls continuously, pauses on hover/focus, and stays static with reduced motion.
+  The public strip has one discreet close button; pause/replay remains in the admin preview.
+- Holiday particles are bounded (Noel: 28 subtle / 40 normal; other themes: 14 / 24),
+  silent and pointer-transparent. Small screens show at most 18 particles. Noel has
+  a local SVG Christmas tree at the upper corner of the emblem, animated lights and more visible snow.
   Logo ornaments are hidden from assistive technology. Expanding the greeting uses
   normal page flow so long messages stay within small screens.
 - Contact blocks in the Header/Footer inspector show current values from the shared
   settings form, including unsaved edits. Available items show their values; blank
   values explain that they will not appear on the website. Address follows preview locale.
+- The public Header includes an accessible Admin sign-in link, visible on mobile.
+  NEXT_PUBLIC_SITE_URL selects the production CMS only for ktcn.itup.io.vn;
+  test/local/unknown origins use the test CMS. It opens a separate tab.
 - Header/Footer palettes support Vietnamese searches without diacritics. Device,
   language and mode radio controls support arrows/Home/End. A bounded hello/ready
   handshake recovers missed startup messages without wildcard origins or changing CSP.
@@ -31,21 +38,22 @@ of the full public website; changes are only persisted by the existing save acti
 ## Verified
 - Admin: all 50 Node tests pass; appearance TypeScript check and changed-file ESLint
   pass; production build passes.
-- Website: all 71 Node tests pass, including live route/redirect smoke tests against
+- Website: all 73 Node tests pass, including live route/redirect smoke tests against
   local Next.js; TypeScript, changed-file ESLint and production build pass.
 - Backend: 453 selected builder/schema/sanitizer tests pass, including HTTP 422 checks
   against the actual settings router without connecting to a database.
 - Backend offline security suite: 152 tests pass with --confcutdir=tests/security.
 - pnpm audit: zero advisories in both applications after lockfile updates.
-- Browser: verified compact greeting, logo decoration, snow/blossom particles, pause,
+- Browser: verified compact greeting, logo decoration, snow/blossom particles, marquee hover/focus,
   dismissal cleanup and theme changes. Long expanded messages do not cause horizontal
   overflow at 320/768/1024/1440px. Admin contact inspector shows the public phone/email
   values and reordering retains each value. Local test harnesses are excluded.
 - Live TEST API: all six faculty accounts and the school collaborator logged in,
   created/edited/read their own articles, published via PUT, unpublished and deleted
   test articles. Cross-scope reads returned 403, sanitizer removed scripts, all seven
-  articles were cleaned up (204). This run used status DRAFT with is_draft false;
-  private drafts are a separate authorization case covered by backend regression tests.
+  articles were cleaned up (204). Both submitted articles and real private drafts (is_draft true) were tested.
+  Foreign reads and writes returned 403. Backend private-draft regressions cover
+  access by a different author in the same department as well.
 - Claude Code performed an independent read-only review. Findings about temporary
   routes, greeting overflow, accessible logo ornaments and preview parity were addressed.
 

@@ -94,7 +94,24 @@ export function HolidayPreview({
               key={`greeting-${effect.effect_type}-${replay}`}
             >
               <div className="holiday-scene-copy" lang={locale}>
-                <strong>{title}</strong>
+                <div
+                  className="holiday-greeting-marquee"
+                  tabIndex={0}
+                  role="group"
+                  aria-label={
+                    locale === 'vi'
+                      ? 'Lời chúc chạy. Di chuột hoặc chọn để dừng.'
+                      : 'Scrolling greeting. Hover or focus to pause.'
+                  }
+                >
+                  <div
+                    className="holiday-greeting-track"
+                    style={{ animationDuration: `${Math.max(14, title.length * 0.23)}s` }}
+                  >
+                    <strong>{title}</strong>
+                    <strong aria-hidden="true">{title}</strong>
+                  </div>
+                </div>
                 <details>
                   <summary>{locale === 'vi' ? 'Xem lời chúc' : 'Read greeting'}</summary>
                   <p>{message}</p>
@@ -107,19 +124,51 @@ export function HolidayPreview({
             aria-hidden="true"
             key={`particles-${effect.effect_type}-${replay}`}
           >
-            {Array.from({ length: effect.intensity === 'normal' ? 12 : 6 }, (_, i) => (
-              <i key={i} style={{ left: `${6 + i * 8}%`, animationDelay: `${-i * 0.7}s` }}>
-                {effect.effect_type === 'noel'
-                  ? '❄'
-                  : effect.effect_type === 'celebration'
-                    ? '✦'
-                    : '✿'}
-              </i>
-            ))}
+            {Array.from(
+              {
+                length:
+                  effect.effect_type === 'noel'
+                    ? effect.intensity === 'normal'
+                      ? 26
+                      : 16
+                    : effect.intensity === 'normal'
+                      ? 12
+                      : 6,
+              },
+              (_, i) => (
+                <i
+                  key={i}
+                  style={{
+                    left: `${4 + ((i * 37) % 92)}%`,
+                    animationDelay: `${-i * 0.7}s`,
+                    animationDuration: `${6 + (i % 5)}s`,
+                    fontSize: `${11 + (i % 4) * 2}px`,
+                  }}
+                >
+                  {effect.effect_type === 'noel'
+                    ? '❄'
+                    : effect.effect_type === 'celebration'
+                      ? '✦'
+                      : '✿'}
+                </i>
+              )
+            )}
           </div>
           <div className="holiday-sample-header">
-            <span className="holiday-sample-seal" style={{ borderColor: color, color }}>
-              <img src={logoDhVinh} alt="Biểu trưng Đại học Vinh" />
+            <span className="holiday-sample-brandmark">
+              <span className="holiday-sample-seal" style={{ borderColor: color, color }}>
+                <img src={logoDhVinh} alt="Biểu trưng Đại học Vinh" />
+              </span>
+              {effect.effect_type === 'noel' && (
+                <img
+                  className="holiday-sample-tree"
+                  src="/holiday-art/noel-tree.svg"
+                  alt=""
+                  aria-hidden="true"
+                  width="40"
+                  height="56"
+                />
+              )}
             </span>
             <div>
               <small>TRƯỜNG ĐẠI HỌC VINH</small>

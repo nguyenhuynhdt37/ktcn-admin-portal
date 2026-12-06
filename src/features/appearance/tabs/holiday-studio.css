@@ -229,8 +229,8 @@
   color: #634925;
 }
 .holiday-scene-noel {
-  background: #eff6f5;
-  color: #244d48;
+  background: #134d43;
+  color: #fff5d8;
 }
 .holiday-scene-teachers_day {
   background: #fff5ef;
@@ -250,6 +250,35 @@
     sans-serif;
   display: block;
   overflow-wrap: anywhere;
+}
+.holiday-greeting-marquee {
+  overflow: hidden;
+  min-width: 0;
+}
+.holiday-greeting-marquee:focus-visible {
+  outline: 2px solid currentColor;
+  outline-offset: 2px;
+}
+.holiday-greeting-track {
+  display: flex;
+  width: max-content;
+  min-width: 200%;
+  animation: studio-greeting-scroll 18s linear infinite;
+}
+.holiday-greeting-track strong {
+  flex: 1 0 auto;
+  padding-inline-end: 48px;
+  white-space: nowrap;
+}
+.holiday-greeting-marquee:hover .holiday-greeting-track,
+.holiday-greeting-marquee:focus-within .holiday-greeting-track,
+[data-paused='true'] .holiday-greeting-track {
+  animation-play-state: paused;
+}
+@keyframes studio-greeting-scroll {
+  to {
+    transform: translateX(-50%);
+  }
 }
 .holiday-scene-copy summary {
   font-size: 9px;
@@ -276,6 +305,33 @@
   font-size: 9px;
   display: block;
   margin-top: 4px;
+}
+.holiday-sample-brandmark {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  flex: none;
+}
+.holiday-sample-tree {
+  position: absolute;
+  right: -4px;
+  top: -4px;
+  width: 16px;
+  height: 22px;
+  pointer-events: none;
+  transform: rotate(10deg);
+  object-fit: contain;
+  filter: drop-shadow(0 0 3px #e8c05b80);
+  animation: studio-tree-lights 3s ease-in-out infinite;
+}
+[data-paused='true'] .holiday-sample-tree {
+  animation-play-state: paused;
+}
+@keyframes studio-tree-lights {
+  50% {
+    filter: drop-shadow(0 0 6px #e8c05bd0);
+  }
 }
 .holiday-sample-seal {
   border: 2px solid;
@@ -354,7 +410,14 @@
   opacity: 0.55;
 }
 [data-holiday-preview='noel'] .holiday-scene-sparks i {
-  color: #b2d5e5;
+  color: #7ab5d2;
+  opacity: 0.85;
+  text-shadow:
+    0 0 2px #fff,
+    0 1px 3px #31749d70;
+}
+[data-holiday-preview='noel'] .holiday-sample-header {
+  background: #f0f8f6;
 }
 [data-holiday-preview='celebration'] .holiday-scene-sparks i {
   color: #c19c4d;
@@ -407,6 +470,23 @@
   .holiday-theme {
     transition: none;
   }
+  .holiday-greeting-track {
+    animation: none;
+    transform: none;
+    width: auto;
+    min-width: 0;
+  }
+  .holiday-greeting-track strong {
+    white-space: normal;
+    padding-inline-end: 0;
+    flex-basis: 100%;
+  }
+  .holiday-greeting-track strong[aria-hidden='true'] {
+    display: none;
+  }
+  .holiday-sample-tree {
+    animation: none;
+  }
 }
 
 .holiday-site-sample {
@@ -423,14 +503,6 @@
   width: 100%;
   height: 100%;
   object-fit: contain;
-}
-[data-holiday-preview='noel'] .holiday-sample-seal:after {
-  content: '❄' / '';
-  color: #7daac1;
-  position: absolute;
-  right: -8px;
-  top: -6px;
-  font-size: 15px;
 }
 [data-holiday-preview='tet'] .holiday-sample-seal:after {
   content: '✿' / '';

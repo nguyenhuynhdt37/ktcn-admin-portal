@@ -222,7 +222,7 @@ export function ThemeEffectsTab({ form }: { form: UseFormReturn<SettingsFormValu
                   [
                     'show_greeting_banner',
                     'Hiển thị lời chúc',
-                    'Dòng thông báo gọn. Logo và nền có trang trí riêng theo ngày lễ.',
+                    'Lời chúc chạy ngang, dừng khi di chuột hoặc chọn. Noel có cây thông ở góc logo và tuyết rơi.',
                   ],
                 ] as const
               ).map(([name, label, help]) => (
