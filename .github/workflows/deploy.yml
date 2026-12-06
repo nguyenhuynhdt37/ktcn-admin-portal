@@ -49,7 +49,7 @@ jobs:
         build-args: |
           VITE_API_URL=${{ github.ref == 'refs/heads/main' && 'https://api-ktcn.itup.io.vn/api/v1' || 'https://test-api-ktcn.itup.io.vn/api/v1' }}
           NEXT_PUBLIC_API_URL=${{ github.ref == 'refs/heads/main' && 'https://api-ktcn.itup.io.vn' || 'https://test-api-ktcn.itup.io.vn' }}
-          VITE_PUBLIC_SITE_URL=${{ github.ref == 'refs/heads/main' && 'https://ktcn.itup.io.vn' || 'https://test-v2-ktcn.itup.io.vn' }}
+          VITE_PUBLIC_SITE_URL=${{ github.ref == 'refs/heads/main' && 'https://ktcn.itup.io.vn' || 'https://test-ktcn.itup.io.vn' }}
           NEXT_PUBLIC_SITE_URL=${{ github.ref == 'refs/heads/main' && 'https://ktcn.itup.io.vn' || 'https://test-ktcn.itup.io.vn' }}
         cache-from: |-
             type=gha,scope=branch-build
