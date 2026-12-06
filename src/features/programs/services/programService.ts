@@ -2,18 +2,24 @@ import { httpClient } from '@/services/http/client'
 import type {
   Program,
   ProgramAcademicProfileInput,
+  ProgramCreatePayload,
   ProgramPagination,
   ProgramUpdatePayload,
 } from '../types'
 
 export const programService = {
-  list: async (params?: { page?: number; page_size?: number; search?: string }) => {
+  list: async (params?: { page?: number; page_size?: number; search?: string; department_id?: string }) => {
     const response = await httpClient.get<ProgramPagination>('/admin/programs', { params })
     return response.data
   },
 
   get: async (id: string) => {
     const response = await httpClient.get<Program>(`/admin/programs/${id}`)
+    return response.data
+  },
+
+  create: async (payload: ProgramCreatePayload) => {
+    const response = await httpClient.post<Program>('/admin/programs', payload)
     return response.data
   },
 

@@ -107,7 +107,20 @@ export interface ProgramAcademicProfileInput {
   versions: ProgramVersionInput[]
 }
 
+export interface ProgramCreatePayload {
+  department_id: string
+  code?: string | null
+  degree_level?: string
+  duration_years?: number | null
+  training_mode?: string | null
+  sort_order?: number
+  is_active?: boolean
+  is_published?: boolean
+  translations: TranslationMap<ProgramTranslation>
+}
+
 export interface ProgramUpdatePayload {
+  department_id?: string
   code?: string | null
   degree_level?: string
   duration_years?: number | null

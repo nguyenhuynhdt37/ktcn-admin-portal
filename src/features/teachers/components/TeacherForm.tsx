@@ -36,6 +36,7 @@ import { getMediaUrl } from '@/features/articles/utils/media'
 import { isValidWebsiteUrl, validateImageFile } from '@/shared/utils/security'
 import { httpClient } from '@/services/http/client'
 import { ConfirmDialog } from '@/shared/components/ConfirmDialog'
+import { isFacultyAdmin, useAuthStore } from '@/stores/authStore'
 import { cn } from '@/lib/utils'
 
 // 1. Zod Schema
@@ -162,6 +163,8 @@ function getCreateDefaultValues(): TeacherFormValues {
 // Component Container: Load dependencies, load detail, mapping dữ liệu và quản lý trạng thái loading chung
 export function TeacherForm({ teacherId }: TeacherFormProps) {
   const isEditMode = !!teacherId
+  const user = useAuthStore((s) => s.user)
+  const isFaculty = isFacultyAdmin(user)
 
   // 1. Fetch chi tiết giảng viên nếu ở chế độ Edit
   // Form chỉ nạp giá trị một lần lúc mở, nên phải chờ dữ liệu mới nhất: vị trí hiển thị
@@ -288,14 +291,21 @@ export function TeacherForm({ teacherId }: TeacherFormProps) {
   }
 
   // Thực hiện mapping tập trung Backend -> Form
+  const defaultDepartmentId =
+    isFaculty && user?.department_id && departments.some((d) => d.id === user.department_id)
+      ? user.department_id
+      : isFaculty && departments.length === 1
+        ? departments[0].id
+        : ''
   const initialValues = isEditMode && teacherDetail
     ? mapBackendToForm(teacherDetail)
-    : getCreateDefaultValues()
+    : { ...getCreateDefaultValues(), department_id: defaultDepartmentId }
 
   return (
     <TeacherFormInner
       initialValues={initialValues}
       departments={departments}
+      lockDepartment={isFaculty && departments.length === 1}
       positions={positions}
       academicTitles={academicTitles}
       degrees={degrees}
@@ -307,6 +317,7 @@ export function TeacherForm({ teacherId }: TeacherFormProps) {
 interface TeacherFormInnerProps {
   initialValues: TeacherFormValues
   departments: any[]
+  lockDepartment?: boolean
   positions: any[]
   academicTitles: any[]
   degrees: any[]
@@ -346,6 +357,7 @@ function mapFormToPayload(values: TeacherFormValues) {
 function TeacherFormInner({
   initialValues,
   departments,
+  lockDepartment = false,
   positions,
   academicTitles,
   degrees,
@@ -699,7 +711,7 @@ function TeacherFormInner({
                     render={({ field }) => (
                       <FormItem>
                         <FormLabel className="text-xs font-semibold">Bộ môn <span className="text-destructive">*</span></FormLabel>
-                        <Select onValueChange={field.onChange} value={field.value}>
+                        <Select onValueChange={field.onChange} value={field.value} disabled={lockDepartment}>
                           <FormControl>
                             <SelectTrigger className="text-xs h-9 bg-background focus:ring-primary/20">
                               <SelectValue placeholder="Chọn bộ môn sinh hoạt" />

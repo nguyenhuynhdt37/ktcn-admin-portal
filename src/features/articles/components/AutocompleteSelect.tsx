@@ -18,6 +18,7 @@ export interface AutocompleteOption {
 
 interface BaseAutocompleteSelectProps {
   placeholder?: string
+  ariaLabel?: string
   emptyMessage?: string
   searchPlaceholder?: string
   onSearch?: (query: string) => Promise<AutocompleteOption[]>
@@ -45,6 +46,7 @@ type AutocompleteSelectProps = SingleAutocompleteSelectProps | MultiAutocomplete
 
 export function AutocompleteSelect({
   placeholder = 'Chọn...',
+  ariaLabel,
   emptyMessage = 'Không tìm thấy kết quả',
   searchPlaceholder = 'Tìm kiếm...',
   onSearch,
@@ -190,6 +192,7 @@ export function AutocompleteSelect({
         <Button
           variant="outline"
           role="combobox"
+          aria-label={ariaLabel}
           aria-expanded={open}
           disabled={disabled}
           className={cn(

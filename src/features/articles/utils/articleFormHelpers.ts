@@ -25,6 +25,8 @@ export interface ArticleFormValues {
   enOgTitle: string
   enOgDescription: string
   categoryId: string
+  departmentId?: string | null
+  programId?: string | null
   tagIds: string[]
   status: 'PUBLISHED' | 'SCHEDULED'
   publishAt: string
@@ -108,6 +110,8 @@ export function extractInitialArticleState(articleDetail: Article) {
     enOgDescription: en?.og_description || '',
 
     categoryId: articleDetail.category_id || articleDetail.category?.id || '',
+    departmentId: articleDetail.department_id || '',
+    programId: articleDetail.program_id ?? null,
     tagIds: articleDetail.tags?.map((t) => t.id) || [],
     status: articleDetail.status === 'SCHEDULED' ? 'SCHEDULED' : 'PUBLISHED',
     publishAt: articleDetail.publish_at
@@ -157,7 +161,11 @@ export function isArticleFormDirty(
 
   if (isTagsChanged) return true
 
-  const scalarKeys: (keyof Omit<ArticleFormValues, 'tagIds'>)[] = [
+  if ((initial.departmentId || '') !== (current.departmentId || '')) {
+    return true
+  }
+
+  const scalarKeys: (keyof Omit<ArticleFormValues, 'tagIds' | 'departmentId'>)[] = [
     'viTitle',
     'viSlug',
     'viExcerpt',
@@ -185,6 +193,7 @@ export function isArticleFormDirty(
     'thumbnailKey',
     'coverKey',
     'isPinned',
+    'programId',
   ]
   return scalarKeys.some((key) => initial[key] !== current[key])
 }
@@ -255,12 +264,15 @@ export function buildArticlePayload(
   values: ArticleFormValues,
   options: {
     isDraft: boolean
+    canPin?: boolean
     formattedPublishAt: string | null
     formattedExpireAt: string | null
   }
 ): ArticleCreatePayload {
   return {
     category_id: values.categoryId || null,
+    ...(values.departmentId !== undefined ? { department_id: values.departmentId || null } : {}),
+    ...(values.programId !== undefined ? { program_id: values.programId } : {}),
     tag_ids: values.tagIds.length > 0 ? values.tagIds : [],
     status: values.status,
     is_draft: options.isDraft,
@@ -268,7 +280,7 @@ export function buildArticlePayload(
     expire_at: options.formattedExpireAt,
     thumbnail_object_key: values.thumbnailKey,
     cover_object_key: values.coverKey,
-    is_pinned: values.isPinned,
+    ...(options.canPin === false ? {} : { is_pinned: values.isPinned }),
     translations: {
       vi: {
         title: values.viTitle.trim(),

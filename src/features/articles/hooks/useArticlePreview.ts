@@ -1,7 +1,7 @@
 import { useState, useMemo } from 'react'
 import { useQuery } from '@tanstack/react-query'
 import { useParams } from 'react-router'
-import { useAuthStore } from '@/stores/authStore'
+import { canManageArticle, useAuthStore } from '@/stores/authStore'
 import { articleService } from '../services/articleService'
 import { getMediaUrl } from '../utils/media'
 import { SEO_CONFIG } from '../constants'
@@ -49,10 +49,9 @@ export function useArticlePreview() {
     enabled: !!id,
   })
 
-  // Xác định xem người dùng hiện tại có phải tác giả hay không
+  // Xác định quyền chỉnh sửa bài viết (tác giả, quản trị Khoa sở hữu bài viết hoặc Admin)
   const isAuthor = useMemo(() => {
-    if (!article || !user) return false
-    return user.id === article.author_id || user.id === article.author?.id
+    return canManageArticle(user, article)
   }, [article, user])
 
   // Dữ liệu hiển thị theo ngôn ngữ

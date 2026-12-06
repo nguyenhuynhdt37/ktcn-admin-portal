@@ -33,34 +33,43 @@ interface DepartmentColumnsProps {
   onEdit: (id: string) => void
   onDelete: (id: string) => void
   onToggleStatus: (id: string, active: boolean) => void
+  canManageStructure?: boolean
 }
 
 export const getDepartmentColumns = ({
   onEdit,
   onDelete,
   onToggleStatus,
+  canManageStructure = true,
 }: DepartmentColumnsProps): ColumnDef<Department>[] => [
-  {
-    id: 'select',
-    header: ({ table }) => (
-      <Checkbox
-        checked={table.getIsAllPageRowsSelected() || (table.getIsSomePageRowsSelected() && 'indeterminate')}
-        onCheckedChange={(value) => table.toggleAllPageRowsSelected(!!value)}
-        aria-label="Chọn tất cả"
-        className="translate-y-[2px] cursor-pointer"
-      />
-    ),
-    cell: ({ row }) => (
-      <Checkbox
-        checked={row.getIsSelected()}
-        onCheckedChange={(value) => row.toggleSelected(!!value)}
-        aria-label="Chọn dòng"
-        className="translate-y-[2px] cursor-pointer"
-      />
-    ),
-    enableSorting: false,
-    enableHiding: false,
-  },
+  ...(canManageStructure
+    ? ([
+        {
+          id: 'select',
+          header: ({ table }) => (
+            <Checkbox
+              checked={
+                table.getIsAllPageRowsSelected() ||
+                (table.getIsSomePageRowsSelected() && 'indeterminate')
+              }
+              onCheckedChange={(value) => table.toggleAllPageRowsSelected(!!value)}
+              aria-label="Chọn tất cả"
+              className="translate-y-[2px] cursor-pointer"
+            />
+          ),
+          cell: ({ row }) => (
+            <Checkbox
+              checked={row.getIsSelected()}
+              onCheckedChange={(value) => row.toggleSelected(!!value)}
+              aria-label="Chọn dòng"
+              className="translate-y-[2px] cursor-pointer"
+            />
+          ),
+          enableSorting: false,
+          enableHiding: false,
+        },
+      ] as ColumnDef<Department>[])
+    : []),
   {
     id: 'thumbnail',
     header: 'Ảnh',
@@ -231,6 +240,7 @@ export const getDepartmentColumns = ({
         <div className="flex items-center justify-center">
           <Switch
             checked={item.is_active}
+            disabled={!canManageStructure}
             onCheckedChange={(checked) => onToggleStatus(item.id, checked)}
             aria-label={`Bật/tắt bộ môn ${item.name}`}
             className="scale-75 cursor-pointer"
@@ -267,29 +277,31 @@ export const getDepartmentColumns = ({
                 <span>Chỉnh sửa</span>
               </DropdownMenuItem>
 
-              <TooltipProvider>
-                <Tooltip>
-                  <TooltipTrigger asChild>
-                    <span className="w-full block">
-                      <DropdownMenuItem
-                        className="cursor-pointer text-xs w-full text-destructive focus:bg-destructive/10"
-                        onClick={() => onDelete(item.id)}
-                      >
-                        <Trash2 className="mr-2 h-3.5 w-3.5" />
-                        <span>Xóa bộ môn</span>
-                      </DropdownMenuItem>
-                    </span>
-                  </TooltipTrigger>
-                  {hasStaff && (
-                    <TooltipContent side="left" className="text-xs bg-amber-50 text-amber-800 border border-amber-200 shadow-sm max-w-[200px] leading-relaxed">
-                      <div className="flex items-start gap-1">
-                        <ShieldAlert className="h-3.5 w-3.5 text-amber-600 shrink-0 mt-0.5" />
-                        <span>Chú ý: Bộ môn có {item.staff_count} giảng viên. Xóa sẽ đồng thời xóa giảng viên thuộc bộ môn.</span>
-                      </div>
-                    </TooltipContent>
-                  )}
-                </Tooltip>
-              </TooltipProvider>
+              {canManageStructure && (
+                <TooltipProvider>
+                  <Tooltip>
+                    <TooltipTrigger asChild>
+                      <span className="w-full block">
+                        <DropdownMenuItem
+                          className="cursor-pointer text-xs w-full text-destructive focus:bg-destructive/10"
+                          onClick={() => onDelete(item.id)}
+                        >
+                          <Trash2 className="mr-2 h-3.5 w-3.5" />
+                          <span>Xóa bộ môn</span>
+                        </DropdownMenuItem>
+                      </span>
+                    </TooltipTrigger>
+                    {hasStaff && (
+                      <TooltipContent side="left" className="text-xs bg-amber-50 text-amber-800 border border-amber-200 shadow-sm max-w-[200px] leading-relaxed">
+                        <div className="flex items-start gap-1">
+                          <ShieldAlert className="h-3.5 w-3.5 text-amber-600 shrink-0 mt-0.5" />
+                          <span>Chú ý: Bộ môn có {item.staff_count} giảng viên. Xóa sẽ đồng thời xóa giảng viên thuộc bộ môn.</span>
+                        </div>
+                      </TooltipContent>
+                    )}
+                  </Tooltip>
+                </TooltipProvider>
+              )}
 
             </DropdownMenuContent>
           </DropdownMenu>

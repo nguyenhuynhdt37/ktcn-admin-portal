@@ -63,11 +63,7 @@ export function Palette({
 }) {
   return (
     <section aria-label="Thư viện khối" className="flex flex-col gap-2">
-      <h2 className="text-base font-semibold">Thư viện khối</h2>
-      <p className="text-xs text-muted-foreground">
-        Dấu + thêm vào vùng đang chọn. Nút mờ nghĩa là vùng không nhận loại khối này hoặc đã đạt
-        giới hạn; có thể kéo đến vùng khác hợp lệ.
-      </p>
+      <h2 className="text-sm font-semibold">Thư viện khối</h2>
       {(Object.keys(blockLabels) as BlockType[]).map((type) => (
         <Item
           key={type}

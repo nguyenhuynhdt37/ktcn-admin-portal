@@ -81,6 +81,9 @@ export const getGalleryColumns = ({
         <div className="flex flex-col max-w-[300px] truncate text-left">
           <span className="font-semibold text-xs text-foreground leading-normal truncate" title={viTitle}>
             {viTitle}
+            {item.is_pinned && (
+              <span className="ml-2 font-medium text-primary">Đã ghim</span>
+            )}
           </span>
           {enTitle && (
             <span className="text-[10px] text-muted-foreground leading-normal truncate" title={enTitle}>

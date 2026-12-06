@@ -11,6 +11,7 @@ import {
   SelectValue,
 } from '@/shared/components/ui/select'
 import { AutocompleteSelect, type AutocompleteOption } from './AutocompleteSelect'
+import { isAdminUser, useAuthStore } from '@/stores/authStore'
 import { articleService } from '../services/articleService'
 import type { ArticleListParams } from '../types/articles.types'
 
@@ -21,6 +22,8 @@ interface ArticleFiltersProps {
 }
 
 export function ArticleFilters({ filters, onChange, onReset }: ArticleFiltersProps) {
+  const { user } = useAuthStore()
+  const isAdmin = isAdminUser(user)
   const [showAdvanced, setShowAdvanced] = React.useState(false)
   const [searchVal, setSearchVal] = React.useState(filters.search || '')
 
@@ -124,7 +127,7 @@ export function ArticleFilters({ filters, onChange, onReset }: ArticleFiltersPro
         </div>
 
         {/* Lọc danh mục */}
-        <div className="md:col-span-3 space-y-1.5">
+        <div className={`${isAdmin ? 'md:col-span-3' : 'md:col-span-5'} space-y-1.5`}>
           <Label className="text-xs font-semibold text-muted-foreground">Danh mục</Label>
           <AutocompleteSelect
             placeholder="Tất cả danh mục"
@@ -135,39 +138,41 @@ export function ArticleFilters({ filters, onChange, onReset }: ArticleFiltersPro
           />
         </div>
 
-        {/* Lọc tác giả */}
-        <div className="md:col-span-3 space-y-1.5">
-          <Label className="text-xs font-semibold text-muted-foreground">Tác giả</Label>
-          <AutocompleteSelect
-            placeholder="Tất cả tác giả"
-            searchPlaceholder="Tìm tác giả..."
-            onSearch={searchAuthors}
-            value={filters.author_id}
-            onChange={(val) => handleFilterChange('author_id', val)}
-            renderOption={(opt) => (
-              <div className="flex items-center gap-2">
-                {opt.avatar_url ? (
-                  <img
-                    src={opt.avatar_url}
-                    alt={opt.label}
-                    className="h-5 w-5 rounded-full object-cover border border-border"
-                  />
-                ) : (
-                  <div className="h-5 w-5 rounded-full bg-muted flex items-center justify-center text-[10px] font-bold">
-                    {opt.label?.charAt(0).toUpperCase()}
+        {/* Lọc tác giả (chỉ Admin) */}
+        {isAdmin && (
+          <div className="md:col-span-3 space-y-1.5">
+            <Label className="text-xs font-semibold text-muted-foreground">Tác giả</Label>
+            <AutocompleteSelect
+              placeholder="Tất cả tác giả"
+              searchPlaceholder="Tìm tác giả..."
+              onSearch={searchAuthors}
+              value={filters.author_id}
+              onChange={(val) => handleFilterChange('author_id', val)}
+              renderOption={(opt) => (
+                <div className="flex items-center gap-2">
+                  {opt.avatar_url ? (
+                    <img
+                      src={opt.avatar_url}
+                      alt={opt.label}
+                      className="h-5 w-5 rounded-full object-cover border border-border"
+                    />
+                  ) : (
+                    <div className="h-5 w-5 rounded-full bg-muted flex items-center justify-center text-[10px] font-bold">
+                      {opt.label?.charAt(0).toUpperCase()}
+                    </div>
+                  )}
+                  <div className="flex flex-col min-w-0">
+                    <span className="text-sm font-medium truncate">{opt.label}</span>
+                    <span className="text-[10px] text-muted-foreground truncate">{opt.username}</span>
                   </div>
-                )}
-                <div className="flex flex-col min-w-0">
-                  <span className="text-sm font-medium truncate">{opt.label}</span>
-                  <span className="text-[10px] text-muted-foreground truncate">{opt.username}</span>
                 </div>
-              </div>
-            )}
-          />
-        </div>
+              )}
+            />
+          </div>
+        )}
 
         {/* Action Buttons */}
-        <div className="md:col-span-2 flex gap-2">
+        <div className={`${isAdmin ? 'md:col-span-2' : 'md:col-span-3'} flex gap-2`}>
           <Button
             type="button"
             variant="outline"

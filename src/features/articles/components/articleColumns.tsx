@@ -27,11 +27,12 @@ import {
   DropdownMenuTrigger,
 } from '@/shared/components/ui/dropdown-menu'
 import type { Article } from '../types/articles.types'
+import { canManageArticle, isCollaborator, type User } from '@/stores/authStore'
 import { cn } from '@/lib/utils'
 
 interface ArticleColumnsProps {
   deleted: boolean
-  currentUser: { id?: string; roles?: string[] } | null
+  currentUser: Partial<User> | null
   onEdit: (id: string) => void
   onDelete: (id: string) => void
   onRestore: (id: string) => void
@@ -107,9 +108,7 @@ export const getArticleColumns = ({
       const article = row.original
       const title = article.translations?.vi?.title || '(Không tiêu đề)'
       const slug = article.translations?.vi?.slug || ''
-      const isAuthor = currentUser?.id === article.author_id || currentUser?.id === article.author?.id
-      const isAdmin = !!currentUser?.is_admin || currentUser?.roles?.includes('super_admin') || currentUser?.roles?.includes('admin')
-      const canEdit = isAuthor || isAdmin
+      const canEdit = canManageArticle(currentUser, article)
       return (
         <div className="flex flex-col gap-1 min-w-[200px] max-w-[320px]">
           <div className="flex items-center gap-1.5 flex-wrap">
@@ -238,12 +237,13 @@ export const getArticleColumns = ({
     header: 'Thuộc tính',
     cell: ({ row }) => {
       const article = row.original
+      const canPin = !isCollaborator(currentUser) && canManageArticle(currentUser, article)
       return (
         <div className="flex flex-col gap-1.5 min-w-[90px]">
           <div className="flex items-center gap-1.5">
             <Switch
               checked={article.is_pinned}
-              disabled={deleted}
+              disabled={deleted || !canPin}
               onCheckedChange={(checked) => onToggleAttribute(article.id, { is_pinned: checked })}
               className="scale-75 origin-left cursor-pointer"
             />
@@ -365,9 +365,7 @@ export const getArticleColumns = ({
     header: () => <div className="text-right">Thao tác</div>,
     cell: ({ row }) => {
       const article = row.original
-      const isAuthor = currentUser?.id === article.author_id || currentUser?.id === article.author?.id
-      const isAdmin = !!currentUser?.is_admin || currentUser?.roles?.includes('super_admin') || currentUser?.roles?.includes('admin')
-      const canEdit = isAuthor || isAdmin
+      const canEdit = canManageArticle(currentUser, article)
       return (
         <div className="text-right">
           <DropdownMenu>
@@ -408,7 +406,7 @@ export const getArticleColumns = ({
                     </DropdownMenuItem>
                   )}
 
-                  {article.status === 'PUBLISHED' && (
+                  {canEdit && article.status === 'PUBLISHED' && (
                     <DropdownMenuItem
                       className="cursor-pointer"
                       onClick={() => onArchive(article.id)}
@@ -418,7 +416,7 @@ export const getArticleColumns = ({
                     </DropdownMenuItem>
                   )}
 
-                  {article.status === 'ARCHIVED' && (
+                  {canEdit && article.status === 'ARCHIVED' && (
                     <DropdownMenuItem
                       className="cursor-pointer"
                       onClick={() => onPublish(article.id)}
@@ -428,14 +426,18 @@ export const getArticleColumns = ({
                     </DropdownMenuItem>
                   )}
 
-                  <DropdownMenuSeparator />
-                  <DropdownMenuItem
-                    className="cursor-pointer text-destructive focus:bg-destructive/10"
-                    onClick={() => onDelete(article.id)}
-                  >
-                    <Trash className="mr-2 h-4 w-4" />
-                    <span>Xóa bài viết</span>
-                  </DropdownMenuItem>
+                  {canEdit && (
+                    <>
+                      <DropdownMenuSeparator />
+                      <DropdownMenuItem
+                        className="cursor-pointer text-destructive focus:bg-destructive/10"
+                        onClick={() => onDelete(article.id)}
+                      >
+                        <Trash className="mr-2 h-4 w-4" />
+                        <span>Xóa bài viết</span>
+                      </DropdownMenuItem>
+                    </>
+                  )}
                 </>
               )}
             </DropdownMenuContent>

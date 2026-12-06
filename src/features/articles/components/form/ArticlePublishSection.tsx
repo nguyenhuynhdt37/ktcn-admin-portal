@@ -2,7 +2,7 @@ import { Card, CardContent, CardHeader, CardTitle } from '@/shared/components/ui
 import { Label } from '@/shared/components/ui/label'
 import { Switch } from '@/shared/components/ui/switch'
 import { Select, SelectTrigger, SelectValue, SelectContent, SelectItem } from '@/shared/components/ui/select'
-import { AutocompleteSelect } from '../AutocompleteSelect'
+import { AutocompleteSelect, type AutocompleteOption } from '../AutocompleteSelect'
 import { Input } from '@/shared/components/ui/input'
 import type { CategorySearchItem, TagSearchItem } from '../../types/articles.types'
 import { Calendar } from 'lucide-react'
@@ -13,6 +13,18 @@ interface ArticlePublishSectionProps {
   categoryId: string
   setCategoryId: (value: string) => void
   isCategoriesLoading?: boolean
+
+  // Department (Faculty scope)
+  departments?: { id: string; name: string }[]
+  departmentId?: string
+  setDepartmentId?: (value: string) => void
+  lockDepartment?: boolean
+  hideDepartment?: boolean
+  canPin?: boolean
+
+  programId: string | null
+  setProgramId: (value: string | null) => void
+  searchPrograms: (query: string) => Promise<AutocompleteOption[]>
 
   // Tags
   tags: TagSearchItem[]
@@ -43,6 +55,16 @@ export function ArticlePublishSection({
   setCategoryId,
   isCategoriesLoading = false,
 
+  departments = [],
+  departmentId = '',
+  setDepartmentId,
+  lockDepartment = false,
+  hideDepartment = false,
+  canPin = true,
+  programId,
+  setProgramId,
+  searchPrograms,
+
   tags,
   tagIds,
   setTagIds,
@@ -57,6 +79,7 @@ export function ArticlePublishSection({
   isPinned,
   setIsPinned,
   disabled = false,
+  onCreateTag,
   errors,
 }: ArticlePublishSectionProps) {
   // Map categories to autocomplete options (include article_count)
@@ -107,6 +130,48 @@ export function ArticlePublishSection({
           )}
         </div>
 
+        {/* Department / Faculty selection */}
+        {!hideDepartment && setDepartmentId && (
+          <div className="space-y-2">
+            <Label className="text-xs font-semibold text-foreground">
+              Khoa / Đơn vị trực thuộc
+            </Label>
+            <Select
+              value={departmentId || '__none__'}
+              onValueChange={(val) => setDepartmentId(val === '__none__' ? '' : val)}
+              disabled={disabled || lockDepartment}
+            >
+              <SelectTrigger className="h-10 text-sm cursor-pointer">
+                <SelectValue placeholder="Chọn Khoa / Đơn vị..." />
+              </SelectTrigger>
+              <SelectContent className="max-h-72">
+                {!lockDepartment && departments.length > 1 && (
+                  <SelectItem value="__none__">Cấp toàn Trường (Chung)</SelectItem>
+                )}
+                {departments.map((dept) => (
+                  <SelectItem key={dept.id} value={dept.id}>
+                    {dept.name}
+                  </SelectItem>
+                ))}
+              </SelectContent>
+            </Select>
+          </div>
+        )}
+
+        <div className="space-y-2">
+          <Label className="text-xs font-semibold text-foreground">Chương trình đào tạo</Label>
+          <AutocompleteSelect
+            ariaLabel="Chương trình đào tạo"
+            value={programId}
+            onChange={setProgramId}
+            onSearch={searchPrograms}
+            placeholder="Chọn chương trình đào tạo..."
+            searchPlaceholder="Tìm chương trình đào tạo..."
+            emptyMessage="Không tìm thấy chương trình đào tạo."
+            disabled={disabled}
+          />
+        </div>
+
         {/* Tags selection */}
         <div className="space-y-2">
           <Label className="text-xs font-semibold text-foreground">
@@ -117,6 +182,7 @@ export function ArticlePublishSection({
             value={tagIds}
             onChange={(val) => setTagIds(val || [])}
             multiple
+            onCreateOption={onCreateTag}
             placeholder={isTagsLoading ? 'Đang tải thẻ tag...' : 'Chọn thẻ tags...'}
             searchPlaceholder="Tìm thẻ tag..."
             emptyMessage="Không tìm thấy thẻ tag."
@@ -208,20 +274,22 @@ export function ArticlePublishSection({
         </div>
 
         {/* Attributes Switches */}
-        <div className="pt-4 border-t space-y-4">
-          <div className="flex items-center justify-between">
-            <div className="space-y-0.5">
-              <Label className="text-xs font-semibold text-foreground">Ghim lên đầu trang</Label>
-              <p className="text-[10px] text-muted-foreground">Luôn hiển thị ở đầu danh sách</p>
+        {canPin && (
+          <div className="pt-4 border-t space-y-4">
+            <div className="flex items-center justify-between">
+              <div className="space-y-0.5">
+                <Label className="text-xs font-semibold text-foreground">Ghim lên đầu trang</Label>
+                <p className="text-[10px] text-muted-foreground">Luôn hiển thị ở đầu danh sách</p>
+              </div>
+              <Switch
+                checked={isPinned}
+                onCheckedChange={setIsPinned}
+                disabled={disabled}
+                className="cursor-pointer"
+              />
             </div>
-            <Switch
-              checked={isPinned}
-              onCheckedChange={setIsPinned}
-              disabled={disabled}
-              className="cursor-pointer"
-            />
           </div>
-        </div>
+        )}
       </CardContent>
     </Card>
   )

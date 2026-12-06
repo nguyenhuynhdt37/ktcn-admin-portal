@@ -85,6 +85,15 @@ export function ArticleForm({ articleId, showDraftsFeature = true }: ArticleForm
 
     categoryId,
     setCategoryId,
+    departmentId,
+    setDepartmentId,
+    programId,
+    setProgramId,
+    searchPrograms,
+    departments,
+    lockDepartment,
+    hideDepartment,
+    canPin,
     tagIds,
     setTagIds,
     status,
@@ -442,6 +451,15 @@ export function ArticleForm({ articleId, showDraftsFeature = true }: ArticleForm
               categoryId={categoryId}
               setCategoryId={setCategoryId}
               isCategoriesLoading={isCategoriesLoading}
+              departments={departments}
+              departmentId={departmentId}
+              setDepartmentId={setDepartmentId}
+              programId={programId}
+              setProgramId={setProgramId}
+              searchPrograms={searchPrograms}
+              lockDepartment={lockDepartment}
+              hideDepartment={hideDepartment}
+              canPin={canPin}
               tags={tags}
               tagIds={tagIds}
               setTagIds={setTagIds}

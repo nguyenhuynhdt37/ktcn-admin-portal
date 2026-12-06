@@ -1,9 +1,16 @@
-import { useState, useEffect, useRef } from 'react'
+import { useState, useEffect, useRef, useCallback } from 'react'
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query'
 import { useNavigate } from 'react-router'
 import { toast } from 'sonner'
 import dayjs from 'dayjs'
-import { useAuthStore } from '@/stores/authStore'
+import {
+  canManageArticle,
+  isCollaborator,
+  isFacultyAdmin,
+  useAuthStore,
+} from '@/stores/authStore'
+import { departmentService } from '@/features/departments/services/departmentService'
+import { programService } from '@/features/programs/services/programService'
 import { articleService } from '../services/articleService'
 import { generateSeoTitle, generateSeoDescription } from '@/shared/utils/seo'
 import type { ArticleCreatePayload, TagSearchItem } from '../types/articles.types'
@@ -75,7 +82,11 @@ export function useArticleForm({ articleId, showDraftsFeature = true }: UseArtic
   const [enFocusKeyword, setEnFocusKeyword] = useState('')
 
   // Cấu hình chung
+  const isCollab = isCollaborator(user)
+  const isFaculty = isFacultyAdmin(user)
   const [categoryId, setCategoryIdState] = useState('')
+  const [departmentId, setDepartmentId] = useState<string>(() => user?.department_id || '')
+  const [programId, setProgramId] = useState<string | null>(null)
   const [tagIds, setTagIds] = useState<string[]>([])
   const [status, setStatus] = useState<'PUBLISHED' | 'SCHEDULED'>('PUBLISHED')
   const [publishAt, setPublishAt] = useState('')
@@ -87,6 +98,14 @@ export function useArticleForm({ articleId, showDraftsFeature = true }: UseArtic
   const [isDraftsModalOpen, setIsDraftsModalOpen] = useState(false)
   const [backConfirmMode, setBackConfirmMode] = useState<'discard' | 'draft' | null>(null)
   const [errors, setErrors] = useState<ArticleFormErrors>({})
+
+  const searchPrograms = useCallback(async (search: string) => {
+    const result = await programService.list({
+      search: search.trim() || undefined,
+      department_id: isFaculty ? undefined : departmentId || undefined,
+    })
+    return result.items.map(({ id, name, code }) => ({ id, label: code ? `${name} (${code})` : name }))
+  }, [departmentId, isFaculty])
 
   // Event-driven SEO sync handlers
   const handleSetViTitle = (val: string) => {
@@ -147,6 +166,13 @@ export function useArticleForm({ articleId, showDraftsFeature = true }: UseArtic
     queryFn: articleService.listTags,
   })
 
+  const { data: departmentPage } = useQuery({
+    queryKey: ['departments-for-article-form'],
+    queryFn: () => departmentService.list({ page: 1, page_size: 200, is_active: true }),
+    enabled: !isCollab,
+  })
+  const departments = departmentPage?.items || []
+
   const { data: articleDetail, isLoading: isLoadingDetail } = useQuery({
     queryKey: ['articles', currentArticleId],
     queryFn: () => articleService.getDetail(currentArticleId!),
@@ -157,12 +183,9 @@ export function useArticleForm({ articleId, showDraftsFeature = true }: UseArtic
   useEffect(() => {
     if (!isEditMode || !articleDetail) return
     const syncTimer = setTimeout(() => {
-      const authorId = articleDetail.author_id || articleDetail.author?.id
-      const isAdmin =
-        !!user?.is_admin || user?.roles?.includes('super_admin') || user?.roles?.includes('admin')
-      const canEdit = authorId === user?.id || isAdmin
-      if (user && authorId && !canEdit) {
-        toast.error('Bạn không có quyền chỉnh sửa bài viết của tác giả khác.')
+      const canEdit = canManageArticle(user, articleDetail)
+      if (user && !canEdit) {
+        toast.error('Bạn không có quyền chỉnh sửa bài viết này.')
         navigate('/articles')
         return
       }
@@ -198,18 +221,24 @@ export function useArticleForm({ articleId, showDraftsFeature = true }: UseArtic
       setIsEnSeoDescriptionOverridden(extracted.isEnSeoDescriptionOverridden)
 
       setCategoryIdState(v.categoryId)
+      setDepartmentId(v.departmentId || (isFaculty && user?.department_id ? user.department_id : ''))
+      setProgramId(v.programId ?? null)
       setTagIds(v.tagIds)
       setStatus(v.status)
       setPublishAt(v.publishAt)
       setExpireAt(v.expireAt)
       setThumbnailKey(v.thumbnailKey)
       setCoverKey(v.coverKey)
-      setIsPinned(v.isPinned)
+      setIsPinned(isCollab ? false : v.isPinned)
 
-      initialValuesRef.current = v
+      initialValuesRef.current = {
+        ...v,
+        departmentId: isCollab ? undefined : v.departmentId || (isFaculty && user?.department_id ? user.department_id : ''),
+        isPinned: isCollab ? false : v.isPinned,
+      }
     }, 0)
     return () => clearTimeout(syncTimer)
-  }, [isEditMode, articleDetail, navigate, user])
+  }, [isEditMode, articleDetail, navigate, user, isCollab, isFaculty])
 
   // Debounce check slug - Tiếng Việt
   useEffect(() => {
@@ -428,13 +457,15 @@ export function useArticleForm({ articleId, showDraftsFeature = true }: UseArtic
     enOgTitle,
     enOgDescription,
     categoryId,
+    departmentId: isCollab ? undefined : departmentId || null,
+    programId,
     tagIds,
     status,
     publishAt,
     expireAt,
     thumbnailKey,
     coverKey,
-    isPinned,
+    isPinned: isCollab ? false : isPinned,
   }
 
   const isFormDirty = () => isArticleFormDirty(isEditMode, initialValuesRef.current, currentValues)
@@ -480,6 +511,7 @@ export function useArticleForm({ articleId, showDraftsFeature = true }: UseArtic
 
     const payload = buildArticlePayload(currentValues, {
       isDraft: true,
+      canPin: !isCollab,
       formattedPublishAt,
       formattedExpireAt,
     })
@@ -521,6 +553,7 @@ export function useArticleForm({ articleId, showDraftsFeature = true }: UseArtic
 
     const payload = buildArticlePayload(currentValues, {
       isDraft: false,
+      canPin: !isCollab,
       formattedPublishAt: status === 'SCHEDULED' ? dayjs(publishAt).toISOString() : null,
       formattedExpireAt: expireAt ? dayjs(expireAt).toISOString() : null,
     })
@@ -604,6 +637,15 @@ export function useArticleForm({ articleId, showDraftsFeature = true }: UseArtic
     isCheckingEnSlug,
     categoryId,
     setCategoryId,
+    departmentId,
+    setDepartmentId,
+    programId,
+    setProgramId,
+    searchPrograms,
+    departments,
+    lockDepartment: isFaculty && departments.length <= 1,
+    hideDepartment: isCollab,
+    canPin: !isCollab,
     tagIds,
     setTagIds,
     status,

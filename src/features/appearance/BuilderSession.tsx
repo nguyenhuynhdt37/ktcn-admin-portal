@@ -377,18 +377,15 @@ export function BuilderSession({
         id={`chrome-status-${layout.slot}`}
         role="status"
         tabIndex={-1}
-        className="text-sm text-muted-foreground"
+        className="text-xs text-muted-foreground"
       >
         {busy
-          ? 'Đang xử lý, vui lòng chờ…'
-          : status || (dirty ? 'Có thay đổi chưa lưu.' : 'Bản chỉnh sửa đã đồng bộ.')}{' '}
-        · Revision {server.revision}
+          ? 'Đang xử lý…'
+          : status || (dirty ? 'Có thay đổi chưa lưu.' : 'Đã đồng bộ.')}{' '}
+        · Rev {server.revision}
         {server.published_version
-          ? ` · Công khai: phiên bản ${server.published_version}`
+          ? ` · Công khai v${server.published_version}`
           : ' · Chưa xuất bản'}
-      </p>
-      <p className="text-xs text-muted-foreground">
-        Ctrl/Cmd+Z: hoàn tác · Ctrl+Shift+Z / Ctrl+Y: làm lại (ngoài ô nhập).
       </p>
       {error && (
         <Alert variant="destructive">

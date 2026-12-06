@@ -1,5 +1,5 @@
 import { createContext, useContext, useEffect, useState } from 'react'
-import { isAdminUser, useAuthStore } from '@/stores/authStore'
+import { isAdminUser, isFacultyAdmin, useAuthStore } from '@/stores/authStore'
 import { httpClient } from '@/services/http/client'
 import axios from 'axios'
 import { env } from '@/app/config/env'
@@ -103,6 +103,7 @@ export function useAuth() {
 
   const { user } = useAuthStore()
   const isAdmin = isAdminUser(user)
+  const isFaculty = isFacultyAdmin(user)
 
   const hasPermission = (permission: string): boolean => {
     if (!user) return false
@@ -110,18 +111,35 @@ export function useAuth() {
     if (Array.isArray(user.permissions)) {
       return user.permissions.includes(permission)
     }
-    const adminOnlyPrefixes = ['audit.', 'user.', 'role.', 'settings.']
+    const adminOnlyPrefixes = [
+      'audit.',
+      'user.',
+      'role.',
+      'settings.',
+      'menu.',
+      'banner.',
+      'category.',
+      'position.',
+      'language.',
+    ]
     if (adminOnlyPrefixes.some((prefix) => permission.startsWith(prefix))) {
       return false
     }
-    return true
+    if (isFaculty) {
+      return ['article.', 'department.', 'staff.', 'program.', 'gallery.', 'media.'].some((p) =>
+        permission.startsWith(p)
+      )
+    }
+    return permission.startsWith('article.') || permission.startsWith('media.')
   }
 
   const hasMenu = (menuCode: string): boolean => {
     if (!user) return false
     if (isAdmin) return true
-    const adminOnlyMenus = new Set(['menu.dashboard', 'menu.user', 'menu.audit'])
-    return !adminOnlyMenus.has(menuCode)
+    if (isFaculty) {
+      return ['menu.article', 'menu.department', 'menu.teacher', 'menu.program', 'menu.gallery'].includes(menuCode)
+    }
+    return menuCode === 'menu.article'
   }
 
   return {

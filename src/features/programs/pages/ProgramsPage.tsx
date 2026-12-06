@@ -1,5 +1,5 @@
 import { useState } from 'react'
-import { useQuery } from '@tanstack/react-query'
+import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import { useNavigate } from 'react-router'
 import {
   BookOpen,
@@ -7,18 +7,41 @@ import {
   ChevronRight,
   GraduationCap,
   Pencil,
+  Plus,
   RefreshCw,
   Search,
 } from 'lucide-react'
+import { toast } from 'sonner'
+import { departmentService } from '@/features/departments/services/departmentService'
+import { isFacultyAdmin, useAuthStore } from '@/stores/authStore'
 import { programService } from '../services/programService'
 import { useDebounce } from '@/shared/hooks/useDebounce'
 import { Badge } from '@/shared/components/ui/badge'
 import { Button } from '@/shared/components/ui/button'
+import {
+  Dialog,
+  DialogContent,
+  DialogFooter,
+  DialogHeader,
+  DialogTitle,
+} from '@/shared/components/ui/dialog'
 import { Input } from '@/shared/components/ui/input'
+import { Label } from '@/shared/components/ui/label'
 
 export function ProgramsPage() {
   const navigate = useNavigate()
+  const queryClient = useQueryClient()
+  const user = useAuthStore((s) => s.user)
+  const isFaculty = isFacultyAdmin(user)
+
   const [search, setSearch] = useState('')
+  const [createOpen, setCreateOpen] = useState(false)
+  const [newNameVi, setNewNameVi] = useState('')
+  const [newNameEn, setNewNameEn] = useState('')
+  const [newCode, setNewCode] = useState('')
+  const [newDegreeLevel, setNewDegreeLevel] = useState('bachelor')
+  const [newDepartmentId, setNewDepartmentId] = useState('')
+
   const debouncedSearch = useDebounce(search.trim(), 300)
   const { data, isLoading, isError, isFetching, refetch } = useQuery({
     queryKey: ['programs', debouncedSearch],
@@ -28,6 +51,47 @@ export function ProgramsPage() {
         page_size: 100,
         search: debouncedSearch || undefined,
       }),
+  })
+
+  const { data: deptData } = useQuery({
+    queryKey: ['departments-for-program-create'],
+    queryFn: () => departmentService.list({ page: 1, page_size: 200, is_active: true }),
+    enabled: createOpen,
+  })
+
+  const departments = deptData?.items || []
+  const effectiveDepartmentId =
+    newDepartmentId ||
+    (isFaculty && user?.department_id ? user.department_id : departments[0]?.id || '')
+
+  const createMutation = useMutation({
+    mutationFn: () =>
+      programService.create({
+        department_id: effectiveDepartmentId,
+        code: newCode.trim() || null,
+        degree_level: newDegreeLevel,
+        is_active: true,
+        is_published: false,
+        translations: {
+          vi: { name: newNameVi.trim() },
+          ...(newNameEn.trim() ? { en: { name: newNameEn.trim() } } : {}),
+        },
+      }),
+    onSuccess: (created) => {
+      toast.success('Đã tạo chương trình đào tạo mới')
+      queryClient.invalidateQueries({ queryKey: ['programs'] })
+      setCreateOpen(false)
+      setNewNameVi('')
+      setNewNameEn('')
+      setNewCode('')
+      navigate(`/programs/${created.id}/edit`)
+    },
+    onError: (err: unknown) => {
+      const msg =
+        (err as { response?: { data?: { error?: { message?: string } } } })?.response?.data?.error
+          ?.message || 'Không thể tạo chương trình đào tạo'
+      toast.error(msg)
+    },
   })
 
   return (
@@ -42,9 +106,15 @@ export function ProgramsPage() {
             Quản lý hồ sơ, phiên bản, tài liệu và khung học phần công bố trên website.
           </p>
         </div>
-        <div className="flex items-center gap-2 text-sm text-muted-foreground">
-          <CheckCircle2 className="size-4 text-emerald-600" />
-          {data?.total ?? 0} chương trình
+        <div className="flex items-center gap-3">
+          <span className="flex items-center gap-1.5 text-sm text-muted-foreground">
+            <CheckCircle2 className="size-4 text-emerald-600" />
+            {data?.total ?? 0} chương trình
+          </span>
+          <Button size="sm" className="cursor-pointer" onClick={() => setCreateOpen(true)}>
+            <Plus className="size-4" />
+            Thêm chương trình
+          </Button>
         </div>
       </header>
 
@@ -140,6 +210,80 @@ export function ProgramsPage() {
           </div>
         )}
       </div>
+
+      <Dialog open={createOpen} onOpenChange={setCreateOpen}>
+        <DialogContent className="sm:max-w-lg">
+          <DialogHeader>
+            <DialogTitle>Thêm chương trình đào tạo</DialogTitle>
+          </DialogHeader>
+          <div className="space-y-4 py-2">
+            <div className="space-y-1.5">
+              <Label>Khoa / Đơn vị quản lý *</Label>
+              <select
+                value={effectiveDepartmentId}
+                disabled={isFaculty && departments.length <= 1}
+                onChange={(e) => setNewDepartmentId(e.target.value)}
+                className="h-9 w-full rounded-md border bg-background px-3 text-sm disabled:opacity-70"
+              >
+                {departments.map((dept) => (
+                  <option key={dept.id} value={dept.id}>
+                    {dept.name}
+                  </option>
+                ))}
+              </select>
+            </div>
+            <div className="grid gap-3 sm:grid-cols-2">
+              <div className="space-y-1.5">
+                <Label>Mã ngành</Label>
+                <Input
+                  value={newCode}
+                  onChange={(e) => setNewCode(e.target.value)}
+                  placeholder="Ví dụ: 7480201"
+                />
+              </div>
+              <div className="space-y-1.5">
+                <Label>Trình độ</Label>
+                <select
+                  value={newDegreeLevel}
+                  onChange={(e) => setNewDegreeLevel(e.target.value)}
+                  className="h-9 w-full rounded-md border bg-background px-3 text-sm"
+                >
+                  <option value="bachelor">Đại học</option>
+                  <option value="master">Thạc sĩ</option>
+                  <option value="doctorate">Tiến sĩ</option>
+                </select>
+              </div>
+            </div>
+            <div className="space-y-1.5">
+              <Label>Tên chương trình (Tiếng Việt) *</Label>
+              <Input
+                value={newNameVi}
+                onChange={(e) => setNewNameVi(e.target.value)}
+                placeholder="Ví dụ: Công nghệ thông tin"
+              />
+            </div>
+            <div className="space-y-1.5">
+              <Label>Tên chương trình (English)</Label>
+              <Input
+                value={newNameEn}
+                onChange={(e) => setNewNameEn(e.target.value)}
+                placeholder="Example: Information Technology"
+              />
+            </div>
+          </div>
+          <DialogFooter>
+            <Button variant="outline" onClick={() => setCreateOpen(false)}>
+              Hủy
+            </Button>
+            <Button
+              disabled={!newNameVi.trim() || !effectiveDepartmentId || createMutation.isPending}
+              onClick={() => createMutation.mutate()}
+            >
+              {createMutation.isPending ? 'Đang tạo...' : 'Tạo & Mở chỉnh sửa'}
+            </Button>
+          </DialogFooter>
+        </DialogContent>
+      </Dialog>
     </div>
   )
 }

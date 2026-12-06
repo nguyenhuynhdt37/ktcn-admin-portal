@@ -5,7 +5,7 @@ import { AdminLayout } from '@/app/layouts/AdminLayout'
 import { AuthLayout } from '@/app/layouts/AuthLayout'
 import { ProtectedRoute } from './ProtectedRoute'
 import { PublicRoute } from './PublicRoute'
-import { isAdminUser, useAuthStore } from '@/stores/authStore'
+import { isAdminUser, isFacultyOrAdmin, useAuthStore } from '@/stores/authStore'
 import { Button } from '@/shared/components/ui/button'
 
 const LoginPage = lazy(() =>
@@ -93,10 +93,7 @@ const ConsultationsPage = lazy(() =>
     default: m.ConsultationsPage,
   }))
 )
-const ChromeBuilderPage = lazy(() => import('@/features/appearance/BuilderPage'))
-const SettingsPage = lazy(() =>
-  import('@/features/settings/pages/SettingsPage').then((m) => ({ default: m.SettingsPage }))
-)
+const AppearancePage = lazy(() => import('@/features/appearance/AppearancePage'))
 
 function withSuspense(node: React.ReactNode) {
   return (
@@ -113,6 +110,7 @@ function withSuspense(node: React.ReactNode) {
 }
 
 function NotFoundPage() {
+  const { user } = useAuthStore()
   return (
     <div className="flex h-[60vh] flex-col items-center justify-center text-center">
       <h1 className="text-6xl font-extrabold tracking-tight">404</h1>
@@ -121,7 +119,7 @@ function NotFoundPage() {
         Đường dẫn bạn truy cập có thể đã thay đổi hoặc không tồn tại.
       </p>
       <Button asChild className="mt-6 cursor-pointer">
-        <Link to="/dashboard">Quay lại trang chủ</Link>
+        <Link to={isAdminUser(user) ? '/dashboard' : '/articles'}>Quay lại trang chính</Link>
       </Button>
     </div>
   )
@@ -129,12 +127,20 @@ function NotFoundPage() {
 
 function IndexRedirect() {
   const { user } = useAuthStore()
-  return <Navigate to={isAdminUser(user) ? "/dashboard" : "/articles"} replace />
+  return <Navigate to={isAdminUser(user) ? '/dashboard' : '/articles'} replace />
 }
 
 function AdminRoute({ children }: { children: React.ReactNode }) {
   const { user } = useAuthStore()
   if (!isAdminUser(user)) {
+    return <Navigate to="/articles" replace />
+  }
+  return <>{children}</>
+}
+
+function FacultyOrAdminRoute({ children }: { children: React.ReactNode }) {
+  const { user } = useAuthStore()
+  if (!isFacultyOrAdmin(user)) {
     return <Navigate to="/articles" replace />
   }
   return <>{children}</>
@@ -146,11 +152,7 @@ export const router = createBrowserRouter([
     children: [
       {
         path: 'login',
-        element: (
-          <PublicRoute>
-            {withSuspense(<LoginPage />)}
-          </PublicRoute>
-        ),
+        element: <PublicRoute>{withSuspense(<LoginPage />)}</PublicRoute>,
       },
     ],
   },
@@ -168,79 +170,75 @@ export const router = createBrowserRouter([
       },
       {
         path: 'dashboard',
-        element: (
-          <AdminRoute>
-            {withSuspense(<DashboardPage />)}
-          </AdminRoute>
-        ),
+        element: <AdminRoute>{withSuspense(<DashboardPage />)}</AdminRoute>,
       },
       {
         path: 'categories',
-        element: withSuspense(<CategoriesPage />),
+        element: <AdminRoute>{withSuspense(<CategoriesPage />)}</AdminRoute>,
       },
       {
         path: 'positions',
-        element: withSuspense(<PositionsPage />),
+        element: <AdminRoute>{withSuspense(<PositionsPage />)}</AdminRoute>,
       },
       {
         path: 'departments',
-        element: withSuspense(<DepartmentsPage />),
+        element: <FacultyOrAdminRoute>{withSuspense(<DepartmentsPage />)}</FacultyOrAdminRoute>,
       },
       {
         path: 'departments/create',
-        element: withSuspense(<DepartmentCreatePage />),
+        element: <AdminRoute>{withSuspense(<DepartmentCreatePage />)}</AdminRoute>,
       },
       {
         path: 'departments/:id/edit',
-        element: withSuspense(<DepartmentEditPage />),
+        element: <FacultyOrAdminRoute>{withSuspense(<DepartmentEditPage />)}</FacultyOrAdminRoute>,
       },
       {
         path: 'galleries',
-        element: withSuspense(<GalleriesPage />),
+        element: <FacultyOrAdminRoute>{withSuspense(<GalleriesPage />)}</FacultyOrAdminRoute>,
       },
       {
         path: 'galleries/create',
-        element: withSuspense(<GalleryCreatePage />),
+        element: <FacultyOrAdminRoute>{withSuspense(<GalleryCreatePage />)}</FacultyOrAdminRoute>,
       },
       {
         path: 'galleries/:id/edit',
-        element: withSuspense(<GalleryEditPage />),
+        element: <FacultyOrAdminRoute>{withSuspense(<GalleryEditPage />)}</FacultyOrAdminRoute>,
       },
       {
         path: 'tags',
-        element: withSuspense(<TagsPage />),
+        element: <AdminRoute>{withSuspense(<TagsPage />)}</AdminRoute>,
       },
       {
         path: 'banners',
-        element: withSuspense(<BannersPage />),
+        element: <AdminRoute>{withSuspense(<BannersPage />)}</AdminRoute>,
       },
       {
         path: 'documents',
-        element: withSuspense(<DocumentsPage />),
+        element: <AdminRoute>{withSuspense(<DocumentsPage />)}</AdminRoute>,
       },
       {
         path: 'teachers',
-        element: withSuspense(<TeachersPage />),
+        element: <FacultyOrAdminRoute>{withSuspense(<TeachersPage />)}</FacultyOrAdminRoute>,
       },
       {
         path: 'teachers/create',
-        element: withSuspense(<TeacherCreatePage />),
+        element: <FacultyOrAdminRoute>{withSuspense(<TeacherCreatePage />)}</FacultyOrAdminRoute>,
       },
       {
         path: 'teachers/:id/edit',
-        element: withSuspense(<TeacherEditPage />),
+        element: <FacultyOrAdminRoute>{withSuspense(<TeacherEditPage />)}</FacultyOrAdminRoute>,
       },
       {
         path: 'teachers/:slug',
-        element: withSuspense(<TeacherDetailPage />),
+        element: <FacultyOrAdminRoute>{withSuspense(<TeacherDetailPage />)}</FacultyOrAdminRoute>,
       },
       {
         path: 'programs',
-        element: withSuspense(<ProgramsPage />),
+        element: <FacultyOrAdminRoute>{withSuspense(<ProgramsPage />)}</FacultyOrAdminRoute>,
       },
       {
         path: 'programs/:id/edit',
-        element: withSuspense(<ProgramEditPage />),
+        element: <FacultyOrAdminRoute>{withSuspense(<ProgramEditPage />)}</FacultyOrAdminRoute>,
       },
       {
         path: 'articles',
@@ -264,75 +262,59 @@ export const router = createBrowserRouter([
       },
       {
         path: 'consultations',
-        element: withSuspense(<ConsultationsPage />),
+        element: <AdminRoute>{withSuspense(<ConsultationsPage />)}</AdminRoute>,
       },
       {
         path: 'users',
-        element: (
-          <AdminRoute>
-            {withSuspense(<UsersPage />)}
-          </AdminRoute>
-        ),
+        element: <AdminRoute>{withSuspense(<UsersPage />)}</AdminRoute>,
       },
       {
         path: 'users/create',
-        element: (
-          <AdminRoute>
-            {withSuspense(<UserCreatePage />)}
-          </AdminRoute>
-        ),
+        element: <AdminRoute>{withSuspense(<UserCreatePage />)}</AdminRoute>,
       },
       {
         path: 'users/:id/edit',
-        element: (
-          <AdminRoute>
-            {withSuspense(<UserEditPage />)}
-          </AdminRoute>
-        ),
+        element: <AdminRoute>{withSuspense(<UserEditPage />)}</AdminRoute>,
       },
       {
         path: 'users/:id/activity',
-        element: (
-          <AdminRoute>
-            {withSuspense(<UserActivityPage />)}
-          </AdminRoute>
-        ),
+        element: <AdminRoute>{withSuspense(<UserActivityPage />)}</AdminRoute>,
       },
       {
         path: 'audit-logs',
-        element: (
-          <AdminRoute>
-            {withSuspense(<AuditLogsPage />)}
-          </AdminRoute>
-        ),
+        element: <AdminRoute>{withSuspense(<AuditLogsPage />)}</AdminRoute>,
       },
       {
         path: 'menus',
-        element: withSuspense(<MenusPage />),
+        element: <AdminRoute>{withSuspense(<MenusPage />)}</AdminRoute>,
       },
       {
         path: 'languages',
-        element: withSuspense(<LanguagesPage />),
+        element: <AdminRoute>{withSuspense(<LanguagesPage />)}</AdminRoute>,
       },
       {
         path: 'languages/ai-hub',
-        element: withSuspense(<AIHubPage />),
+        element: <AdminRoute>{withSuspense(<AIHubPage />)}</AdminRoute>,
       },
       {
         path: 'languages/embedding',
-        element: withSuspense(<EmbeddingSettingsPage />),
+        element: <AdminRoute>{withSuspense(<EmbeddingSettingsPage />)}</AdminRoute>,
       },
       {
         path: 'profile',
         element: withSuspense(<ProfilePage />),
       },
       {
+        path: 'appearance',
+        element: <AdminRoute>{withSuspense(<AppearancePage />)}</AdminRoute>,
+      },
+      {
         path: 'appearance/header-footer',
-        element: withSuspense(<ChromeBuilderPage />),
+        element: <Navigate to="/appearance" replace />,
       },
       {
         path: 'settings',
-        element: withSuspense(<SettingsPage />),
+        element: <Navigate to="/appearance" replace />,
       },
       {
         path: '*',

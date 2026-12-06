@@ -1,6 +1,13 @@
 import { useState } from 'react'
 import { Link, NavLink, Outlet, useNavigate } from 'react-router'
-import { useAuthStore, isAdminUser, type User as AuthUser } from '@/stores/authStore'
+import {
+  ROLE_LABELS,
+  getUserRole,
+  isAdminUser,
+  isFacultyAdmin,
+  useAuthStore,
+  type User as AuthUser,
+} from '@/stores/authStore'
 import { useTheme } from '@/app/providers/ThemeProvider'
 import { httpClient } from '@/services/http/client'
 import { Button } from '@/shared/components/ui/button'
@@ -40,6 +47,7 @@ import {
   Tag,
   MessageSquareText,
   BookOpen,
+  Palette,
 } from 'lucide-react'
 
 import { cn } from '@/lib/utils'
@@ -173,65 +181,58 @@ interface SidebarContentProps {
 
 function SidebarContent({ user, onClose }: SidebarContentProps) {
   const isAdmin = isAdminUser(user)
+  const isFaculty = isFacultyAdmin(user)
+  const userRole = getUserRole(user)
 
-  // Flat list of navigation items with separator flags and group headers
-  const navItems: (NavItem | NavSeparator | NavGroupHeader)[] = [
-    { label: 'Dashboard', href: '/dashboard', icon: LayoutDashboard, permission: 'menu.dashboard' },
-    
-    { type: 'group', label: 'Quản lý nội dung' },
-    { label: 'Bài viết', href: '/articles', icon: FileText, permission: 'menu.article' },
-    { label: 'Tư vấn tuyển sinh', href: '/consultations', icon: MessageSquareText, permission: null },
-    { label: 'Danh mục', href: '/categories', icon: FolderOpen, permission: 'menu.category' },
-    { label: 'Thẻ (Tag)', href: '/tags', icon: Tag, permission: null },
-    { label: 'Banner quảng cáo', href: '/banners', icon: Image, permission: null },
-    { label: 'Văn bản & Tài liệu', href: '/documents', icon: FileText, permission: null },
-    { label: 'Album ảnh', href: '/galleries', icon: Images, permission: null },
-    { label: 'Menu điều hướng', href: '/menus', icon: Menu, permission: 'menu.menu' },
-    
-    { type: 'group', label: 'Quản lý đào tạo' },
-    { label: 'Chương trình đào tạo', href: '/programs', icon: BookOpen, permission: null },
-    { label: 'Bộ môn', href: '/departments', icon: Building, permission: null },
-    { label: 'Chức vụ', href: '/positions', icon: Briefcase, permission: null },
-    { label: 'Giảng viên', href: '/teachers', icon: GraduationCap, permission: null },
-    
-    ...(isAdmin ? [
-      { type: 'group' as const, label: 'Giao diện' },
-      { label: 'Header & Footer', href: '/appearance/header-footer', icon: Settings, permission: null },
-      { label: 'Cấu hình giao diện', href: '/settings', icon: Settings, permission: null },
-    ] : []),
-    { type: 'group', label: 'Hệ thống & AI' },
-    { label: 'AI Management Hub', href: '/languages/ai-hub', icon: BrainCircuit, permission: null },
-    { label: 'Cấu hình Embedding', href: '/languages/embedding', icon: Fingerprint, permission: null },
-    { label: 'Ngôn ngữ', href: '/languages', icon: Languages, permission: null },
-    { label: 'Thành viên', href: '/users', icon: Users, permission: null },
-    { label: 'Nhật ký hoạt động', href: '/audit-logs', icon: FileSpreadsheet, permission: 'menu.audit' },
-  ]
+  let finalNavItems: (NavItem | NavSeparator | NavGroupHeader)[]
 
-  // Filter items based on admin privileges
-  const filteredNavItems = navItems.filter((item) => {
-    if ('type' in item) {
-      if (item.type === 'separator' || item.type === 'group') return true
-    }
-    const navItem = item as NavItem
-    if (navItem.label === 'Dashboard' || navItem.label === 'Thành viên' || navItem.label === 'Nhật ký hoạt động') {
-      return isAdmin
-    }
-    return true
-  })
+  if (isAdmin) {
+    finalNavItems = [
+      { label: 'Dashboard', href: '/dashboard', icon: LayoutDashboard, permission: 'menu.dashboard' },
 
-  // Clean up duplicate or trailing/leading separators/groups
-  const finalNavItems: (NavItem | NavSeparator | NavGroupHeader)[] = []
-  filteredNavItems.forEach((item) => {
-    if ('type' in item && item.type === 'separator') {
-      if (finalNavItems.length === 0) return // Skip leading separator
-      if ('type' in finalNavItems[finalNavItems.length - 1] && finalNavItems[finalNavItems.length - 1].type === 'separator') return // Skip consecutive separators
-      finalNavItems.push(item)
-    } else {
-      finalNavItems.push(item)
-    }
-  })
-  if (finalNavItems.length > 0 && 'type' in finalNavItems[finalNavItems.length - 1] && finalNavItems[finalNavItems.length - 1].type === 'separator') {
-    finalNavItems.pop() // Skip trailing separator
+      { type: 'group', label: 'Quản lý nội dung' },
+      { label: 'Bài viết', href: '/articles', icon: FileText, permission: 'menu.article' },
+      { label: 'Tư vấn tuyển sinh', href: '/consultations', icon: MessageSquareText, permission: null },
+      { label: 'Danh mục', href: '/categories', icon: FolderOpen, permission: 'menu.category' },
+      { label: 'Thẻ (Tag)', href: '/tags', icon: Tag, permission: null },
+      { label: 'Banner quảng cáo', href: '/banners', icon: Image, permission: null },
+      { label: 'Văn bản & Tài liệu', href: '/documents', icon: FileText, permission: null },
+      { label: 'Album ảnh', href: '/galleries', icon: Images, permission: null },
+      { label: 'Menu điều hướng', href: '/menus', icon: Menu, permission: 'menu.menu' },
+
+      { type: 'group', label: 'Quản lý đào tạo' },
+      { label: 'Chương trình đào tạo', href: '/programs', icon: BookOpen, permission: null },
+      { label: 'Khoa / Bộ môn', href: '/departments', icon: Building, permission: null },
+      { label: 'Chức vụ', href: '/positions', icon: Briefcase, permission: null },
+      { label: 'Giảng viên', href: '/teachers', icon: GraduationCap, permission: null },
+
+      { type: 'group', label: 'Giao diện' },
+      { label: 'Giao diện & Bố cục', href: '/appearance', icon: Palette, permission: null },
+
+      { type: 'group', label: 'Hệ thống & AI' },
+      { label: 'AI Management Hub', href: '/languages/ai-hub', icon: BrainCircuit, permission: null },
+      { label: 'Cấu hình Embedding', href: '/languages/embedding', icon: Fingerprint, permission: null },
+      { label: 'Ngôn ngữ', href: '/languages', icon: Languages, permission: null },
+      { label: 'Thành viên', href: '/users', icon: Users, permission: null },
+      { label: 'Nhật ký hoạt động', href: '/audit-logs', icon: FileSpreadsheet, permission: 'menu.audit' },
+    ]
+  } else if (isFaculty) {
+    finalNavItems = [
+      { type: 'group', label: 'Nội dung Khoa' },
+      { label: 'Bài viết', href: '/articles', icon: FileText, permission: 'menu.article' },
+      { label: 'Album ảnh', href: '/galleries', icon: Images, permission: 'menu.gallery' },
+
+      { type: 'group', label: 'Thông tin & Đào tạo Khoa' },
+      { label: 'Thông tin Khoa / Bộ môn', href: '/departments', icon: Building, permission: 'menu.department' },
+      { label: 'Chương trình đào tạo', href: '/programs', icon: BookOpen, permission: 'menu.program' },
+      { label: 'Giảng viên', href: '/teachers', icon: GraduationCap, permission: 'menu.teacher' },
+    ]
+  } else {
+    finalNavItems = [
+      { type: 'group', label: 'Nội dung' },
+      { label: 'Bài viết', href: '/articles', icon: FileText, permission: 'menu.article' },
+      { label: 'Hồ sơ cá nhân', href: '/profile', icon: User },
+    ]
   }
 
   return (
@@ -282,8 +283,13 @@ function SidebarContent({ user, onClose }: SidebarContentProps) {
             )}
           </div>
           <div className="flex-1 overflow-hidden text-left">
-            <p className="truncate text-sm font-medium text-foreground">{user?.full_name || user?.username || 'Administrator'}</p>
-            <p className="truncate text-xs text-muted-foreground">{user?.email || 'admin@example.com'}</p>
+            <p className="truncate text-sm font-medium text-foreground">
+              {user?.full_name || user?.username || 'Administrator'}
+            </p>
+            <p className="truncate text-[11px] text-muted-foreground">
+              {ROLE_LABELS[userRole]}
+              {user?.department_name ? ` · ${user.department_name}` : ''}
+            </p>
           </div>
         </div>
       </div>
@@ -422,9 +428,9 @@ export function AdminLayout() {
                   <User className="mr-2 h-4 w-4" />
                   <span>Hồ sơ cá nhân</span>
                 </DropdownMenuItem>
-                {isAdminUser(user) && <DropdownMenuItem onClick={() => navigate('/settings')}>
+                {isAdminUser(user) && <DropdownMenuItem onClick={() => navigate('/appearance')}>
                   <Settings className="mr-2 h-4 w-4" />
-                  <span>Cấu hình hệ thống</span>
+                  <span>Giao diện & Bố cục</span>
                 </DropdownMenuItem>}
                 <DropdownMenuItem onClick={() => setIsHelpOpen(true)}>
                   <HelpCircle className="mr-2 h-4 w-4" />

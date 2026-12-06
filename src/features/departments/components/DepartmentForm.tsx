@@ -5,6 +5,7 @@ import { zodResolver } from '@hookform/resolvers/zod'
 import { z } from 'zod'
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query'
 import { useNavigate } from 'react-router'
+import { isAdminUser, useAuthStore } from '@/stores/authStore'
 import {
   Form,
   FormControl,
@@ -296,6 +297,8 @@ function DepartmentFormInner({
 }: DepartmentFormInnerProps) {
   const queryClient = useQueryClient()
   const navigate = useNavigate()
+  const { user } = useAuthStore()
+  const isAdmin = isAdminUser(user)
   const isEditMode = !!departmentId
 
   // Upload refs
@@ -1398,7 +1401,13 @@ function DepartmentFormInner({
                     <FormItem>
                       <FormLabel className="text-xs font-semibold">Mã đơn vị</FormLabel>
                       <FormControl>
-                        <Input placeholder="Ví dụ: CNTT_001" className="text-xs focus-visible:ring-primary/20 h-9 bg-background font-mono" {...field} value={field.value || ''} />
+                        <Input
+                          placeholder="Ví dụ: CNTT_001"
+                          disabled={!isAdmin}
+                          className="text-xs focus-visible:ring-primary/20 h-9 bg-background font-mono"
+                          {...field}
+                          value={field.value || ''}
+                        />
                       </FormControl>
                       <FormMessage className="text-[10px]" />
                     </FormItem>
@@ -1412,7 +1421,7 @@ function DepartmentFormInner({
                   render={({ field }) => (
                     <FormItem>
                       <FormLabel className="text-xs font-semibold">Loại đơn vị</FormLabel>
-                      <Select onValueChange={field.onChange} value={field.value}>
+                      <Select onValueChange={field.onChange} value={field.value} disabled={!isAdmin}>
                         <FormControl>
                           <SelectTrigger className="text-xs h-9 bg-background cursor-pointer">
                             <SelectValue placeholder="Chọn loại đơn vị..." />
@@ -1443,6 +1452,7 @@ function DepartmentFormInner({
                         <Select
                           onValueChange={field.onChange}
                           value={field.value}
+                          disabled={!isAdmin}
                         >
                           <FormControl>
                             <SelectTrigger className="text-xs h-9 bg-background cursor-pointer">
@@ -1495,57 +1505,61 @@ function DepartmentFormInner({
                   )}
                 />
 
-                <div className="grid grid-cols-2 gap-3">
-                  <FormField
-                    control={form.control}
-                    name="sort_order"
-                    render={({ field }) => (
-                      <FormItem>
-                        <FormLabel className="text-xs font-semibold">Thứ tự sắp xếp</FormLabel>
-                        <FormControl>
-                          <Input type="number" placeholder="0" className="text-xs focus-visible:ring-primary/20 h-9 bg-background" {...field} />
-                        </FormControl>
-                        <FormMessage className="text-[10px]" />
-                      </FormItem>
-                    )}
-                  />
-                  <FormField
-                    control={form.control}
-                    name="display_order"
-                    render={({ field }) => (
-                      <FormItem>
-                        <FormLabel className="text-xs font-semibold">Thứ tự hiển thị</FormLabel>
-                        <FormControl>
-                          <Input type="number" placeholder="0" className="text-xs focus-visible:ring-primary/20 h-9 bg-background" {...field} />
-                        </FormControl>
-                        <FormMessage className="text-[10px]" />
-                      </FormItem>
-                    )}
-                  />
-                </div>
+                {isAdmin && (
+                  <>
+                    <div className="grid grid-cols-2 gap-3">
+                      <FormField
+                        control={form.control}
+                        name="sort_order"
+                        render={({ field }) => (
+                          <FormItem>
+                            <FormLabel className="text-xs font-semibold">Thứ tự sắp xếp</FormLabel>
+                            <FormControl>
+                              <Input type="number" placeholder="0" className="text-xs focus-visible:ring-primary/20 h-9 bg-background" {...field} />
+                            </FormControl>
+                            <FormMessage className="text-[10px]" />
+                          </FormItem>
+                        )}
+                      />
+                      <FormField
+                        control={form.control}
+                        name="display_order"
+                        render={({ field }) => (
+                          <FormItem>
+                            <FormLabel className="text-xs font-semibold">Thứ tự hiển thị</FormLabel>
+                            <FormControl>
+                              <Input type="number" placeholder="0" className="text-xs focus-visible:ring-primary/20 h-9 bg-background" {...field} />
+                            </FormControl>
+                            <FormMessage className="text-[10px]" />
+                          </FormItem>
+                        )}
+                      />
+                    </div>
 
-                {/* Trạng thái */}
-                <FormField
-                  control={form.control}
-                  name="is_active"
-                  render={({ field }) => (
-                    <FormItem className="flex flex-row items-center justify-between rounded-lg border p-3.5 bg-muted/10">
-                      <div className="space-y-0.5">
-                        <FormLabel className="text-xs font-semibold">Đang hoạt động</FormLabel>
-                        <FormDescription className="text-[10px] leading-relaxed text-muted-foreground/80">
-                          Cho phép hiển thị và gán giảng viên vào bộ môn này.
-                        </FormDescription>
-                      </div>
-                      <FormControl>
-                        <Switch
-                          checked={field.value}
-                          onCheckedChange={field.onChange}
-                          className="scale-75 cursor-pointer"
-                        />
-                      </FormControl>
-                    </FormItem>
-                  )}
-                />
+                    {/* Trạng thái */}
+                    <FormField
+                      control={form.control}
+                      name="is_active"
+                      render={({ field }) => (
+                        <FormItem className="flex flex-row items-center justify-between rounded-lg border p-3.5 bg-muted/10">
+                          <div className="space-y-0.5">
+                            <FormLabel className="text-xs font-semibold">Đang hoạt động</FormLabel>
+                            <FormDescription className="text-[10px] leading-relaxed text-muted-foreground/80">
+                              Cho phép hiển thị và gán giảng viên vào bộ môn này.
+                            </FormDescription>
+                          </div>
+                          <FormControl>
+                            <Switch
+                              checked={field.value}
+                              onCheckedChange={field.onChange}
+                              className="scale-75 cursor-pointer"
+                            />
+                          </FormControl>
+                        </FormItem>
+                      )}
+                    />
+                  </>
+                )}
               </CardContent>
             </Card>
           </div>

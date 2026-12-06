@@ -3,7 +3,7 @@ import { useForm } from 'react-hook-form'
 import { zodResolver } from '@hookform/resolvers/zod'
 import { z } from 'zod'
 import { useNavigate, useLocation } from 'react-router'
-import { isAdminUser, useAuthStore } from '@/stores/authStore'
+import { isAdminUser, isCollaborator, useAuthStore } from '@/stores/authStore'
 import { toSafeInternalPath } from '@/shared/utils/security'
 import { httpClient } from '@/services/http/client'
 import { Button } from '@/shared/components/ui/button'
@@ -76,14 +76,35 @@ export function LoginPage() {
       const userResponse = await httpClient.get('/auth/me')
       const user = userResponse.data
       const isAdmin = isAdminUser(user)
+      const isCollab = isCollaborator(user)
       const defaultPath = isAdmin ? '/dashboard' : '/articles'
       const rawFrom = (location.state as { from?: { pathname: string } })?.from?.pathname
       const safeFrom = toSafeInternalPath(rawFrom, defaultPath)
-      const adminOnlyPrefix = ['/dashboard', '/users', '/audit-logs']
-      const targetPath =
-        !isAdmin && adminOnlyPrefix.some((prefix) => safeFrom === prefix || safeFrom.startsWith(`${prefix}/`))
-          ? defaultPath
-          : safeFrom
+      const adminOnlyPrefix = [
+        '/dashboard',
+        '/users',
+        '/audit-logs',
+        '/appearance',
+        '/settings',
+        '/menus',
+        '/languages',
+        '/banners',
+        '/categories',
+        '/positions',
+        '/tags',
+        '/documents',
+        '/consultations',
+      ]
+      const collabAllowedPrefix = ['/articles', '/profile']
+      let targetPath = safeFrom
+      if (!isAdmin && adminOnlyPrefix.some((prefix) => safeFrom === prefix || safeFrom.startsWith(`${prefix}/`))) {
+        targetPath = defaultPath
+      } else if (
+        isCollab &&
+        !collabAllowedPrefix.some((prefix) => safeFrom === prefix || safeFrom.startsWith(`${prefix}/`))
+      ) {
+        targetPath = defaultPath
+      }
 
       login(user, '')
       toast.success('Đăng nhập thành công!')

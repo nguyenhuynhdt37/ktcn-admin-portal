@@ -11,6 +11,8 @@ export interface GalleryItem {
   sort_order: number
   is_active: boolean
   media_url?: string
+  object_key?: string | null
+  thumbnail_key?: string | null
 }
 
 export interface Gallery {
@@ -20,6 +22,7 @@ export interface Gallery {
   cover_url?: string
   sort_order: number
   is_active: boolean
+  is_pinned: boolean
   translations: Record<string, GalleryTranslation>
   items: GalleryItem[]
   department_name?: string
@@ -32,6 +35,7 @@ export interface CreateGalleryPayload {
   cover_object_key: string
   sort_order?: number
   is_active?: boolean
+  is_pinned?: boolean
   translations: Record<string, {
     title: string
     description?: string | null

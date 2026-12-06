@@ -6,7 +6,7 @@ import {
   DialogTitle,
 } from '@/shared/components/ui/dialog'
 import { Input } from '@/shared/components/ui/input'
-import { isAdminUser, useAuthStore } from '@/stores/authStore'
+import { isAdminUser, isFacultyOrAdmin, useAuthStore } from '@/stores/authStore'
 import { getAltKey } from '@/shared/utils/os'
 import {
   Search,
@@ -16,9 +16,11 @@ import {
   FolderTree,
   Tags,
   Image,
+  Images,
   GraduationCap,
   Building2,
   Briefcase,
+  BookOpen,
   Menu as MenuIcon,
   Languages,
   Bot,
@@ -31,7 +33,7 @@ import {
   ChevronRight,
   Loader2,
   FileEdit,
-  Settings,
+  Palette,
 } from 'lucide-react'
 import { cn } from '@/lib/utils'
 import { httpClient } from '@/services/http/client'
@@ -53,7 +55,7 @@ interface CommandItem {
   category: 'search-articles' | 'search-users' | 'search-categories' | 'search-tags' | 'search-staff' | 'pages' | 'actions'
   action: () => void
   shortcut?: string[]
-  adminOnly?: boolean
+  minScope?: 'all' | 'faculty' | 'admin'
 }
 
 // Kết quả tìm kiếm từ API
@@ -75,6 +77,7 @@ export function CommandPalette({
   const navigate = useNavigate()
   const { user } = useAuthStore()
   const isAdmin = isAdminUser(user)
+  const isFacultyAllowed = isFacultyOrAdmin(user)
   const [search, setSearch] = useState('')
   const [selectedIndex, setSelectedIndex] = useState(0)
   const [searchResults, setSearchResults] = useState<SearchResults | null>(null)
@@ -110,79 +113,91 @@ export function CommandPalette({
   const allPageCommands: CommandItem[] = [
     {
       id: 'dashboard', title: 'Tổng quan (Dashboard)', subtitle: 'Biểu đồ và báo cáo hệ thống',
-      icon: LayoutDashboard, category: 'pages', action: () => go('/dashboard'), shortcut: [altKey, 'D'], adminOnly: true,
+      icon: LayoutDashboard, category: 'pages', action: () => go('/dashboard'), shortcut: [altKey, 'D'], minScope: 'admin',
     },
     {
       id: 'articles', title: 'Quản lý bài viết', subtitle: 'Danh sách bài viết tin tức',
-      icon: FileText, category: 'pages', action: () => go('/articles'),
+      icon: FileText, category: 'pages', action: () => go('/articles'), minScope: 'all',
     },
     {
       id: 'drafts', title: 'Bản nháp bài viết', subtitle: 'Bài viết đang soạn thảo',
-      icon: FileEdit, category: 'pages', action: () => go('/articles/drafts'),
+      icon: FileEdit, category: 'pages', action: () => go('/articles/drafts'), minScope: 'all',
+    },
+    {
+      id: 'galleries', title: 'Album ảnh', subtitle: 'Thư viện ảnh hoạt động',
+      icon: Images, category: 'pages', action: () => go('/galleries'), minScope: 'faculty',
+    },
+    {
+      id: 'programs', title: 'Chương trình đào tạo', subtitle: 'Hồ sơ và khung học phần',
+      icon: BookOpen, category: 'pages', action: () => go('/programs'), minScope: 'faculty',
+    },
+    {
+      id: 'departments', title: 'Khoa & Bộ môn', subtitle: 'Thông tin chính thống đơn vị',
+      icon: Building2, category: 'pages', action: () => go('/departments'), minScope: 'faculty',
+    },
+    {
+      id: 'teachers', title: 'Quản lý giảng viên', subtitle: 'Giảng viên và cán bộ',
+      icon: GraduationCap, category: 'pages', action: () => go('/teachers'), minScope: 'faculty',
     },
     {
       id: 'categories', title: 'Quản lý danh mục', subtitle: 'Phân loại bài viết',
-      icon: FolderTree, category: 'pages', action: () => go('/categories'),
+      icon: FolderTree, category: 'pages', action: () => go('/categories'), minScope: 'admin',
     },
     {
       id: 'tags', title: 'Quản lý thẻ (Tags)', subtitle: 'Gán nhãn cho bài viết',
-      icon: Tags, category: 'pages', action: () => go('/tags'),
+      icon: Tags, category: 'pages', action: () => go('/tags'), minScope: 'admin',
     },
     {
       id: 'documents', title: 'Văn bản & Tài liệu', subtitle: 'Biểu mẫu, bài giảng, giáo trình',
-      icon: FileText, category: 'pages', action: () => go('/documents'),
+      icon: FileText, category: 'pages', action: () => go('/documents'), minScope: 'admin',
     },
     {
       id: 'banners', title: 'Quản lý Banner', subtitle: 'Hình ảnh quảng cáo, slider',
-      icon: Image, category: 'pages', action: () => go('/banners'),
-    },
-    {
-      id: 'teachers', title: 'Quản lý nhân sự', subtitle: 'Giảng viên và cán bộ',
-      icon: GraduationCap, category: 'pages', action: () => go('/teachers'),
-    },
-    {
-      id: 'departments', title: 'Quản lý phòng ban', subtitle: 'Cơ cấu tổ chức',
-      icon: Building2, category: 'pages', action: () => go('/departments'),
+      icon: Image, category: 'pages', action: () => go('/banners'), minScope: 'admin',
     },
     {
       id: 'positions', title: 'Quản lý chức vụ', subtitle: 'Danh sách chức vụ',
-      icon: Briefcase, category: 'pages', action: () => go('/positions'),
+      icon: Briefcase, category: 'pages', action: () => go('/positions'), minScope: 'admin',
     },
     {
       id: 'users', title: 'Quản lý thành viên', subtitle: 'Tài khoản và phân quyền',
-      icon: Users, category: 'pages', action: () => go('/users'), shortcut: [altKey, 'U'], adminOnly: true,
+      icon: Users, category: 'pages', action: () => go('/users'), shortcut: [altKey, 'U'], minScope: 'admin',
     },
     {
       id: 'menus', title: 'Quản lý Menu', subtitle: 'Menu điều hướng website',
-      icon: MenuIcon, category: 'pages', action: () => go('/menus'),
+      icon: MenuIcon, category: 'pages', action: () => go('/menus'), minScope: 'admin',
     },
     {
       id: 'languages', title: 'Quản lý ngôn ngữ', subtitle: 'Đa ngôn ngữ hệ thống',
-      icon: Languages, category: 'pages', action: () => go('/languages'),
+      icon: Languages, category: 'pages', action: () => go('/languages'), minScope: 'admin',
     },
     {
       id: 'ai-hub', title: 'AI Hub', subtitle: 'Cài đặt trợ lý AI',
-      icon: Bot, category: 'pages', action: () => go('/languages/ai-hub'),
+      icon: Bot, category: 'pages', action: () => go('/languages/ai-hub'), minScope: 'admin',
     },
     {
       id: 'embedding', title: 'Cài đặt Embedding', subtitle: 'Vector embedding cho AI',
-      icon: Database, category: 'pages', action: () => go('/languages/embedding'),
+      icon: Database, category: 'pages', action: () => go('/languages/embedding'), minScope: 'admin',
     },
     {
       id: 'audit-logs', title: 'Nhật ký hệ thống', subtitle: 'Lịch sử thao tác quản trị',
-      icon: ClipboardList, category: 'pages', action: () => go('/audit-logs'), shortcut: [altKey, 'L'], adminOnly: true,
+      icon: ClipboardList, category: 'pages', action: () => go('/audit-logs'), shortcut: [altKey, 'L'], minScope: 'admin',
+    },
+    {
+      id: 'appearance', title: 'Giao diện & Bố cục', subtitle: 'Header, Footer, bảng màu, hiệu ứng lễ hội & nhận diện',
+      icon: Palette, category: 'pages', action: () => go('/appearance'), minScope: 'admin',
     },
     {
       id: 'profile', title: 'Hồ sơ cá nhân', subtitle: 'Thông tin tài khoản của bạn',
-      icon: UserCircle, category: 'pages', action: () => go('/profile'),
-    },
-    {
-      id: 'settings', title: 'Cấu hình giao diện & Footer', subtitle: 'Logo, liên hệ, liên kết chân trang và bản quyền',
-      icon: Settings, category: 'pages', action: () => go('/settings'),
+      icon: UserCircle, category: 'pages', action: () => go('/profile'), minScope: 'all',
     },
   ]
 
-  const pageCommands = allPageCommands.filter((cmd) => !cmd.adminOnly || isAdmin)
+  const pageCommands = allPageCommands.filter((cmd) => {
+    if (cmd.minScope === 'admin') return isAdmin
+    if (cmd.minScope === 'faculty') return isFacultyAllowed
+    return true
+  })
 
   // Hành động nhanh
   const actionCommands: CommandItem[] = [
@@ -231,26 +246,30 @@ export function CommandPalette({
         })
       }
     }
-    for (const c of searchResults.categories) {
-      items.push({
-        id: `cat-${c.id}`, title: c.name, subtitle: 'Danh mục',
-        icon: FolderTree, category: 'search-categories',
-        action: () => go('/categories'),
-      })
+    if (isAdmin) {
+      for (const c of searchResults.categories) {
+        items.push({
+          id: `cat-${c.id}`, title: c.name, subtitle: 'Danh mục',
+          icon: FolderTree, category: 'search-categories',
+          action: () => go('/categories'),
+        })
+      }
+      for (const t of searchResults.tags) {
+        items.push({
+          id: `tag-${t.id}`, title: t.name, subtitle: 'Thẻ',
+          icon: Tags, category: 'search-tags',
+          action: () => go('/tags'),
+        })
+      }
     }
-    for (const t of searchResults.tags) {
-      items.push({
-        id: `tag-${t.id}`, title: t.name, subtitle: 'Thẻ',
-        icon: Tags, category: 'search-tags',
-        action: () => go('/tags'),
-      })
-    }
-    for (const s of searchResults.staff) {
-      items.push({
-        id: `staff-${s.id}`, title: s.full_name, subtitle: s.email || 'Nhân sự',
-        icon: GraduationCap, category: 'search-staff',
-        action: () => go(`/teachers/${s.id}/edit`),
-      })
+    if (isFacultyAllowed) {
+      for (const s of searchResults.staff) {
+        items.push({
+          id: `staff-${s.id}`, title: s.full_name, subtitle: s.email || 'Nhân sự',
+          icon: GraduationCap, category: 'search-staff',
+          action: () => go(`/teachers/${s.id}/edit`),
+        })
+      }
     }
     return items
   }
