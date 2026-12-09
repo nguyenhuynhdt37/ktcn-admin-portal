@@ -1,6 +1,6 @@
 import type { ZodIssue } from 'zod'
 import { blockLabels, rowLabels } from './operations.ts'
-import type { ChromeLayout } from './schema.ts'
+import type { ChromeLayout, InspectorSection } from './types'
 
 const fields: Record<string, string> = {
   title_vi: 'Tiêu đề (VI)',
@@ -28,6 +28,15 @@ const fields: Record<string, string> = {
   links: 'Danh sách liên kết',
   contact_items: 'Thông tin liên hệ',
 }
+
+function inspectorSection(field: string): InspectorSection {
+  if (field === 'color' || field.startsWith('font_') || field.startsWith('university_'))
+    return 'typography'
+  if (['background', 'align', 'width', 'spacing', 'hidden_desktop', 'hidden_tablet', 'hidden_mobile'].includes(field))
+    return 'display'
+  return 'content'
+}
+
 export function describeLayoutIssue(layout: ChromeLayout, issue: ZodIssue) {
   const path = issue.path
   const row = layout.rows[Number(path[1])]
@@ -37,6 +46,7 @@ export function describeLayoutIssue(layout: ChromeLayout, issue: ZodIssue) {
   const label = fields[field] ?? 'Cấu trúc hoặc giới hạn kích thước'
   return {
     id: block?.id ?? row?.id ?? null,
+    section: inspectorSection(field),
     label: `${name} · ${label}`,
     message:
       field === 'href' || field === 'image_object_key'

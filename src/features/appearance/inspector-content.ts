@@ -4,6 +4,10 @@ import type { ChromeBlock, ChromeSiteSettings, ChromeSlot } from './types'
 type Locale = 'vi' | 'en'
 const alternate = { vi: 'en', en: 'vi' } as const
 
+export function blockHasImage(block: ChromeBlock) {
+  return ['brand', 'logo', 'image'].includes(block.type)
+}
+
 function collegeName(settings: ChromeSiteSettings | undefined, locale: Locale) {
   return settings?.[`college_name_${locale}`] ||
     (locale === 'en' ? 'College of Engineering and Technology' : 'Trường Kỹ thuật và Công nghệ')

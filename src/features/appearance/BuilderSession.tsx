@@ -36,7 +36,6 @@ import {
   Smartphone,
   Tablet,
   Undo2,
-  type LucideIcon,
 } from 'lucide-react'
 import {
   DropdownMenu,
@@ -46,70 +45,8 @@ import {
   DropdownMenuTrigger,
 } from '@/shared/components/ui/dropdown-menu'
 
-/** Small icon/text toggle group used in the builder toolbar. */
-function Segmented<T extends string | number>({
-  label,
-  value,
-  onChange,
-  options,
-}: {
-  label: string
-  value: T
-  onChange: (value: T) => void
-  options: { value: T; label: string; icon?: LucideIcon; text?: string }[]
-}) {
-  return (
-    <div
-      role="radiogroup"
-      aria-label={label}
-      className="flex items-center rounded-md bg-muted p-0.5"
-    >
-      {options.map((option, index) => {
-        const Icon = option.icon
-        const selected = option.value === value
-        return (
-          <button
-            key={String(option.value)}
-            type="button"
-            role="radio"
-            aria-checked={selected}
-            tabIndex={selected ? 0 : -1}
-            onKeyDown={(event) => {
-              const key = event.key
-              if (!['ArrowLeft', 'ArrowRight', 'ArrowUp', 'ArrowDown', 'Home', 'End'].includes(key))
-                return
-              event.preventDefault()
-              const next =
-                key === 'Home'
-                  ? 0
-                  : key === 'End'
-                    ? options.length - 1
-                    : (index +
-                        (key === 'ArrowLeft' || key === 'ArrowUp' ? -1 : 1) +
-                        options.length) %
-                      options.length
-              onChange(options[next].value)
-              event.currentTarget.parentElement
-                ?.querySelectorAll<HTMLButtonElement>('button')
-                [next]?.focus()
-            }}
-            aria-label={option.label}
-            title={option.label}
-            onClick={() => onChange(option.value)}
-            className={`flex h-7 min-w-7 items-center justify-center rounded px-1.5 text-xs font-medium transition-colors disabled:opacity-50 ${
-              selected
-                ? 'bg-background text-foreground shadow-sm'
-                : 'text-muted-foreground hover:text-foreground'
-            }`}
-          >
-            {Icon ? <Icon className="h-4 w-4" /> : option.text}
-          </button>
-        )
-      })}
-    </div>
-  )
-}
-import type { ChromeSiteSettings, ChromeLayout, ChromeSlot, ChromeState } from './types'
+import { Segmented } from './Segmented'
+import type { ChromeSiteSettings, ChromeLayout, ChromeSlot, ChromeState, InspectorSection } from './types'
 
 export function BuilderSession({
   siteSettings,
@@ -131,6 +68,7 @@ export function BuilderSession({
   const [baseline, setBaseline] = useState(() => JSON.stringify(layout))
   const [selection, setSelection] = useState<string | null>(null)
   const [panel, setPanel] = useState<EditorPanel>('structure')
+  const [inspectorSection, setInspectorSection] = useState<InspectorSection>('content')
   const [recovery, setRecovery] = useState(() => readBackup(initial.slot))
   const [width, setWidth] = useState(1280)
   const [locale, setLocale] = useState<'vi' | 'en'>('vi')
@@ -344,15 +282,17 @@ export function BuilderSession({
         : document.getElementById(`chrome-status-${layout.slot}`)
     if (target?.getClientRects().length) target.focus({ preventScroll: true })
   }
-  const inspect = (id: string) => {
+  const inspect = (id: string, section?: InspectorSection) => {
     if (!findBlock(layout, id) && !layout.rows.some((row) => row.id === id)) return
     history.endGroup()
     setSelection(id)
     setPanel('inspector')
+    if (section) setInspectorSection(section)
     requestAnimationFrame(() => {
       const inspector = document.getElementById(`chrome-inspector-${layout.slot}`)
       if (inspector) {
         inspector.scrollTop = 0
+        inspector.querySelector('[data-inspector-title]')?.scrollIntoView({ block: 'nearest' })
         inspector.focus({ preventScroll: true })
       }
     })
@@ -576,7 +516,7 @@ export function BuilderSession({
                     className="h-auto whitespace-normal text-left"
                     onClick={() => {
                       const described = describeLayoutIssue(layout, issue)
-                      if (described.id) inspect(described.id)
+                      if (described.id) inspect(described.id, described.section)
                     }}
                   >
                     {describeLayoutIssue(layout, issue).label}
@@ -630,8 +570,15 @@ export function BuilderSession({
                 ? blockContent.links
                 : undefined}
               locale={locale}
+              onLocaleChange={setLocale}
               layout={layout}
               selection={selection}
+              section={inspectorSection}
+              onSectionChange={(section) => {
+                setInspectorSection(section)
+                const inspector = document.getElementById(`chrome-inspector-${layout.slot}`)
+                if (inspector) inspector.scrollTop = 0
+              }}
               onChange={(next) => change(next, undefined, undefined, fieldEditKey(layout, next))}
               onUploadStateChange={(busy) => setUploads((n) => Math.max(0, n + (busy ? 1 : -1)))}
             />

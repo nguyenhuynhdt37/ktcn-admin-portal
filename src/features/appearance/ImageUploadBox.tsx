@@ -8,7 +8,7 @@ import { validateImageFile } from '@/shared/utils/security'
 
 interface ImageUploadBoxProps {
   label: string
-  description: string
+  description?: string
   uploadLabel?: string
   value: string | null | undefined
   inheritedValue?: string
@@ -77,7 +77,7 @@ export function ImageUploadBox({
       <div className="flex items-center justify-between gap-2">
         <div>
           <p className="text-xs font-bold text-foreground">{label}</p>
-          <p className="text-[11px] text-muted-foreground mt-0.5">{description}</p>
+          {description && <p className="text-[11px] text-muted-foreground mt-0.5">{description}</p>}
         </div>
         {value && (
           <Button

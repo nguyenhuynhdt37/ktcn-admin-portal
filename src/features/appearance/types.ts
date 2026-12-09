@@ -2,6 +2,7 @@ import { z } from 'zod'
 import { chromeLayoutSchema } from './schema.ts'
 import type { SiteSettings } from '@/features/settings/types'
 export type ChromeSiteSettings = Partial<SiteSettings>
+export type InspectorSection = 'content' | 'typography' | 'display'
 export type { ChromeBlock, ChromeLayout, ChromeRow, ChromeSlot } from './schema'
 export type { ChromeZone, BlockType, RowKind } from './operations'
 export const chromeStateSchema = z

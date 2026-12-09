@@ -1,4 +1,5 @@
 import { useState, type ReactNode } from 'react'
+import { RotateCcw } from 'lucide-react'
 import { Input } from '@/shared/components/ui/input'
 
 export function Field({ label, children }: { label: string; children: ReactNode }) {
@@ -40,7 +41,7 @@ export function ColorField({
   label,
   value,
   onChange,
-  inheritedColor = '#ffffff',
+  inheritedColor,
   showHex = false,
 }: {
   label: string
@@ -50,48 +51,65 @@ export function ColorField({
   showHex?: boolean
 }) {
   const [hexInput, setHexInput] = useState<string | null>(null)
-  const currentColor = value || inheritedColor
   const picker = (
-    <div className="builder-color">
-      <label>
-        <input
-          type="color"
-          aria-label={label}
-          value={currentColor}
-          onChange={(event) => {
-            setHexInput(null)
-            onChange(event.target.value)
-          }}
-        />
-        <span>{label}</span>
-      </label>
-      <button
-        type="button"
-        onClick={() => onChange(null)}
-        disabled={!value}
-        aria-label={`Kế thừa ${label.toLowerCase()}`}
-      >
-        {value || 'Kế thừa'}
-      </button>
-    </div>
+    <input
+      type="color"
+      aria-label={label}
+      value={value ?? inheritedColor ?? '#ffffff'}
+      onChange={(event) => {
+        setHexInput(null)
+        onChange(event.target.value)
+      }}
+    />
   )
-  if (!showHex) return picker
+  const reset = () => {
+    setHexInput(null)
+    onChange(null)
+  }
+  const resetLabel = `Kế thừa ${label.toLowerCase()}`
+  if (!showHex)
+    return (
+      <div className="builder-color">
+        <label>
+          {picker}
+          <span>{label}</span>
+        </label>
+        <button type="button" onClick={reset} disabled={!value} aria-label={resetLabel}>
+          {value || 'Kế thừa'}
+        </button>
+      </div>
+    )
   return (
-    <div className="flex flex-col gap-1.5">
-      {picker}
-      <Input
-        aria-label={`Mã hex ${label.toLowerCase()}`}
-        className="h-8 font-mono"
-        maxLength={7}
-        placeholder={inheritedColor}
-        value={hexInput ?? currentColor}
-        onChange={(event) => {
-          const next = event.target.value
-          setHexInput(next)
-          if (/^#[\da-f]{6}$/i.test(next)) onChange(next)
-        }}
-        onBlur={() => setHexInput(null)}
-      />
+    <div className="flex flex-col gap-1.5 text-sm">
+      <div className="flex items-center justify-between gap-2">
+        <span>{label}</span>
+        {value === null && <span className="text-xs text-muted-foreground">Kế thừa</span>}
+      </div>
+      <div className="builder-color-hex">
+        {picker}
+        <Input
+          aria-label={`Mã hex ${label.toLowerCase()}`}
+          className="h-9 min-w-0 font-mono"
+          maxLength={7}
+          placeholder="#RRGGBB"
+          value={hexInput ?? value ?? inheritedColor ?? ''}
+          onChange={(event) => {
+            const next = event.target.value
+            setHexInput(next)
+            if (/^#[\da-f]{6}$/i.test(next)) onChange(next)
+          }}
+          onBlur={() => setHexInput(null)}
+        />
+        <button
+          type="button"
+          onClick={reset}
+          disabled={!value}
+          aria-label={resetLabel}
+          title={resetLabel}
+        >
+          <RotateCcw aria-hidden="true" className="size-3.5" />
+        </button>
+      </div>
     </div>
   )
 }
