@@ -11,6 +11,7 @@ interface ImageUploadBoxProps {
   description: string
   uploadLabel?: string
   value: string | null | undefined
+  inheritedValue?: string
   onChange: (key: string | null) => void
   disabled?: boolean
   onUploadStateChange?: (busy: boolean) => void
@@ -21,6 +22,7 @@ export function ImageUploadBox({
   description,
   uploadLabel = 'Nhấn để tải ảnh lên',
   value,
+  inheritedValue,
   onChange,
   disabled,
   onUploadStateChange,
@@ -29,7 +31,7 @@ export function ImageUploadBox({
   const [uploading, setUploading] = useState(false)
   const [localPreview, setLocalPreview] = useState<string | null>(null)
 
-  const previewUrl = localPreview || (value ? getMediaUrl(value) : '')
+  const previewUrl = localPreview || getMediaUrl(value || inheritedValue)
 
   const handleFileChange = async (e: React.ChangeEvent<HTMLInputElement>) => {
     const file = e.target.files?.[0]
@@ -77,7 +79,7 @@ export function ImageUploadBox({
           <p className="text-xs font-bold text-foreground">{label}</p>
           <p className="text-[11px] text-muted-foreground mt-0.5">{description}</p>
         </div>
-        {previewUrl && (
+        {value && (
           <Button
             type="button"
             variant="ghost"

@@ -1,5 +1,11 @@
 import { createContext, useContext, useEffect, useState } from 'react'
-import { isAdminUser, isFacultyAdmin, useAuthStore } from '@/stores/authStore'
+import {
+  FACULTY_PERMISSIONS,
+  canAccessCmsModule,
+  cmsMenuModules,
+  isAdminUser,
+  useAuthStore,
+} from '@/stores/authStore'
 import { httpClient } from '@/services/http/client'
 import axios from 'axios'
 import { env } from '@/app/config/env'
@@ -103,11 +109,14 @@ export function useAuth() {
 
   const { user } = useAuthStore()
   const isAdmin = isAdminUser(user)
-  const isFaculty = isFacultyAdmin(user)
 
   const hasPermission = (permission: string): boolean => {
     if (!user) return false
     if (isAdmin) return true
+    const module = (['program', ...FACULTY_PERMISSIONS] as const).find((key) =>
+      permission.startsWith(`${key}.`)
+    )
+    if (module && !canAccessCmsModule(user, module)) return false
     if (Array.isArray(user.permissions)) {
       return user.permissions.includes(permission)
     }
@@ -125,21 +134,14 @@ export function useAuth() {
     if (adminOnlyPrefixes.some((prefix) => permission.startsWith(prefix))) {
       return false
     }
-    if (isFaculty) {
-      return ['article.', 'department.', 'staff.', 'program.', 'gallery.', 'media.'].some((p) =>
-        permission.startsWith(p)
-      )
-    }
-    return permission.startsWith('article.') || permission.startsWith('media.')
+    return Boolean(module) || permission.startsWith('media.')
   }
 
   const hasMenu = (menuCode: string): boolean => {
     if (!user) return false
     if (isAdmin) return true
-    if (isFaculty) {
-      return ['menu.article', 'menu.department', 'menu.teacher', 'menu.program', 'menu.gallery'].includes(menuCode)
-    }
-    return menuCode === 'menu.article'
+    const module = cmsMenuModules[menuCode]
+    return module ? canAccessCmsModule(user, module) : false
   }
 
   return {

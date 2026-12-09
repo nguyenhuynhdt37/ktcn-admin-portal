@@ -53,6 +53,7 @@ export const chromeBlockSchema = z
       'navigation',
       'search',
       'language_switcher',
+      'admin_login',
       'contact',
       'link',
       'links',
@@ -94,8 +95,12 @@ export const chromeBlockSchema = z
     show_contact_link: z.boolean().default(true),
     align: z.enum(['left', 'center', 'right']).nullable().default(null),
     color,
+    university_color: color,
+    university_font_size: integer(10, 48).nullable().default(null),
+    university_font_family: z.enum(['inter', 'manrope', 'jetbrains_mono']).nullable().default(null),
     background: color,
     font_size: integer(10, 48).nullable().default(null),
+    font_family: z.enum(['inter', 'manrope', 'jetbrains_mono']).nullable().default(null),
     spacing: integer(0, 64).nullable().default(null),
     width: integer(24, 600).nullable().default(null),
     hidden_desktop: z.boolean().default(false),
@@ -125,7 +130,7 @@ const rowSchema = z
   })
   .strict()
 export const allowed = {
-  topbar: ['contact', 'link', 'language_switcher', 'text', 'button', 'social'],
+  topbar: ['contact', 'link', 'language_switcher', 'text', 'button', 'social', 'admin_login'],
   brandbar: [
     'brand',
     'logo',
@@ -207,7 +212,7 @@ function refineStructure(layout: z.infer<typeof structureBase>, ctx: z.Refinemen
         unique(block.id)
         count++
         if (!allowed[row.kind].includes(block.type)) fail('Block not allowed in row')
-        if (['navigation', 'search', 'language_switcher', 'brand'].includes(block.type)) {
+        if (['navigation', 'search', 'language_switcher', 'brand', 'admin_login'].includes(block.type)) {
           if (singletons.has(block.type)) fail('Duplicate singleton block')
           singletons.add(block.type)
         }

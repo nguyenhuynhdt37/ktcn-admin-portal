@@ -6,7 +6,7 @@ import {
   DialogTitle,
 } from '@/shared/components/ui/dialog'
 import { Input } from '@/shared/components/ui/input'
-import { isAdminUser, isFacultyOrAdmin, useAuthStore } from '@/stores/authStore'
+import { canAccessCmsModule, isAdminUser, useAuthStore, type CmsModule } from '@/stores/authStore'
 import { getAltKey } from '@/shared/utils/os'
 import {
   Search,
@@ -55,7 +55,8 @@ interface CommandItem {
   category: 'search-articles' | 'search-users' | 'search-categories' | 'search-tags' | 'search-staff' | 'pages' | 'actions'
   action: () => void
   shortcut?: string[]
-  minScope?: 'all' | 'faculty' | 'admin'
+  minScope?: 'all' | 'admin'
+  module?: CmsModule
 }
 
 // Kết quả tìm kiếm từ API
@@ -77,7 +78,6 @@ export function CommandPalette({
   const navigate = useNavigate()
   const { user } = useAuthStore()
   const isAdmin = isAdminUser(user)
-  const isFacultyAllowed = isFacultyOrAdmin(user)
   const [search, setSearch] = useState('')
   const [selectedIndex, setSelectedIndex] = useState(0)
   const [searchResults, setSearchResults] = useState<SearchResults | null>(null)
@@ -117,27 +117,27 @@ export function CommandPalette({
     },
     {
       id: 'articles', title: 'Quản lý bài viết', subtitle: 'Danh sách bài viết tin tức',
-      icon: FileText, category: 'pages', action: () => go('/articles'), minScope: 'all',
+      icon: FileText, category: 'pages', action: () => go('/articles'), module: 'article',
     },
     {
       id: 'drafts', title: 'Bản nháp bài viết', subtitle: 'Bài viết đang soạn thảo',
-      icon: FileEdit, category: 'pages', action: () => go('/articles/drafts'), minScope: 'all',
+      icon: FileEdit, category: 'pages', action: () => go('/articles/drafts'), module: 'article',
     },
     {
       id: 'galleries', title: 'Album ảnh', subtitle: 'Thư viện ảnh hoạt động',
-      icon: Images, category: 'pages', action: () => go('/galleries'), minScope: 'faculty',
+      icon: Images, category: 'pages', action: () => go('/galleries'), module: 'gallery',
     },
     {
       id: 'programs', title: 'Chương trình đào tạo', subtitle: 'Hồ sơ và khung học phần',
-      icon: BookOpen, category: 'pages', action: () => go('/programs'), minScope: 'faculty',
+      icon: BookOpen, category: 'pages', action: () => go('/programs'), module: 'program',
     },
     {
       id: 'departments', title: 'Khoa & Bộ môn', subtitle: 'Thông tin chính thống đơn vị',
-      icon: Building2, category: 'pages', action: () => go('/departments'), minScope: 'faculty',
+      icon: Building2, category: 'pages', action: () => go('/departments'), module: 'department',
     },
     {
       id: 'teachers', title: 'Quản lý giảng viên', subtitle: 'Giảng viên và cán bộ',
-      icon: GraduationCap, category: 'pages', action: () => go('/teachers'), minScope: 'faculty',
+      icon: GraduationCap, category: 'pages', action: () => go('/teachers'), module: 'staff',
     },
     {
       id: 'categories', title: 'Quản lý danh mục', subtitle: 'Phân loại bài viết',
@@ -194,8 +194,8 @@ export function CommandPalette({
   ]
 
   const pageCommands = allPageCommands.filter((cmd) => {
+    if (cmd.module) return canAccessCmsModule(user, cmd.module)
     if (cmd.minScope === 'admin') return isAdmin
-    if (cmd.minScope === 'faculty') return isFacultyAllowed
     return true
   })
 
@@ -221,7 +221,7 @@ export function CommandPalette({
     if (!searchResults) return []
     const items: CommandItem[] = []
 
-    for (const a of searchResults.articles) {
+    for (const a of canAccessCmsModule(user, 'article') ? searchResults.articles : []) {
       const statusLabel = a.status === 'published' ? 'Đã đăng' : a.status === 'draft' ? 'Bản nháp' : a.status === 'archived' ? 'Lưu trữ' : a.status
       const parts: string[] = []
       if (a.category_name) parts.push(a.category_name)
@@ -262,7 +262,7 @@ export function CommandPalette({
         })
       }
     }
-    if (isFacultyAllowed) {
+    if (canAccessCmsModule(user, 'staff')) {
       for (const s of searchResults.staff) {
         items.push({
           id: `staff-${s.id}`, title: s.full_name, subtitle: s.email || 'Nhân sự',

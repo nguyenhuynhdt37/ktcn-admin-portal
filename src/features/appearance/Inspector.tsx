@@ -1,12 +1,15 @@
-import { useId } from 'react'
+import { useId, useState } from 'react'
 import { Field, ColorField, TextField } from '@/features/settings/builder/BuilderFields'
 import { ImageUploadBox } from './ImageUploadBox'
 import { Button } from '@/shared/components/ui/button'
 import { Input } from '@/shared/components/ui/input'
 import { Switch } from '@/shared/components/ui/switch'
 import { blockLabels, findBlock, rowLabels, zones } from './operations'
-import type { ChromeBlock, ChromeContactInfo, ChromeLayout } from './types'
+import type { ChromeBlock, ChromeSiteSettings, ChromeLayout } from './types'
 import { isChromeUrl } from './schema'
+import { BlockTypography, NumberInput } from './InspectorTypography'
+import { inheritedImage, inheritedImageAlt, inheritedText, inheritedTitle } from './inspector-content'
+import type { RenderedLink } from './preview-protocol'
 
 function UrlField({
   label,
@@ -14,23 +17,30 @@ function UrlField({
   onChange,
   maxLength = 500,
   image = false,
+  inheritedValue = '',
 }: {
   label: string
   value: string
   onChange: (value: string) => void
   maxLength?: number
   image?: boolean
+  inheritedValue?: string
 }) {
   const id = useId()
+  const [editing, setEditing] = useState(false)
   const invalid = !isChromeUrl(value, image) || value.length > maxLength
   return (
     <Field label={label}>
       <Input
-        value={value}
+        value={value || (editing ? '' : inheritedValue)}
         maxLength={maxLength}
         aria-invalid={invalid}
         aria-describedby={invalid ? id : undefined}
-        onChange={(event) => onChange(event.target.value)}
+        onBlur={() => setEditing(false)}
+        onChange={(event) => {
+          setEditing(true)
+          onChange(event.target.value)
+        }}
       />
       {invalid && (
         <span id={id} className="text-xs text-destructive">
@@ -60,40 +70,6 @@ function Toggle({
     </div>
   )
 }
-function NumberInput({
-  label,
-  value,
-  min,
-  max,
-  onChange,
-}: {
-  label: string
-  value: number | null
-  min: number
-  max: number
-  onChange: (value: number | null) => void
-}) {
-  const invalid = value !== null && (!Number.isInteger(value) || value < min || value > max)
-  return (
-    <Field label={label}>
-      <Input
-        type="number"
-        min={min}
-        max={max}
-        step={1}
-        aria-invalid={invalid}
-        placeholder="Kế thừa"
-        value={value ?? ''}
-        onChange={(e) => onChange(e.target.value === '' ? null : Number(e.target.value))}
-      />
-      {invalid && (
-        <span className="text-xs text-destructive">
-          Nhập số nguyên từ {min} đến {max}, hoặc để trống để kế thừa.
-        </span>
-      )}
-    </Field>
-  )
-}
 const contacts: Record<ChromeBlock['contact_items'][number], string> = {
   address: 'Địa chỉ',
   phone: 'Điện thoại',
@@ -110,14 +86,16 @@ const sources: Record<ChromeBlock['source'], string> = {
   footer_menu: 'Menu footer',
 }
 function BlockFields({
-  contactInfo,
+  siteSettings,
+  renderedLinks,
   locale,
   layout,
   id,
   onPatch,
   onUploadStateChange,
 }: {
-  contactInfo?: ChromeContactInfo
+  siteSettings?: ChromeSiteSettings
+  renderedLinks?: RenderedLink[]
   locale: 'vi' | 'en'
   layout: ChromeLayout
   id: string
@@ -128,15 +106,18 @@ function BlockFields({
   const contactValue = (key: ChromeBlock['contact_items'][number]) => {
     const field =
       key === 'address' ? (`address_${locale}` as const) : key === 'facebook' ? 'facebook_url' : key
-    return contactInfo?.[field]?.trim() || ''
+    return siteSettings?.[field]?.trim() || ''
   }
   const title =
-    ['brand', 'search', 'link', 'button', 'links', 'text'].includes(b.type) ||
+    ['brand', 'search', 'link', 'button', 'links', 'text', 'admin_login'].includes(b.type) ||
     (b.type === 'contact' && layout.slot === 'footer')
+  const titleLabel =
+    b.type === 'search' ? 'Gợi ý tìm kiếm' : b.type === 'brand' ? 'Tên trường trực thuộc' : 'Tiêu đề'
   const hasShowTitle =
     ['brand', 'links', 'text'].includes(b.type) ||
     (b.type === 'contact' && layout.slot === 'footer')
   const media = ['brand', 'logo', 'image'].includes(b.type)
+  const defaultImage = media ? inheritedImage(b, siteSettings, layout.slot) : ''
   const linked = ['brand', 'logo', 'image', 'link', 'button'].includes(b.type)
   const fixedMobile =
     row.kind === 'topbar' && row.zones[1]?.id === zone.id && ['link', 'button'].includes(b.type)
@@ -149,9 +130,10 @@ function BlockFields({
         <>
           {(['vi', 'en'] as const).map((lang) => (
             <TextField
-              key={lang}
-              label={`${b.type === 'search' ? 'Gợi ý tìm kiếm' : 'Tiêu đề'} (${lang.toUpperCase()})`}
+              key={`${b.id}-title-${lang}`}
+              label={`${titleLabel} (${lang.toUpperCase()})`}
               value={b[`title_${lang}`]}
+              inheritedValue={inheritedTitle(b, siteSettings, lang)}
               onChange={(v) => onPatch({ [`title_${lang}`]: v })}
             />
           ))}
@@ -164,15 +146,17 @@ function BlockFields({
           onChange={(v) => onPatch({ show_title: v })}
         />
       )}
-      {['text', 'copyright'].includes(b.type) && (
+      <BlockTypography block={b} onPatch={onPatch} />
+      {['brand', 'text', 'copyright'].includes(b.type) && (
         <>
           {(['vi', 'en'] as const).map((lang) => (
             <TextField
-              key={lang}
-              multiline
-              maxLength={2000}
-              label={`Nội dung (${lang.toUpperCase()})`}
+              key={`${b.id}-text-${lang}`}
+              multiline={b.type !== 'brand'}
+              maxLength={b.type === 'brand' ? 255 : 2000}
+              label={`${b.type === 'brand' ? 'Tên đại học' : 'Nội dung'} (${lang.toUpperCase()})`}
               value={b[`text_${lang}`]}
+              inheritedValue={inheritedText(b, siteSettings, lang)}
               onChange={(v) => onPatch({ [`text_${lang}`]: v })}
             />
           ))}
@@ -186,9 +170,11 @@ function BlockFields({
       {linked && (
         <>
           <UrlField
+            key={`${b.id}-href`}
             label="Đường dẫn"
             maxLength={500}
             value={b.href}
+            inheritedValue={b.type === 'brand' ? '/' : ''}
             onChange={(v) => onPatch({ href: v })}
           />
           <Toggle
@@ -216,21 +202,25 @@ function BlockFields({
             label="Hình ảnh của khối"
             description="Để trống logo/thương hiệu để dùng cấu hình website."
             value={b.image_object_key}
+            inheritedValue={defaultImage}
             onChange={(v) => onPatch({ image_object_key: v })}
             onUploadStateChange={onUploadStateChange}
           />
           <UrlField
+            key={`${b.id}-image`}
             image
             label="Khóa đối tượng hoặc URL ảnh"
             maxLength={512}
             value={b.image_object_key ?? ''}
+            inheritedValue={defaultImage}
             onChange={(v) => onPatch({ image_object_key: v || null })}
           />
           {(['vi', 'en'] as const).map((lang) => (
             <TextField
-              key={lang}
+              key={`${b.id}-alt-${lang}`}
               label={`Mô tả ảnh (${lang.toUpperCase()})`}
               value={b[`image_alt_${lang}`]}
+              inheritedValue={inheritedImageAlt(b, siteSettings, lang)}
               onChange={(v) => onPatch({ [`image_alt_${lang}`]: v })}
             />
           ))}
@@ -306,9 +296,13 @@ function BlockFields({
                   Bỏ
                 </Button>
               </div>
-              <p className="mt-1 break-words text-xs text-muted-foreground [overflow-wrap:anywhere]">
-                {contactValue(key) || 'Chưa có thông tin — chưa hiển thị trên website.'}
-              </p>
+              <Input
+                className="mt-1"
+                aria-label={contacts[key]}
+                value={contactValue(key)}
+                placeholder="Chưa cấu hình"
+                readOnly
+              />
             </div>
           ))}
           <Field label="Thêm thông tin">
@@ -344,6 +338,17 @@ function BlockFields({
               CSS website luôn ẩn email trong header ở màn hình ≤ 599px.
             </p>
           )}
+        </fieldset>
+      )}
+      {(b.type === 'navigation' || (b.type === 'links' && b.source !== 'custom') ||
+        (b.type === 'social' && !b.links.length)) && renderedLinks !== undefined && (
+        <fieldset className="flex flex-col gap-2">
+          <legend className="mb-2 text-sm font-medium">Liên kết đang hiển thị</legend>
+          {renderedLinks.length ? renderedLinks.map(({ label, href }) => (
+            <Field key={JSON.stringify([label, href])} label={label}>
+              <Input value={href || label} readOnly />
+            </Field>
+          )) : <p className="text-xs text-muted-foreground">Chưa có liên kết trong nguồn này.</p>}
         </fieldset>
       )}
       {b.type === 'links' && (
@@ -462,26 +467,6 @@ function BlockFields({
             </select>
           </Field>
         )}
-        {![
-          'spacer',
-          'divider',
-          'image',
-          'logo',
-          'search',
-          'language_switcher',
-          'statistics',
-        ].includes(b.type) && (
-          <>
-            <ColorField label="Màu chữ" value={b.color} onChange={(v) => onPatch({ color: v })} />
-            <NumberInput
-              label="Cỡ chữ (px)"
-              min={10}
-              max={48}
-              value={b.font_size}
-              onChange={(v) => onPatch({ font_size: v })}
-            />
-          </>
-        )}
         <ColorField
           label="Màu nền"
           value={b.background}
@@ -523,14 +508,16 @@ function BlockFields({
   )
 }
 export function Inspector({
-  contactInfo,
+  siteSettings,
+  renderedLinks,
   locale = 'vi',
   layout,
   selection,
   onChange,
   onUploadStateChange,
 }: {
-  contactInfo?: ChromeContactInfo
+  siteSettings?: ChromeSiteSettings
+  renderedLinks?: RenderedLink[]
   locale?: 'vi' | 'en'
   layout: ChromeLayout
   selection: string | null
@@ -543,7 +530,8 @@ export function Inspector({
   if (entry)
     return (
       <BlockFields
-        contactInfo={contactInfo}
+        siteSettings={siteSettings}
+        renderedLinks={renderedLinks}
         locale={locale}
         layout={layout}
         id={entry.block.id}

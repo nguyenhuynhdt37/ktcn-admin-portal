@@ -65,6 +65,7 @@ export const getArticleColumns = ({
       <Checkbox
         checked={row.getIsSelected()}
         onCheckedChange={(value) => row.toggleSelected(!!value)}
+        disabled={!row.getCanSelect()}
         aria-label="Chọn dòng"
         className="translate-y-[2px] cursor-pointer"
       />

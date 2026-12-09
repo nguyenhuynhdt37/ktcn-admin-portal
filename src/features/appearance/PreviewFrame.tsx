@@ -2,7 +2,7 @@ import { useEffect, useRef, useState } from 'react'
 import { env } from '@/app/config/env'
 import { Button } from '@/shared/components/ui/button'
 import { Alert, AlertDescription, AlertTitle } from '@/shared/components/ui/alert'
-import { PREVIEW_SOURCE, validatePreviewMessage } from './preview-protocol'
+import { PREVIEW_SOURCE, validatePreviewMessage, type RenderedLink } from './preview-protocol'
 import { findBlock } from './operations'
 import type { ChromeLayout } from './types'
 
@@ -13,6 +13,7 @@ interface Props {
   selectedId: string | null
   width: number
   onSelect: (id: string) => void
+  onContent: (id: string, links: RenderedLink[]) => void
 }
 function Frame({
   layout,
@@ -21,6 +22,7 @@ function Frame({
   selectedId,
   width,
   onSelect,
+  onContent,
   onRetry,
 }: Props & { onRetry: () => void }) {
   const iframe = useRef<HTMLIFrameElement>(null)
@@ -30,10 +32,10 @@ function Frame({
   const [height, setHeight] = useState(400)
   const [availableWidth, setAvailableWidth] = useState(width)
   const origin = new URL(env.VITE_PUBLIC_SITE_URL).origin
-  const latest = useRef({ layout, mode, selectedId, onSelect })
+  const latest = useRef({ layout, mode, selectedId, onSelect, onContent })
   useEffect(() => {
-    latest.current = { layout, mode, selectedId, onSelect }
-  }, [layout, mode, selectedId, onSelect])
+    latest.current = { layout, mode, selectedId, onSelect, onContent }
+  }, [layout, mode, selectedId, onSelect, onContent])
   useEffect(() => {
     let connected = false
     const hello = window.setInterval(() => {
@@ -80,8 +82,18 @@ function Frame({
         setError(
           `Website từ chối bản xem trước: ${message.reason}. Kiểm tra các trường và thử lại.`
         )
-      if (message.type === 'select' && findBlock(latest.current.layout, message.blockId))
+      if (
+        message.type === 'select' &&
+        latest.current.mode === 'edit' &&
+        findBlock(latest.current.layout, message.blockId)
+      )
         latest.current.onSelect(message.blockId)
+      if (
+        message.type === 'content' &&
+        latest.current.mode === 'edit' &&
+        latest.current.selectedId === message.blockId
+      )
+        latest.current.onContent(message.blockId, message.links)
     }
     window.addEventListener('message', receive)
     const observer = new ResizeObserver((entries) =>

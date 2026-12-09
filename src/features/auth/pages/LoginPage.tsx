@@ -3,7 +3,7 @@ import { useForm } from 'react-hook-form'
 import { zodResolver } from '@hookform/resolvers/zod'
 import { z } from 'zod'
 import { useNavigate, useLocation } from 'react-router'
-import { isAdminUser, isCollaborator, useAuthStore } from '@/stores/authStore'
+import { cmsHomePath, isAdminUser, isCollaborator, useAuthStore } from '@/stores/authStore'
 import { toSafeInternalPath } from '@/shared/utils/security'
 import { httpClient } from '@/services/http/client'
 import { Button } from '@/shared/components/ui/button'
@@ -77,7 +77,7 @@ export function LoginPage() {
       const user = userResponse.data
       const isAdmin = isAdminUser(user)
       const isCollab = isCollaborator(user)
-      const defaultPath = isAdmin ? '/dashboard' : '/articles'
+      const defaultPath = cmsHomePath(user)
       const rawFrom = (location.state as { from?: { pathname: string } })?.from?.pathname
       const safeFrom = toSafeInternalPath(rawFrom, defaultPath)
       const adminOnlyPrefix = [

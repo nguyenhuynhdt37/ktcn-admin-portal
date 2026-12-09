@@ -5,7 +5,7 @@ import { AdminLayout } from '@/app/layouts/AdminLayout'
 import { AuthLayout } from '@/app/layouts/AuthLayout'
 import { ProtectedRoute } from './ProtectedRoute'
 import { PublicRoute } from './PublicRoute'
-import { isAdminUser, isFacultyOrAdmin, useAuthStore } from '@/stores/authStore'
+import { canAccessCmsModule, cmsHomePath, isAdminUser, useAuthStore, type CmsModule } from '@/stores/authStore'
 import { Button } from '@/shared/components/ui/button'
 
 const LoginPage = lazy(() =>
@@ -119,7 +119,7 @@ function NotFoundPage() {
         Đường dẫn bạn truy cập có thể đã thay đổi hoặc không tồn tại.
       </p>
       <Button asChild className="mt-6 cursor-pointer">
-        <Link to={isAdminUser(user) ? '/dashboard' : '/articles'}>Quay lại trang chính</Link>
+        <Link to={cmsHomePath(user)}>Quay lại trang chính</Link>
       </Button>
     </div>
   )
@@ -127,23 +127,20 @@ function NotFoundPage() {
 
 function IndexRedirect() {
   const { user } = useAuthStore()
-  return <Navigate to={isAdminUser(user) ? '/dashboard' : '/articles'} replace />
+  return <Navigate to={cmsHomePath(user)} replace />
 }
 
 function AdminRoute({ children }: { children: React.ReactNode }) {
   const { user } = useAuthStore()
   if (!isAdminUser(user)) {
-    return <Navigate to="/articles" replace />
+    return <Navigate to={cmsHomePath(user)} replace />
   }
   return <>{children}</>
 }
 
-function FacultyOrAdminRoute({ children }: { children: React.ReactNode }) {
-  const { user } = useAuthStore()
-  if (!isFacultyOrAdmin(user)) {
-    return <Navigate to="/articles" replace />
-  }
-  return <>{children}</>
+function CmsModuleRoute({ module, children }: { module: CmsModule; children: React.ReactNode }) {
+  const user = useAuthStore((state) => state.user)
+  return canAccessCmsModule(user, module) ? children : <Navigate to={cmsHomePath(user)} replace />
 }
 
 export const router = createBrowserRouter([
@@ -182,7 +179,7 @@ export const router = createBrowserRouter([
       },
       {
         path: 'departments',
-        element: <FacultyOrAdminRoute>{withSuspense(<DepartmentsPage />)}</FacultyOrAdminRoute>,
+        element: <CmsModuleRoute module="department">{withSuspense(<DepartmentsPage />)}</CmsModuleRoute>,
       },
       {
         path: 'departments/create',
@@ -190,19 +187,19 @@ export const router = createBrowserRouter([
       },
       {
         path: 'departments/:id/edit',
-        element: <FacultyOrAdminRoute>{withSuspense(<DepartmentEditPage />)}</FacultyOrAdminRoute>,
+        element: <CmsModuleRoute module="department">{withSuspense(<DepartmentEditPage />)}</CmsModuleRoute>,
       },
       {
         path: 'galleries',
-        element: <FacultyOrAdminRoute>{withSuspense(<GalleriesPage />)}</FacultyOrAdminRoute>,
+        element: <CmsModuleRoute module="gallery">{withSuspense(<GalleriesPage />)}</CmsModuleRoute>,
       },
       {
         path: 'galleries/create',
-        element: <FacultyOrAdminRoute>{withSuspense(<GalleryCreatePage />)}</FacultyOrAdminRoute>,
+        element: <CmsModuleRoute module="gallery">{withSuspense(<GalleryCreatePage />)}</CmsModuleRoute>,
       },
       {
         path: 'galleries/:id/edit',
-        element: <FacultyOrAdminRoute>{withSuspense(<GalleryEditPage />)}</FacultyOrAdminRoute>,
+        element: <CmsModuleRoute module="gallery">{withSuspense(<GalleryEditPage />)}</CmsModuleRoute>,
       },
       {
         path: 'tags',
@@ -218,47 +215,47 @@ export const router = createBrowserRouter([
       },
       {
         path: 'teachers',
-        element: <FacultyOrAdminRoute>{withSuspense(<TeachersPage />)}</FacultyOrAdminRoute>,
+        element: <CmsModuleRoute module="staff">{withSuspense(<TeachersPage />)}</CmsModuleRoute>,
       },
       {
         path: 'teachers/create',
-        element: <FacultyOrAdminRoute>{withSuspense(<TeacherCreatePage />)}</FacultyOrAdminRoute>,
+        element: <CmsModuleRoute module="staff">{withSuspense(<TeacherCreatePage />)}</CmsModuleRoute>,
       },
       {
         path: 'teachers/:id/edit',
-        element: <FacultyOrAdminRoute>{withSuspense(<TeacherEditPage />)}</FacultyOrAdminRoute>,
+        element: <CmsModuleRoute module="staff">{withSuspense(<TeacherEditPage />)}</CmsModuleRoute>,
       },
       {
         path: 'teachers/:slug',
-        element: <FacultyOrAdminRoute>{withSuspense(<TeacherDetailPage />)}</FacultyOrAdminRoute>,
+        element: <CmsModuleRoute module="staff">{withSuspense(<TeacherDetailPage />)}</CmsModuleRoute>,
       },
       {
         path: 'programs',
-        element: <FacultyOrAdminRoute>{withSuspense(<ProgramsPage />)}</FacultyOrAdminRoute>,
+        element: <CmsModuleRoute module="program">{withSuspense(<ProgramsPage />)}</CmsModuleRoute>,
       },
       {
         path: 'programs/:id/edit',
-        element: <FacultyOrAdminRoute>{withSuspense(<ProgramEditPage />)}</FacultyOrAdminRoute>,
+        element: <CmsModuleRoute module="program">{withSuspense(<ProgramEditPage />)}</CmsModuleRoute>,
       },
       {
         path: 'articles',
-        element: withSuspense(<ArticlesPage />),
+        element: <CmsModuleRoute module="article">{withSuspense(<ArticlesPage />)}</CmsModuleRoute>,
       },
       {
         path: 'articles/create',
-        element: withSuspense(<ArticleFormPage />),
+        element: <CmsModuleRoute module="article">{withSuspense(<ArticleFormPage />)}</CmsModuleRoute>,
       },
       {
         path: 'articles/:id/edit',
-        element: withSuspense(<ArticleEditPage />),
+        element: <CmsModuleRoute module="article">{withSuspense(<ArticleEditPage />)}</CmsModuleRoute>,
       },
       {
         path: 'articles/:id/preview',
-        element: withSuspense(<ArticleDetailPage />),
+        element: <CmsModuleRoute module="article">{withSuspense(<ArticleDetailPage />)}</CmsModuleRoute>,
       },
       {
         path: 'articles/drafts',
-        element: withSuspense(<ArticleDraftsPage />),
+        element: <CmsModuleRoute module="article">{withSuspense(<ArticleDraftsPage />)}</CmsModuleRoute>,
       },
       {
         path: 'consultations',

@@ -1,3 +1,5 @@
+import type { FacultyPermission } from '@/stores/authStore'
+
 export type UserRoleCode = 'super_admin' | 'admin' | 'faculty_admin' | 'collaborator'
 
 export interface RoleData {
@@ -42,6 +44,9 @@ export interface UserDetail {
   department_id?: string | null
   department_name?: string | null
   avatar_id: string | null
+  can_manage_programs?: boolean
+  article_category_ids?: string[] | null
+  faculty_permissions?: FacultyPermission[] | null
   avatar?: UserAvatar | null
   avatar_url?: string | null
   is_active: boolean
@@ -62,6 +67,9 @@ export interface UserCreatePayload {
   title?: string | null
   department?: string | null
   department_id?: string | null
+  can_manage_programs?: boolean
+  article_category_ids?: string[] | null
+  faculty_permissions?: FacultyPermission[] | null
   role?: UserRoleCode
   avatar_id?: string | null
   role_ids?: string[]

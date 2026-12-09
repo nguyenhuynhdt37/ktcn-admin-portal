@@ -1,5 +1,5 @@
 import { Navigate, useLocation } from 'react-router'
-import { isAdminUser, useAuthStore } from '@/stores/authStore'
+import { cmsHomePath, useAuthStore } from '@/stores/authStore'
 import { toSafeInternalPath } from '@/shared/utils/security'
 
 interface PublicRouteProps {
@@ -11,7 +11,7 @@ export function PublicRoute({ children }: PublicRouteProps) {
   const location = useLocation()
 
   if (isAuthenticated) {
-    const defaultPath = isAdminUser(user) ? '/dashboard' : '/articles'
+    const defaultPath = cmsHomePath(user)
     const rawFrom = (location.state as { from?: { pathname: string } })?.from?.pathname
     const from = toSafeInternalPath(rawFrom, defaultPath)
     return <Navigate to={from} replace />

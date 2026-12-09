@@ -1,6 +1,17 @@
 import { create } from 'zustand'
 
 export type UserRole = 'super_admin' | 'admin' | 'faculty_admin' | 'collaborator'
+export const FACULTY_PERMISSIONS = ['article', 'department', 'staff', 'gallery'] as const
+export type FacultyPermission = (typeof FACULTY_PERMISSIONS)[number]
+export type CmsModule = FacultyPermission | 'program'
+
+export const cmsMenuModules: Partial<Record<string, CmsModule>> = {
+  'menu.article': 'article',
+  'menu.department': 'department',
+  'menu.teacher': 'staff',
+  'menu.gallery': 'gallery',
+  'menu.program': 'program',
+}
 
 export const ROLE_LABELS: Record<UserRole, string> = {
   super_admin: 'Super Admin',
@@ -23,6 +34,9 @@ export interface User {
   department_id?: string | null
   department_name?: string | null
   allowed_department_ids?: string[]
+  can_manage_programs?: boolean
+  article_category_ids?: string[] | null
+  faculty_permissions?: FacultyPermission[] | null
 }
 
 type PartialUser = Partial<User> | null | undefined
@@ -71,6 +85,25 @@ export function isFacultyOrAdmin(user: PartialUser): boolean {
   return isAdminUser(user) || isFacultyAdmin(user)
 }
 
+export function canManagePrograms(user: PartialUser): boolean {
+  return isAdminUser(user) || (isFacultyAdmin(user) && user?.can_manage_programs !== false)
+}
+
+export function canAccessCmsModule(user: PartialUser, module: CmsModule): boolean {
+  if (module === 'program') return canManagePrograms(user)
+  if (isAdminUser(user)) return true
+  if (isFacultyAdmin(user)) {
+    const permissions = user?.faculty_permissions
+    return permissions == null || permissions.includes(module)
+  }
+  return module === 'article' && isCollaborator(user)
+}
+
+export function cmsHomePath(user: PartialUser): string {
+  if (isAdminUser(user)) return '/dashboard'
+  return canAccessCmsModule(user, 'article') ? '/articles' : '/profile'
+}
+
 export function getAllowedDepartmentIds(user: PartialUser): string[] {
   if (!user) return []
   if (Array.isArray(user.allowed_department_ids)) {
@@ -86,15 +119,23 @@ export function canManageArticle(
         author_id?: string | null
         author?: { id?: string } | null
         department_id?: string | null
+        category_id?: string | null
+        category?: { id?: string } | null
+        is_draft?: boolean
       }
     | null
     | undefined
 ): boolean {
-  if (!user || !article) return false
+  if (!user || !article || !canAccessCmsModule(user, 'article')) return false
   if (isAdminUser(user)) return true
   if (isFacultyAdmin(user)) {
+    const categoryId = article.category_id ?? article.category?.id
+    const categoryIds = user.article_category_ids
     return Boolean(
-      article.department_id && getAllowedDepartmentIds(user).includes(article.department_id)
+      article.department_id &&
+        getAllowedDepartmentIds(user).includes(article.department_id) &&
+        (!article.is_draft || (article.author_id ?? article.author?.id) === user.id) &&
+        (categoryIds == null || (categoryId ? categoryIds.includes(categoryId) : article.is_draft))
     )
   }
   const authorId = article.author_id || article.author?.id

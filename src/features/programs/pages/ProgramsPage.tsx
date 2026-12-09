@@ -1,6 +1,6 @@
 import { useState } from 'react'
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
-import { useNavigate } from 'react-router'
+import { Link, useNavigate, useSearchParams } from 'react-router'
 import {
   BookOpen,
   CheckCircle2,
@@ -30,6 +30,8 @@ import { Label } from '@/shared/components/ui/label'
 
 export function ProgramsPage() {
   const navigate = useNavigate()
+  const [searchParams] = useSearchParams()
+  const departmentFilter = searchParams.get('department_id') || undefined
   const queryClient = useQueryClient()
   const user = useAuthStore((s) => s.user)
   const isFaculty = isFacultyAdmin(user)
@@ -44,25 +46,32 @@ export function ProgramsPage() {
 
   const debouncedSearch = useDebounce(search.trim(), 300)
   const { data, isLoading, isError, isFetching, refetch } = useQuery({
-    queryKey: ['programs', debouncedSearch],
+    queryKey: ['programs', debouncedSearch, departmentFilter],
     queryFn: () =>
       programService.list({
         page: 1,
         page_size: 100,
+        department_id: departmentFilter,
         search: debouncedSearch || undefined,
       }),
   })
 
-  const { data: deptData } = useQuery({
+  const { data: deptData, isLoading: departmentsLoading, isError: departmentsError } = useQuery({
     queryKey: ['departments-for-program-create'],
     queryFn: () => departmentService.list({ page: 1, page_size: 200, is_active: true }),
     enabled: createOpen,
   })
 
   const departments = deptData?.items || []
-  const effectiveDepartmentId =
-    newDepartmentId ||
-    (isFaculty && user?.department_id ? user.department_id : departments[0]?.id || '')
+  const preferredDepartmentId = newDepartmentId || departmentFilter || (isFaculty ? user?.department_id : null)
+  const effectiveDepartmentId = departments.find(({ id }) => id === preferredDepartmentId)?.id
+    || departments[0]?.id
+    || ''
+
+  function openCreateDialog() {
+    setNewDepartmentId('')
+    setCreateOpen(true)
+  }
 
   const createMutation = useMutation({
     mutationFn: () =>
@@ -111,9 +120,9 @@ export function ProgramsPage() {
             <CheckCircle2 className="size-4 text-emerald-600" />
             {data?.total ?? 0} chương trình
           </span>
-          <Button size="sm" className="cursor-pointer" onClick={() => setCreateOpen(true)}>
+          <Button size="sm" className="cursor-pointer" onClick={openCreateDialog}>
             <Plus className="size-4" />
-            Thêm chương trình
+            Thêm chương trình đào tạo
           </Button>
         </div>
       </header>
@@ -129,6 +138,11 @@ export function ProgramsPage() {
             className="pl-9"
           />
         </label>
+        {departmentFilter && (
+          <Button asChild variant="outline" className="sm:ml-auto">
+            <Link to="/programs">Xem tất cả đơn vị</Link>
+          </Button>
+        )}
         <Button
           variant="outline"
           size="icon"
@@ -218,13 +232,19 @@ export function ProgramsPage() {
           </DialogHeader>
           <div className="space-y-4 py-2">
             <div className="space-y-1.5">
-              <Label>Khoa / Đơn vị quản lý *</Label>
+              <Label htmlFor="program-create-department">Khoa / Đơn vị quản lý *</Label>
               <select
+                id="program-create-department"
                 value={effectiveDepartmentId}
-                disabled={isFaculty && departments.length <= 1}
+                disabled={departmentsLoading || departments.length <= 1}
                 onChange={(e) => setNewDepartmentId(e.target.value)}
                 className="h-9 w-full rounded-md border bg-background px-3 text-sm disabled:opacity-70"
               >
+                {!departments.length && (
+                  <option value="">
+                    {departmentsLoading ? 'Đang tải đơn vị…' : departmentsError ? 'Không thể tải đơn vị' : 'Không có đơn vị khả dụng'}
+                  </option>
+                )}
                 {departments.map((dept) => (
                   <option key={dept.id} value={dept.id}>
                     {dept.name}

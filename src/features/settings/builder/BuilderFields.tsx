@@ -1,4 +1,4 @@
-import type { ReactNode } from 'react'
+import { useState, type ReactNode } from 'react'
 import { Input } from '@/shared/components/ui/input'
 
 export function Field({ label, children }: { label: string; children: ReactNode }) {
@@ -40,19 +40,28 @@ export function ColorField({
   label,
   value,
   onChange,
+  inheritedColor = '#ffffff',
+  showHex = false,
 }: {
   label: string
   value: string | null
   onChange: (value: string | null) => void
+  inheritedColor?: string
+  showHex?: boolean
 }) {
-  return (
+  const [hexInput, setHexInput] = useState<string | null>(null)
+  const currentColor = value || inheritedColor
+  const picker = (
     <div className="builder-color">
       <label>
         <input
           type="color"
           aria-label={label}
-          value={value || '#ffffff'}
-          onChange={(event) => onChange(event.target.value)}
+          value={currentColor}
+          onChange={(event) => {
+            setHexInput(null)
+            onChange(event.target.value)
+          }}
         />
         <span>{label}</span>
       </label>
@@ -66,6 +75,25 @@ export function ColorField({
       </button>
     </div>
   )
+  if (!showHex) return picker
+  return (
+    <div className="flex flex-col gap-1.5">
+      {picker}
+      <Input
+        aria-label={`Mã hex ${label.toLowerCase()}`}
+        className="h-8 font-mono"
+        maxLength={7}
+        placeholder={inheritedColor}
+        value={hexInput ?? currentColor}
+        onChange={(event) => {
+          const next = event.target.value
+          setHexInput(next)
+          if (/^#[\da-f]{6}$/i.test(next)) onChange(next)
+        }}
+        onBlur={() => setHexInput(null)}
+      />
+    </div>
+  )
 }
 
 export function TextField({
@@ -74,28 +102,41 @@ export function TextField({
   onChange,
   multiline = false,
   maxLength = 255,
+  inheritedValue = '',
 }: {
   label: string
   value: string
   onChange: (value: string) => void
   multiline?: boolean
   maxLength?: number
+  inheritedValue?: string
 }) {
+  const [editing, setEditing] = useState(false)
+  const change = (next: string) => {
+    setEditing(true)
+    onChange(next)
+  }
+  const displayedValue = value || (editing ? '' : inheritedValue)
   return (
     <Field label={label}>
       {multiline ? (
         <textarea
           rows={5}
           maxLength={maxLength}
-          value={value}
-          onChange={(event) => onChange(event.target.value)}
+          value={displayedValue}
+          onChange={(event) => change(event.target.value)}
+          onBlur={() => setEditing(false)}
         />
       ) : (
         <Input
           maxLength={maxLength}
-          value={value}
-          onChange={(event) => onChange(event.target.value)}
+          value={displayedValue}
+          onChange={(event) => change(event.target.value)}
+          onBlur={() => setEditing(false)}
         />
+      )}
+      {!value && inheritedValue && !editing && (
+        <span className="text-xs text-muted-foreground">Đang dùng giá trị mặc định</span>
       )}
     </Field>
   )

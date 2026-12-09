@@ -4,7 +4,14 @@ import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query'
 import { toast } from 'sonner'
 import { Loader2, ArrowLeft } from 'lucide-react'
 import { Button } from '@/shared/components/ui/button'
-import { getUserRole, isAdminUser, isSuperAdmin, useAuthStore } from '@/stores/authStore'
+import {
+  FACULTY_PERMISSIONS,
+  getUserRole,
+  isAdminUser,
+  isSuperAdmin,
+  useAuthStore,
+  type FacultyPermission,
+} from '@/stores/authStore'
 import { departmentService } from '@/features/departments/services/departmentService'
 import { usersService } from '../services/usersService'
 import type { UserRoleCode } from '../types/users.types'
@@ -12,6 +19,7 @@ import { AvatarSection } from './form/AvatarSection'
 import { AccountDetailsSection } from './form/AccountDetailsSection'
 import { BioSection } from './form/BioSection'
 import { StatusSection } from './form/StatusSection'
+import { FacultyPermissionsSection } from './form/FacultyPermissionsSection'
 import { getMediaUrl } from '@/features/articles/utils/media'
 
 interface UserFormProps {
@@ -72,6 +80,9 @@ export function UserForm({ userId }: UserFormProps) {
   const [bioState, setBio] = useState<string | null>(null)
   const [roleState, setRoleState] = useState<UserRoleCode | null>(null)
   const [departmentIdState, setDepartmentIdState] = useState<string | null>(null)
+  const [manageProgramsState, setManagePrograms] = useState<boolean>()
+  const [articleCategoryState, setArticleCategories] = useState<string[] | null>()
+  const [facultyPermissionState, setFacultyPermissions] = useState<FacultyPermission[]>()
   const [avatarIdState, setAvatarId] = useState<string | null | undefined>(undefined)
   const [avatarUrlState, setAvatarUrl] = useState<string | null | undefined>(undefined)
   const [isActiveState, setIsActive] = useState<boolean | null>(null)
@@ -102,6 +113,14 @@ export function UserForm({ userId }: UserFormProps) {
 
   const targetIsSuperAdmin =
     isEditMode && userDetail ? resolveDetailRole(userDetail) === 'super_admin' : false
+  const wasFaculty = resolveDetailRole(userDetail) === 'faculty_admin'
+  const canManagePrograms =
+    manageProgramsState ?? (wasFaculty && userDetail?.can_manage_programs !== false)
+  const initialArticleCategories = wasFaculty ? userDetail?.article_category_ids ?? null : []
+  const articleCategoryIds =
+    articleCategoryState === undefined ? initialArticleCategories : articleCategoryState
+  const facultyPermissions = facultyPermissionState ??
+    (wasFaculty ? userDetail?.faculty_permissions ?? FACULTY_PERMISSIONS : [])
   const canEditRole =
     isAdmin &&
     (!targetIsSuperAdmin || isCallerSuper) &&
@@ -165,6 +184,19 @@ export function UserForm({ userId }: UserFormProps) {
       const normalizedDepartmentId =
         role === 'faculty_admin' || role === 'collaborator' ? departmentId || null : null
 
+      const permissionsPayload = canEditRole && role === 'faculty_admin'
+        ? {
+            can_manage_programs: !wasFaculty || manageProgramsState !== undefined
+              ? canManagePrograms
+              : undefined,
+            article_category_ids: !wasFaculty || articleCategoryState !== undefined
+              ? articleCategoryIds
+              : undefined,
+            faculty_permissions: !wasFaculty || facultyPermissionState !== undefined
+              ? [...facultyPermissions]
+              : undefined,
+          }
+        : {}
       const basePayload = {
         full_name: fullName.trim(),
         phone: phone.trim() || null,
@@ -172,6 +204,7 @@ export function UserForm({ userId }: UserFormProps) {
         avatar_id: avatarId,
         is_active: isActive,
         ...(isAdmin ? { role, department_id: normalizedDepartmentId } : {}),
+        ...permissionsPayload,
       }
 
       if (isEditMode) {
@@ -381,6 +414,17 @@ export function UserForm({ userId }: UserFormProps) {
             isCheckingUsername={isCheckingUsername}
             disabled={!canSave}
           />
+
+          {canEditRole && role === 'faculty_admin' && (
+            <FacultyPermissionsSection
+              canManagePrograms={canManagePrograms}
+              setCanManagePrograms={setManagePrograms}
+              categoryIds={articleCategoryIds}
+              setCategoryIds={setArticleCategories}
+              permissions={facultyPermissions}
+              setPermissions={setFacultyPermissions}
+            />
+          )}
 
           <BioSection
             key={userId || 'new'}

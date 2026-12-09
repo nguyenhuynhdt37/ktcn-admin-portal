@@ -246,7 +246,7 @@ function AppearanceWorkspace({
 
         <TabsContent value="header-footer" forceMount className="data-[state=inactive]:hidden">
           <HeaderFooterTab
-            contactInfo={{ address_vi, address_en, phone, email, website, facebook_url }}
+            siteSettings={{ ...initialSettings, address_vi, address_en, phone, email, website, facebook_url }}
             isPageTabActive={activeTab === 'header-footer'}
             dirty={chromeDirty}
             onDirty={onChromeDirty}

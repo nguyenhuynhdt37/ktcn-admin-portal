@@ -156,10 +156,14 @@ export function useArticleForm({ articleId, showDraftsFeature = true }: UseArtic
   })
   const draftCount = draftsCountData?.count || 0
 
-  const { data: categories = [], isLoading: isCategoriesLoading } = useQuery({
+  const { data: activeCategories = [], isLoading: isCategoriesLoading } = useQuery({
     queryKey: ['categories'],
     queryFn: articleService.listCategories,
   })
+  const categoryIds = isFaculty ? user?.article_category_ids : null
+  const categories = categoryIds == null
+    ? activeCategories
+    : activeCategories.filter(({ id }) => categoryIds.includes(id))
 
   const { data: tags = [], isLoading: isTagsLoading } = useQuery({
     queryKey: ['tags', 'all'],

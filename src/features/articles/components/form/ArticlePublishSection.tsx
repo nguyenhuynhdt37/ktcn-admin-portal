@@ -112,7 +112,7 @@ export function ArticlePublishSection({
             options={categoryOptions}
             value={categoryId || null}
             onChange={(val) => setCategoryId(val || '')}
-            placeholder={isCategoriesLoading ? 'Đang tải danh mục...' : 'Chọn danh mục chính...'}
+            placeholder={isCategoriesLoading ? 'Đang tải danh mục...' : categoryOptions.length ? 'Chọn danh mục chính...' : 'Chưa có danh mục khả dụng'}
             searchPlaceholder="Tìm danh mục..."
             emptyMessage="Không tìm thấy danh mục."
             disabled={disabled || isCategoriesLoading}

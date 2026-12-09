@@ -36,6 +36,7 @@ interface DataTableProps<TData, TValue> {
   onSortingChange?: (sorting: SortingState) => void
   rowSelection?: RowSelectionState
   onRowSelectionChange?: OnChangeFn<RowSelectionState>
+  canSelectRow?: (row: TData) => boolean
   onPageSizeChange?: (pageSize: number) => void
 }
 
@@ -53,6 +54,7 @@ export function DataTable<TData, TValue>({
   onSortingChange,
   rowSelection,
   onRowSelectionChange,
+  canSelectRow,
   onPageSizeChange,
 }: DataTableProps<TData, TValue>) {
   const [internalSorting, setInternalSorting] = useState<SortingState>([])
@@ -79,7 +81,7 @@ export function DataTable<TData, TValue>({
     onSortingChange: handleSortingChange,
     getSortedRowModel: isServerSort ? undefined : getSortedRowModel(),
     onRowSelectionChange,
-    enableRowSelection: true,
+    enableRowSelection: canSelectRow ? (row) => canSelectRow(row.original) : true,
     state: {
       sorting: currentSorting,
       ...(rowSelection !== undefined && { rowSelection }),

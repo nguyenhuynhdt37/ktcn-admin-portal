@@ -293,7 +293,7 @@ export function AccountDetailsSection({
               </Select>
               {isDepartmentRequired && (
                 <p className="text-[11px] text-muted-foreground">
-                  Tài khoản Khoa được quản lý thông tin Khoa, bộ môn trực thuộc, giảng viên, CTĐT và tin tức của Khoa.
+                  Đơn vị này xác định phạm vi quản lý của tài khoản Khoa. Quyền chương trình đào tạo và danh mục bài viết được cấu hình riêng.
                 </p>
               )}
             </div>

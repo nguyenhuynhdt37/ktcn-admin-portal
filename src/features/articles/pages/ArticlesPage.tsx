@@ -35,7 +35,7 @@ import {
   AlertDialogTitle,
 } from '@/shared/components/ui/alert-dialog'
 
-import { useAuthStore } from '@/stores/authStore'
+import { canManageArticle, useAuthStore } from '@/stores/authStore'
 import { articleService } from '../services/articleService'
 import { ArticleFilters } from '../components/ArticleFilters'
 import { getArticleColumns } from '../components/articleColumns'
@@ -284,9 +284,10 @@ export function ArticlesPage() {
   const selectedIds = React.useMemo(() => {
     const list = data?.items || []
     return Object.keys(rowSelection)
-      .map((index) => list[Number(index)]?.id)
-      .filter(Boolean)
-  }, [rowSelection, data])
+      .map((index) => list[Number(index)])
+      .filter((article) => canManageArticle(currentUser, article))
+      .map((article) => article.id)
+  }, [rowSelection, data, currentUser])
 
   const [bulkConfirmAction, setBulkConfirmAction] = React.useState<{
     action: 'archive' | 'publish' | 'delete' | 'restore'
@@ -469,6 +470,7 @@ export function ArticlesPage() {
         <DataTable
           columns={columns}
           data={data?.items || []}
+          canSelectRow={(article) => canManageArticle(currentUser, article)}
           pageSize={filters.page_size || 10}
           totalCount={data?.total_items || 0}
           pageCount={data?.total_pages || 0}

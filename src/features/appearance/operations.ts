@@ -10,6 +10,7 @@ export const blockLabels: Record<BlockType, string> = {
   navigation: 'Menu điều hướng',
   search: 'Tìm kiếm',
   language_switcher: 'Đổi ngôn ngữ',
+  admin_login: 'Đăng nhập quản trị',
   contact: 'Liên hệ',
   link: 'Liên kết',
   links: 'Danh sách liên kết',
@@ -53,6 +54,23 @@ function accepted(original: ChromeLayout, next: ChromeLayout): ChromeLayout {
     return original
   return chromeStructureSchema.safeParse(next).success ? next : original
 }
+
+export function withAdminLoginBlock(layout: ChromeLayout): ChromeLayout {
+  const topbar = layout.rows.find((row) => row.kind === 'topbar')
+  const lastZone = topbar?.zones.at(-1)
+  if (!lastZone || zones(layout).some(({ zone }) =>
+    zone.blocks.some((block) => block.type === 'admin_login')
+  )) return layout
+
+  const next = structuredClone(layout)
+  const nextZone = next.rows.find((row) => row.id === topbar?.id)?.zones.at(-1)
+  if (!nextZone) return layout
+  nextZone.blocks.push(chromeBlockSchema.parse({
+    id: findBlock(layout, 'h-admin-login') ? newId() : 'h-admin-login',
+    type: 'admin_login',
+  }))
+  return accepted(layout, next)
+}
 export function canAdd(layout: ChromeLayout, zoneId: string, type: BlockType) {
   const target = zones(layout).find((item) => item.zone.id === zoneId)
   if (!target || !allowed[target.row.kind].includes(type) || target.zone.blocks.length >= 20)
@@ -60,7 +78,7 @@ export function canAdd(layout: ChromeLayout, zoneId: string, type: BlockType) {
   const blocks = zones(layout).flatMap((item) => item.zone.blocks)
   return (
     blocks.length < 60 &&
-    (!['navigation', 'search', 'language_switcher', 'brand'].includes(type) ||
+    (!['navigation', 'search', 'language_switcher', 'brand', 'admin_login'].includes(type) ||
       !blocks.some((b) => b.type === type))
   )
 }

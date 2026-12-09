@@ -15,10 +15,11 @@ import {
 } from '@/shared/components/ui/dialog'
 import { chromeLayoutSchema, validLayout } from './schema'
 import { chromeError, chromeService } from './service'
-import { findBlock, zones } from './operations'
+import { findBlock, withAdminLoginBlock, zones } from './operations'
 import { Inspector } from './Inspector'
 import { StructureEditor, type EditorPanel } from './StructureEditor'
 import { PreviewFrame } from './PreviewFrame'
+import type { RenderedLink } from './preview-protocol'
 import { HistoryDialog } from './HistoryDialog'
 import { BuilderHelpDialog } from './BuilderHelpDialog'
 import {
@@ -108,21 +109,24 @@ function Segmented<T extends string | number>({
     </div>
   )
 }
-import type { ChromeContactInfo, ChromeLayout, ChromeSlot, ChromeState } from './types'
+import type { ChromeSiteSettings, ChromeLayout, ChromeSlot, ChromeState } from './types'
 
 export function BuilderSession({
-  contactInfo,
+  siteSettings,
   initial,
   active,
   onDirty,
 }: {
-  contactInfo?: ChromeContactInfo
+  siteSettings?: ChromeSiteSettings
   initial: ChromeState
   active: boolean
   onDirty: (slot: ChromeSlot, dirty: boolean) => void
 }) {
   const [server, setServer] = useState(initial)
-  const history = useLayoutHistory(initial.draft ?? initial.published ?? initial.default_layout)
+  const [startLayout] = useState(() =>
+    withAdminLoginBlock(initial.draft ?? initial.published ?? initial.default_layout)
+  )
+  const history = useLayoutHistory(startLayout)
   const layout = history.value
   const [baseline, setBaseline] = useState(() => JSON.stringify(layout))
   const [selection, setSelection] = useState<string | null>(null)
@@ -130,6 +134,11 @@ export function BuilderSession({
   const [recovery, setRecovery] = useState(() => readBackup(initial.slot))
   const [width, setWidth] = useState(1280)
   const [locale, setLocale] = useState<'vi' | 'en'>('vi')
+  const [blockContent, setBlockContent] = useState<{
+    id: string
+    locale: 'vi' | 'en'
+    links: RenderedLink[]
+  } | null>(null)
   const [mode, setMode] = useState<'edit' | 'view'>('edit')
   const [historyOpen, setHistoryOpen] = useState(false)
   const [busy, setBusy] = useState('')
@@ -289,7 +298,7 @@ export function BuilderSession({
           action === 'restore'
             ? await chromeService.restore(current.slot, current.revision, version!)
             : await chromeService.get(current.slot)
-        const next = updated.draft ?? updated.published ?? updated.default_layout
+        const next = withAdminLoginBlock(updated.draft ?? updated.published ?? updated.default_layout)
         setServer(updated)
         history.commit(next)
         setBaseline(JSON.stringify(next))
@@ -362,7 +371,7 @@ export function BuilderSession({
             <div className="flex flex-wrap gap-2">
               <Button
                 onClick={() => {
-                  history.commit(recovery.layout)
+                  history.commit(withAdminLoginBlock(recovery.layout))
                   setServer((current) => ({ ...current, revision: recovery.base_revision }))
                   clearBackup(layout.slot)
                   setRecovery(null)
@@ -589,6 +598,10 @@ export function BuilderSession({
           selection={selection}
           zoneId={zoneId}
           onSelect={(id) => {
+            if (findBlock(layout, id)) {
+              inspect(id)
+              return
+            }
             history.endGroup()
             setSelection(id)
             const inspector = document.getElementById(`chrome-inspector-${layout.slot}`)
@@ -606,12 +619,16 @@ export function BuilderSession({
                 mode={mode}
                 selectedId={selectedBlock?.block.id ?? null}
                 onSelect={inspect}
+                onContent={(id, links) => setBlockContent({ id, locale, links })}
               />
             ) : null
           }
           inspector={
             <Inspector
-              contactInfo={contactInfo}
+              siteSettings={siteSettings}
+              renderedLinks={blockContent?.id === selection && blockContent?.locale === locale
+                ? blockContent.links
+                : undefined}
               locale={locale}
               layout={layout}
               selection={selection}

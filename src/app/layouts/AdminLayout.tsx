@@ -2,6 +2,8 @@ import { useEffect, useState } from 'react'
 import { Link, NavLink, Outlet, useNavigate } from 'react-router'
 import {
   ROLE_LABELS,
+  canAccessCmsModule,
+  cmsMenuModules,
   getUserRole,
   isAdminUser,
   isFacultyAdmin,
@@ -233,6 +235,7 @@ function SidebarContent({ user, onClose, collapsed = false }: SidebarContentProp
       { label: 'Thông tin Khoa / Bộ môn', href: '/departments', icon: Building, permission: 'menu.department' },
       { label: 'Chương trình đào tạo', href: '/programs', icon: BookOpen, permission: 'menu.program' },
       { label: 'Giảng viên', href: '/teachers', icon: GraduationCap, permission: 'menu.teacher' },
+      { label: 'Hồ sơ cá nhân', href: '/profile', icon: User },
     ]
   } else {
     finalNavItems = [
@@ -278,6 +281,8 @@ function SidebarContent({ user, onClose, collapsed = false }: SidebarContentProp
             }
           }
           const navItem = item as NavItem
+          const module = typeof navItem.permission === 'string' ? cmsMenuModules[navItem.permission] : undefined
+          if (module && !canAccessCmsModule(user, module)) return null
           return (
             <SidebarNavItem key={navItem.label} item={navItem} onClose={onClose} collapsed={collapsed} />
           )

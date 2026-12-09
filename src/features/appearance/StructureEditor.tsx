@@ -65,10 +65,9 @@ function Block({
   selection,
   onSelect,
   onChange,
-  onPanelChange,
 }: { block: ChromeBlock; zone: ChromeZone; index: number } & Pick<
   Props,
-  'layout' | 'selection' | 'onSelect' | 'onChange' | 'onPanelChange'
+  'layout' | 'selection' | 'onSelect' | 'onChange'
 >) {
   const { setNodeRef, attributes, listeners, transform, transition } = useSortable({
     id: block.id,
@@ -111,20 +110,6 @@ function Block({
       {selection === block.id && (
         <>
           <div className="flex flex-wrap gap-1">
-            <Button
-              variant="outline"
-              size="sm"
-              onClick={() => {
-                onPanelChange('inspector')
-                requestAnimationFrame(() =>
-                  document
-                    .getElementById(`chrome-inspector-${layout.slot}`)
-                    ?.focus({ preventScroll: true })
-                )
-              }}
-            >
-              Thuộc tính
-            </Button>
             <Button
               variant="outline"
               size="sm"
@@ -234,7 +219,7 @@ function Zone({
           {zone.blocks.map((block, index) => (
             <Block
               key={block.id}
-              {...{ block, index, zone, layout, selection, onSelect, onChange, onPanelChange }}
+              {...{ block, index, zone, layout, selection, onSelect, onChange }}
             />
           ))}
         </ol>

@@ -6,15 +6,15 @@ import { Skeleton } from '@/shared/components/ui/skeleton'
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/shared/components/ui/tabs'
 import { BuilderSession } from '../BuilderSession'
 import { chromeError, chromeService } from '../service'
-import type { ChromeContactInfo, ChromeSlot } from '../types'
+import type { ChromeSiteSettings, ChromeSlot } from '../types'
 
 function SlotPane({
-  contactInfo,
+  siteSettings,
   slot,
   active,
   onDirty,
 }: {
-  contactInfo: ChromeContactInfo
+  siteSettings: ChromeSiteSettings
   slot: ChromeSlot
   active: boolean
   onDirty: (slot: ChromeSlot, dirty: boolean) => void
@@ -62,18 +62,18 @@ function SlotPane({
       initial={query.data}
       active={active}
       onDirty={onDirty}
-      contactInfo={contactInfo}
+      siteSettings={siteSettings}
     />
   )
 }
 
 export function HeaderFooterTab({
-  contactInfo,
+  siteSettings,
   isPageTabActive,
   dirty,
   onDirty,
 }: {
-  contactInfo: ChromeContactInfo
+  siteSettings: ChromeSiteSettings
   isPageTabActive: boolean
   dirty: { header: boolean; footer: boolean }
   onDirty: (slot: ChromeSlot, value: boolean) => void
@@ -96,7 +96,7 @@ export function HeaderFooterTab({
             slot={item}
             active={isPageTabActive && slot === item}
             onDirty={onDirty}
-            contactInfo={contactInfo}
+            siteSettings={siteSettings}
           />
         </TabsContent>
       ))}

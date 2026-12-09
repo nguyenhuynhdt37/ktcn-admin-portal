@@ -1,14 +1,26 @@
 import { z } from 'zod'
 export const PREVIEW_SOURCE = 'ktcn-chrome-preview'
+const blockId = z.string().regex(/^[a-zA-Z0-9_-]{1,80}$/)
+const renderedLink = z.object({
+  label: z.string().min(1).max(255),
+  href: z.string().max(500),
+}).strict()
+export type RenderedLink = z.infer<typeof renderedLink>
 const messageSchema = z.discriminatedUnion('type', [
   z.object({ source: z.literal(PREVIEW_SOURCE), type: z.literal('ready') }).strict(),
   z
     .object({
       source: z.literal(PREVIEW_SOURCE),
       type: z.literal('select'),
-      blockId: z.string().regex(/^[a-zA-Z0-9_-]{1,80}$/),
+      blockId,
     })
     .strict(),
+  z.object({
+    source: z.literal(PREVIEW_SOURCE),
+    type: z.literal('content'),
+    blockId,
+    links: z.array(renderedLink).max(30),
+  }).strict(),
   z
     .object({
       source: z.literal(PREVIEW_SOURCE),
