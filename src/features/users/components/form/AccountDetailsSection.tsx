@@ -105,7 +105,7 @@ export function AccountDetailsSection({
                 value={username}
                 onChange={(e) => setUsername(e.target.value)}
                 disabled={isEditMode || disabled}
-                placeholder="Ví dụ: cntt_admin"
+                placeholder="Ví dụ: cet.fit"
                 className={cn(
                   'pr-9',
                   usernameError && 'border-destructive focus-visible:ring-destructive'

@@ -22,6 +22,8 @@ import { StatusSection } from './form/StatusSection'
 import { FacultyPermissionsSection } from './form/FacultyPermissionsSection'
 import { getMediaUrl } from '@/features/articles/utils/media'
 
+const USERNAME_PATTERN = /^[a-zA-Z0-9_.-]{3,30}$/
+
 interface UserFormProps {
   userId?: string | null
 }
@@ -133,7 +135,7 @@ export function UserForm({ userId }: UserFormProps) {
 
   const setUsername = (val: string) => {
     setUsernameState(val)
-    if (!val.trim() || !/^[a-zA-Z0-9_-]{3,30}$/.test(val)) {
+    if (!USERNAME_PATTERN.test(val)) {
       setUsernameError(null)
     }
   }
@@ -147,7 +149,7 @@ export function UserForm({ userId }: UserFormProps) {
 
   useEffect(() => {
     if (isEditMode || !username.trim()) return
-    if (!/^[a-zA-Z0-9_-]{3,30}$/.test(username)) return
+    if (!USERNAME_PATTERN.test(username)) return
     const timer = setTimeout(async () => {
       setIsCheckingUsername(true)
       try {
@@ -268,9 +270,9 @@ export function UserForm({ userId }: UserFormProps) {
     }
 
     if (!isEditMode) {
-      if (!/^[a-zA-Z0-9_-]{3,30}$/.test(username)) {
+      if (!USERNAME_PATTERN.test(username)) {
         toast.error(
-          'Tên đăng nhập phải từ 3-30 ký tự, chỉ chứa chữ cái, số, gạch dưới (_) hoặc gạch ngang (-)'
+          'Tên đăng nhập phải từ 3–30 ký tự, chỉ gồm chữ cái, chữ số, dấu chấm (.), gạch dưới (_) và gạch ngang (-)'
         )
         return
       }
