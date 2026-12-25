@@ -9,6 +9,7 @@ import {
   Loader2,
 } from 'lucide-react'
 import dayjs from 'dayjs'
+import { useQuery } from '@tanstack/react-query'
 
 import { Card, CardContent } from '@/shared/components/ui/card'
 import { Button } from '@/shared/components/ui/button'
@@ -35,66 +36,93 @@ import {
   SheetTitle,
   SheetDescription,
 } from '@/shared/components/ui/sheet'
-import type { AILogItem, AILogListResponse, AIModel } from '../types'
+import { usersService } from '@/features/users/services/usersService'
+import { aiHubService, type AIModelType } from '../services/aiHubService'
+import type { AILogItem } from '../types'
+import { apiErrorMessage } from '../utils/errors'
+import { COST_SOURCE_LABELS, TASK_LABELS, formatCost, logCost, taskLabel } from '../utils/labels'
 
 interface AILogListProps {
-  logsData: AILogListResponse
-  isLoading: boolean
-  page: number
-  onPageChange: (page: number) => void
-  modelFilter: string
-  onModelFilterChange: (model: string) => void
-  statusFilter: string
-  onStatusFilterChange: (status: string) => void
-  userFilter: string
-  onUserFilterChange: (user: string) => void
-  chatModels: AIModel[]
-  embeddingModels: AIModel[]
-  usersList: Array<{ id: string; full_name?: string | null; username?: string }>
-  modelType: 'chat' | 'embedding'
+  modelType: AIModelType
+  /** Mô hình có thật trong nhật ký */
+  logModels: string[]
 }
 
-export function AILogList({
-  logsData,
-  isLoading,
-  page,
-  onPageChange,
-  modelFilter,
-  onModelFilterChange,
-  statusFilter,
-  onStatusFilterChange,
-  userFilter,
-  onUserFilterChange,
-  chatModels,
-  embeddingModels,
-  usersList,
-  modelType,
-}: AILogListProps) {
-  const [selectedLog, setSelectedLog] = useState<AILogItem | null>(null)
-  const isSheetOpen = !!selectedLog
+const ALL = 'ALL'
+const SYSTEM = 'SYSTEM'
+const PAGE_SIZE = 10
+const NO_FILTERS = { model: ALL, status: ALL, task: ALL, user: ALL }
 
-  const totalPages = Math.ceil((logsData?.total || 0) / (logsData?.page_size || 10))
+export function AILogList({ modelType, logModels }: AILogListProps) {
+  const [selectedLog, setSelectedLog] = useState<AILogItem | null>(null)
+  const [page, setPage] = useState(1)
+  const [filters, setFilters] = useState(NO_FILTERS)
+  const setFilter = (name: keyof typeof NO_FILTERS) => (value: string) => {
+    setFilters((current) => ({ ...current, [name]: value }))
+    setPage(1)
+  }
+
+  const { data: usersData } = useQuery({
+    queryKey: ['users-list-for-filter'],
+    queryFn: () => usersService.list({ page_size: 100 }),
+  })
+  const { data: logsData, error, isLoading, isPlaceholderData } = useQuery({
+    queryKey: ['ai-logs', modelType, page, filters],
+    queryFn: () =>
+      aiHubService.getAILogs({
+        page,
+        pageSize: PAGE_SIZE,
+        model: filters.model === ALL ? undefined : filters.model,
+        status: filters.status === ALL ? undefined : filters.status,
+        task: filters.task === ALL ? undefined : filters.task,
+        user_id: filters.user === ALL || filters.user === SYSTEM ? undefined : filters.user,
+        system_only: filters.user === SYSTEM || undefined,
+        model_type: modelType,
+      }),
+    placeholderData: (previous) => previous,
+  })
+  const totalPages = Math.ceil((logsData?.total ?? 0) / PAGE_SIZE)
 
   return (
     <div className="space-y-4">
       {/* Khung bộ lọc lọc Logs */}
       <Card className="border shadow-xs bg-card">
         <CardContent className="p-4">
-          <div className="grid grid-cols-1 sm:grid-cols-4 gap-4 items-end">
+          <div className="grid grid-cols-2 lg:grid-cols-5 gap-4 items-end">
             {/* Lọc Model */}
             <div className="space-y-1.5">
               <label className="text-[10px] font-bold text-muted-foreground uppercase tracking-wider">Mô hình AI</label>
-              <Select value={modelFilter} onValueChange={onModelFilterChange}>
-                <SelectTrigger className="h-9 text-xs bg-background cursor-pointer border-border/80">
+              <Select value={filters.model} onValueChange={setFilter('model')}>
+                <SelectTrigger className="h-9 w-full text-xs bg-background cursor-pointer border-border/80">
                   <SelectValue placeholder="Tất cả mô hình" />
                 </SelectTrigger>
                 <SelectContent className="text-xs">
                   <SelectItem value="ALL" className="cursor-pointer">Tất cả mô hình</SelectItem>
-                  {(modelType === 'chat' ? chatModels : embeddingModels)?.map((model) => (
-                    <SelectItem key={model.id} value={model.id} className="cursor-pointer text-xs">
-                      {model.id}
+                  {logModels.map((model) => (
+                    <SelectItem key={model} value={model} className="cursor-pointer text-xs">
+                      {model}
                     </SelectItem>
                   ))}
+                </SelectContent>
+              </Select>
+            </div>
+
+            {/* Lọc loại việc */}
+            <div className="space-y-1.5">
+              <label className="text-[10px] font-bold text-muted-foreground uppercase tracking-wider">Loại việc</label>
+              <Select value={filters.task} onValueChange={setFilter('task')}>
+                <SelectTrigger className="h-9 w-full text-xs bg-background cursor-pointer border-border/80">
+                  <SelectValue />
+                </SelectTrigger>
+                <SelectContent className="text-xs">
+                  <SelectItem value={ALL} className="cursor-pointer">Tất cả loại việc</SelectItem>
+                  {Object.entries(TASK_LABELS)
+                    .filter(([task]) => task === 'legacy' || (task === 'embedding') === (modelType === 'embedding'))
+                    .map(([task, label]) => (
+                      <SelectItem key={task} value={task} className="cursor-pointer text-xs">
+                        {label}
+                      </SelectItem>
+                    ))}
                 </SelectContent>
               </Select>
             </div>
@@ -102,8 +130,8 @@ export function AILogList({
             {/* Lọc Trạng thái */}
             <div className="space-y-1.5">
               <label className="text-[10px] font-bold text-muted-foreground uppercase tracking-wider">Trạng thái cuộc gọi</label>
-              <Select value={statusFilter} onValueChange={onStatusFilterChange}>
-                <SelectTrigger className="h-9 text-xs bg-background cursor-pointer border-border/80">
+              <Select value={filters.status} onValueChange={setFilter('status')}>
+                <SelectTrigger className="h-9 w-full text-xs bg-background cursor-pointer border-border/80">
                   <SelectValue placeholder="Tất cả trạng thái" />
                 </SelectTrigger>
                 <SelectContent className="text-xs">
@@ -117,14 +145,14 @@ export function AILogList({
             {/* Lọc Người dùng */}
             <div className="space-y-1.5">
               <label className="text-[10px] font-bold text-muted-foreground uppercase tracking-wider">Người thực hiện</label>
-              <Select value={userFilter} onValueChange={onUserFilterChange}>
-                <SelectTrigger className="h-9 text-xs bg-background cursor-pointer border-border/80">
+              <Select value={filters.user} onValueChange={setFilter('user')}>
+                <SelectTrigger className="h-9 w-full text-xs bg-background cursor-pointer border-border/80">
                   <SelectValue placeholder="Tất cả người dùng" />
                 </SelectTrigger>
                 <SelectContent className="text-xs">
                   <SelectItem value="ALL" className="cursor-pointer">Tất cả người dùng</SelectItem>
-                  <SelectItem value="SYSTEM" className="cursor-pointer">Hệ thống tự động</SelectItem>
-                  {usersList?.map((user) => (
+                  <SelectItem value="SYSTEM" className="cursor-pointer">Hệ thống và khách</SelectItem>
+                  {usersData?.items?.map((user) => (
                     <SelectItem key={user.id} value={user.id} className="cursor-pointer text-xs">
                       {user.full_name || user.username}
                     </SelectItem>
@@ -139,9 +167,8 @@ export function AILogList({
                 variant="outline"
                 size="sm"
                 onClick={() => {
-                  onModelFilterChange('ALL')
-                  onStatusFilterChange('ALL')
-                  onUserFilterChange('ALL')
+                  setFilters(NO_FILTERS)
+                  setPage(1)
                 }}
                 className="h-9 text-xs font-semibold cursor-pointer w-full border-border/80"
               >
@@ -160,6 +187,7 @@ export function AILogList({
               <TableRow>
                 <TableHead className="w-[100px] text-xs">Trạng thái</TableHead>
                 <TableHead className="text-xs">Thời gian gọi</TableHead>
+                <TableHead className="text-xs">Loại việc</TableHead>
                 <TableHead className="text-xs">Mô hình sử dụng</TableHead>
                 <TableHead className="text-xs">Người thực hiện</TableHead>
                 <TableHead className="text-xs">Tokens</TableHead>
@@ -170,16 +198,22 @@ export function AILogList({
             <TableBody>
               {isLoading ? (
                 <TableRow>
-                  <TableCell colSpan={7} className="h-32 text-center">
+                  <TableCell colSpan={8} className="h-32 text-center">
                     <div className="flex items-center justify-center gap-2 text-xs text-muted-foreground animate-pulse font-medium">
                       <Loader2 className="h-4 w-4 animate-spin text-primary" />
                       Đang tải nhật ký...
                     </div>
                   </TableCell>
                 </TableRow>
+              ) : error ? (
+                <TableRow>
+                  <TableCell colSpan={8} className="h-32 text-center text-xs text-destructive">
+                    {apiErrorMessage(error, 'Không tải được nhật ký.')}
+                  </TableCell>
+                </TableRow>
               ) : !logsData?.items || logsData.items.length === 0 ? (
                 <TableRow>
-                  <TableCell colSpan={7} className="h-32 text-center text-xs text-muted-foreground">
+                  <TableCell colSpan={8} className="h-32 text-center text-xs text-muted-foreground">
                     Không tìm thấy bản ghi nhật ký nào.
                   </TableCell>
                 </TableRow>
@@ -194,29 +228,30 @@ export function AILogList({
                       {log.status === 'SUCCESS' ? (
                         <Badge variant="outline" className="bg-emerald-500/10 text-emerald-600 dark:text-emerald-400 border-emerald-500/20 text-[10px] py-0 px-2 font-bold flex items-center gap-1 w-fit">
                           <CheckCircle2 className="h-3 w-3 shrink-0" />
-                          Success
+                          Thành công
                         </Badge>
                       ) : (
                         <Badge variant="outline" className="bg-destructive/10 text-destructive border-destructive/20 text-[10px] py-0 px-2 font-bold flex items-center gap-1 w-fit">
                           <XCircle className="h-3 w-3 shrink-0" />
-                          Failed
+                          Lỗi
                         </Badge>
                       )}
                     </TableCell>
                     <TableCell className="text-xs font-mono text-muted-foreground/90">
                       {dayjs(log.created_at).format('HH:mm:ss DD/MM/YYYY')}
                     </TableCell>
+                    <TableCell className="text-xs">{taskLabel(log.task)}</TableCell>
                     <TableCell className="text-xs font-mono font-bold text-foreground max-w-[150px] truncate" title={log.model}>
                       {log.model}
                     </TableCell>
                     <TableCell className="text-xs font-semibold text-foreground/80">
-                      {log.username || 'System'}
+                      {log.username || (log.task === 'chatbot' ? 'Khách' : 'Hệ thống')}
                     </TableCell>
                     <TableCell className="text-xs font-mono tabular-nums text-foreground/80">
                       {(log.tokens_prompt ?? 0) + (log.tokens_completion ?? 0)}
                     </TableCell>
                     <TableCell className="text-xs font-mono tabular-nums text-foreground/80 font-bold">
-                      ${(log.cost ?? 0).toFixed(5)}
+                      {logCost(log)}
                     </TableCell>
                     <TableCell className="text-xs font-mono tabular-nums text-foreground/80">
                       {log.latency_ms ?? 0} ms
@@ -229,7 +264,7 @@ export function AILogList({
         </div>
 
         {/* Phân trang */}
-        {totalPages > 1 && (
+        {logsData && totalPages > 1 && (
           <div className="flex items-center justify-between p-4 border-t bg-muted/10">
             <span className="text-[11px] text-muted-foreground font-semibold">
               Tổng số bản ghi: <strong className="text-foreground">{logsData.total}</strong> (Trang {logsData.page}/{totalPages})
@@ -238,8 +273,8 @@ export function AILogList({
               <Button
                 variant="outline"
                 size="sm"
-                onClick={() => onPageChange(page - 1)}
-                disabled={page <= 1 || isLoading}
+                onClick={() => setPage(page - 1)}
+                disabled={page <= 1 || isPlaceholderData}
                 className="h-8 text-xs font-bold cursor-pointer"
               >
                 Trước
@@ -247,8 +282,8 @@ export function AILogList({
               <Button
                 variant="outline"
                 size="sm"
-                onClick={() => onPageChange(page + 1)}
-                disabled={page >= totalPages || isLoading}
+                onClick={() => setPage(page + 1)}
+                disabled={page >= totalPages || isPlaceholderData}
                 className="h-8 text-xs font-bold cursor-pointer"
               >
                 Sau
@@ -259,7 +294,7 @@ export function AILogList({
       </Card>
 
       {/* Drawer trượt chi tiết Log từ bên phải */}
-      <Sheet open={isSheetOpen} onOpenChange={(open) => !open && setSelectedLog(null)}>
+      <Sheet open={!!selectedLog} onOpenChange={(open) => !open && setSelectedLog(null)}>
         <SheetContent className="sm:max-w-xl overflow-y-auto border-l bg-card text-foreground">
           <SheetHeader className="pb-4 border-b">
             <SheetTitle className="text-sm font-bold flex items-center gap-2">
@@ -272,7 +307,7 @@ export function AILogList({
           </SheetHeader>
 
           {selectedLog && (
-            <div className="space-y-6 py-5 text-xs">
+            <div className="space-y-6 px-4 py-5 text-xs">
               {/* Thống kê nhanh */}
               <div className="grid grid-cols-2 gap-4">
                 <div className="p-3 bg-muted/30 border rounded-lg space-y-1">
@@ -288,7 +323,10 @@ export function AILogList({
                 </div>
                 <div className="p-3 bg-muted/30 border rounded-lg space-y-1">
                   <span className="text-[10px] font-bold text-muted-foreground uppercase">Mô hình</span>
-                  <div className="font-mono font-bold text-primary truncate" title={selectedLog.model}>{selectedLog.model}</div>
+                  <div className="font-mono font-bold text-primary break-all">{selectedLog.model}</div>
+                  {selectedLog.requested_model && selectedLog.requested_model !== selectedLog.model && (
+                    <div className="text-muted-foreground break-all">Đã chọn: {selectedLog.requested_model}</div>
+                  )}
                 </div>
                 <div className="p-3 bg-muted/30 border rounded-lg space-y-1">
                   <span className="text-[10px] font-bold text-muted-foreground uppercase">Trạng thái</span>
@@ -302,6 +340,11 @@ export function AILogList({
                 </div>
               </div>
 
+              <p className="text-muted-foreground">
+                {taskLabel(selectedLog.task)}
+                {selectedLog.connection_name && ` qua kết nối ${selectedLog.connection_name}`}
+              </p>
+
               {/* Chi phí tokens */}
               <Card className="border shadow-none bg-muted/10">
                 <CardContent className="p-4 grid grid-cols-3 gap-2 text-center">
@@ -314,11 +357,14 @@ export function AILogList({
                     <div className="font-mono text-foreground font-semibold">{selectedLog.tokens_completion}</div>
                   </div>
                   <div className="space-y-0.5">
-                    <span className="text-[9px] uppercase font-bold text-muted-foreground">Chi phí ước tính</span>
+                    <span className="text-[9px] uppercase font-bold text-muted-foreground">Chi phí</span>
                     <div className="font-mono text-primary font-bold flex items-center justify-center gap-0.5">
                       <Coins className="h-3 w-3 text-primary shrink-0" />
-                      ${selectedLog.cost.toFixed(5)}
+                      {selectedLog.cost_source === 'none' ? 'Chưa có giá' : formatCost(selectedLog.cost)}
                     </div>
+                    {selectedLog.cost_source && (
+                      <div className="text-[10px] text-muted-foreground">{COST_SOURCE_LABELS[selectedLog.cost_source]}</div>
+                    )}
                   </div>
                 </CardContent>
               </Card>
@@ -359,4 +405,3 @@ export function AILogList({
     </div>
   )
 }
-export default AILogList

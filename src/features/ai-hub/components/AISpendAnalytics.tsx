@@ -1,210 +1,237 @@
-import { Coins, BrainCircuit, MessageSquare, Clock, AlertTriangle, Loader2 } from 'lucide-react'
-import { Card, CardContent, CardHeader, CardTitle, CardDescription } from '@/shared/components/ui/card'
+import { useState } from 'react'
+import { useQuery } from '@tanstack/react-query'
+import { AlertTriangle, Loader2 } from 'lucide-react'
 import { Button } from '@/shared/components/ui/button'
-import type { AISpendResponse } from '../types'
+import { Card, CardContent, CardHeader, CardTitle } from '@/shared/components/ui/card'
+import { cn } from '@/lib/utils'
+import { aiHubService, type AIModelType } from '../services/aiHubService'
+import type { AISpendItem, AIUsage, SpendPeriod } from '../types'
+import { apiErrorMessage } from '../utils/errors'
+import { formatCost, formatNumber, taskLabel } from '../utils/labels'
 
-interface AISpendAnalyticsProps {
-  spendData: AISpendResponse
-  isLoading: boolean
-  spendPeriod: 'day' | 'month' | 'year' | 'all'
-  onPeriodChange: (period: 'day' | 'month' | 'year' | 'all') => void
-  modelType: 'chat' | 'embedding'
+const PERIODS: Record<SpendPeriod, { tab: string; label: string }> = {
+  day: { tab: 'Ngày', label: '30 ngày gần nhất' },
+  month: { tab: 'Tháng', label: '12 tháng gần nhất' },
+  year: { tab: 'Năm', label: '5 năm gần nhất' },
+  all: { tab: 'Tất cả', label: 'Toàn bộ lịch sử' },
 }
 
-export function AISpendAnalytics({
-  spendData,
-  isLoading,
-  spendPeriod,
-  onPeriodChange,
-}: AISpendAnalyticsProps) {
-  const totalCost = spendData?.time_series?.reduce((sum, item) => sum + item.total_cost, 0) || 0
-  const totalTokens = spendData?.time_series?.reduce((sum, item) => sum + item.total_tokens, 0) || 0
-  const totalRequests = spendData?.time_series?.reduce((sum, item) => sum + item.total_requests, 0) || 0
-  const maxDayCost = spendData?.time_series?.reduce((max, item) => Math.max(max, item.total_cost), 0) || 0.00001
+function shortLabel(label: string, period: SpendPeriod) {
+  const [year, month, day] = label.split('-')
+  if (period === 'day') return `${day}/${month}`
+  return period === 'month' ? `${month}/${year.slice(2)}` : year
+}
 
-  // Hàm sinh avatar viết tắt từ tên người dùng
-  const getInitials = (username: string) => {
-    if (!username) return 'AI'
-    return username.slice(0, 2).toUpperCase()
-  }
+function SpendChart({ items, period, byRequests }: { items: AISpendItem[]; period: SpendPeriod; byRequests: boolean }) {
+  const value = (item: AISpendItem) => (byRequests ? item.total_requests : item.total_cost)
+  const max = Math.max(...items.map(value), 0)
+  // Tránh nhãn chồng nhau khi có nhiều cột
+  const step = Math.ceil(items.length / 6)
 
   return (
-    <div className="space-y-6">
-      {/* 4 Cards Chỉ số Thống kê */}
-      <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
-        <Card className="border shadow-xs bg-card/65 backdrop-blur-xs relative overflow-hidden group hover:shadow-md transition-all">
-          <div className="absolute top-0 left-0 w-1 h-full bg-primary" />
-          <CardContent className="p-5 flex items-center gap-3.5">
-            <div className="p-3 bg-primary/10 rounded-xl text-primary border border-primary/20 shrink-0">
-              <Coins className="h-5 w-5" />
+    <div>
+      <p className="text-xs text-muted-foreground">
+        Cao nhất: {byRequests ? `${formatNumber(max)} cuộc gọi` : formatCost(max)}
+      </p>
+      <div className="mt-2 flex h-56 items-end gap-px border-b sm:gap-1">
+        {items.map((item) => {
+          const text = `${item.label}: ${formatCost(item.total_cost)}, ${formatNumber(item.total_requests)} cuộc gọi`
+          return (
+            <div
+              key={item.label}
+              role="img"
+              tabIndex={0}
+              aria-label={text}
+              className="group relative flex h-full min-w-0 flex-1 items-end outline-none"
+            >
+              <div
+                style={{ height: max > 0 ? `${(value(item) / max) * 100}%` : 0 }}
+                className={cn(
+                  'w-full rounded-t-sm bg-primary/70 group-hover:bg-primary group-focus-visible:bg-primary',
+                  value(item) > 0 && 'min-h-0.5'
+                )}
+              />
+              <span className="pointer-events-none absolute top-0 left-1/2 z-10 hidden w-max max-w-48 -translate-x-1/2 rounded-md border bg-popover px-2 py-1 text-xs text-popover-foreground shadow-md group-first:left-0 group-first:translate-x-0 group-last:right-0 group-last:left-auto group-last:translate-x-0 group-hover:block group-focus-visible:block">
+                {text}
+              </span>
             </div>
-            <div>
-              <p className="text-[10px] font-bold text-muted-foreground uppercase tracking-wider">Tổng chi phí</p>
-              <h3 className="text-xl font-bold text-foreground mt-0.5">${totalCost.toFixed(5)}</h3>
-            </div>
-          </CardContent>
-        </Card>
-
-        <Card className="border shadow-xs bg-card/65 backdrop-blur-xs relative overflow-hidden group hover:shadow-md transition-all">
-          <div className="absolute top-0 left-0 w-1 h-full bg-indigo-500" />
-          <CardContent className="p-5 flex items-center gap-3.5">
-            <div className="p-3 bg-indigo-505/10 bg-indigo-500/10 rounded-xl text-indigo-500 border border-indigo-500/20 shrink-0">
-              <BrainCircuit className="h-5 w-5" />
-            </div>
-            <div>
-              <p className="text-[10px] font-bold text-muted-foreground uppercase tracking-wider">Tổng Tokens tiêu thụ</p>
-              <h3 className="text-xl font-bold text-foreground mt-0.5">{totalTokens.toLocaleString()}</h3>
-            </div>
-          </CardContent>
-        </Card>
-
-        <Card className="border shadow-xs bg-card/65 backdrop-blur-xs relative overflow-hidden group hover:shadow-md transition-all">
-          <div className="absolute top-0 left-0 w-1 h-full bg-amber-500" />
-          <CardContent className="p-5 flex items-center gap-3.5">
-            <div className="p-3 bg-amber-500/10 rounded-xl text-amber-500 border border-amber-500/20 shrink-0">
-              <MessageSquare className="h-5 w-5" />
-            </div>
-            <div>
-              <p className="text-[10px] font-bold text-muted-foreground uppercase tracking-wider">Tổng cuộc gọi API</p>
-              <h3 className="text-xl font-bold text-foreground mt-0.5">{totalRequests.toLocaleString()}</h3>
-            </div>
-          </CardContent>
-        </Card>
-
-        <Card className="border shadow-xs bg-card/65 backdrop-blur-xs relative overflow-hidden group hover:shadow-md transition-all">
-          <div className="absolute top-0 left-0 w-1 h-full bg-emerald-500" />
-          <CardContent className="p-5 flex items-center gap-3.5">
-            <div className="p-3 bg-emerald-500/10 rounded-xl text-emerald-500 border border-emerald-500/20 shrink-0">
-              <Clock className="h-5 w-5" />
-            </div>
-            <div>
-              <p className="text-[10px] font-bold text-muted-foreground uppercase tracking-wider">Thời gian thống kê</p>
-              <h3 className="text-sm font-bold text-foreground mt-1 capitalize">
-                {spendPeriod === 'day' && '30 ngày gần đây'}
-                {spendPeriod === 'month' && '12 tháng gần đây'}
-                {spendPeriod === 'year' && 'Theo các năm'}
-                {spendPeriod === 'all' && 'Toàn bộ lịch sử'}
-              </h3>
-            </div>
-          </CardContent>
-        </Card>
+          )
+        })}
       </div>
-
-      <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
-        {/* Biểu đồ chi phí (Cột Trái) */}
-        <Card className="lg:col-span-2 border shadow-sm flex flex-col bg-card">
-          <CardHeader className="bg-muted/10 border-b p-4 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4">
-            <div>
-              <CardTitle className="text-sm font-semibold text-foreground">Xu hướng chi tiêu AI</CardTitle>
-              <CardDescription className="text-xs">Theo dõi lượng tiền tiêu thụ theo chu kỳ đã lựa chọn</CardDescription>
-            </div>
-            <div className="flex items-center gap-1 bg-muted p-0.5 rounded-lg border border-border/80">
-              {(['day', 'month', 'year', 'all'] as const).map((period) => (
-                <Button
-                  key={period}
-                  variant={spendPeriod === period ? 'secondary' : 'ghost'}
-                  size="xs"
-                  onClick={() => onPeriodChange(period)}
-                  className="text-[10px] px-2.5 h-7 font-bold cursor-pointer"
-                >
-                  {period === 'day' && 'Ngày'}
-                  {period === 'month' && 'Tháng'}
-                  {period === 'year' && 'Năm'}
-                  {period === 'all' && 'Tất cả'}
-                </Button>
-              ))}
-            </div>
-          </CardHeader>
-          <CardContent className="p-6 flex-1 flex flex-col justify-center min-h-[300px]">
-            {isLoading ? (
-              <div className="flex flex-col items-center justify-center gap-3">
-                <Loader2 className="h-6 w-6 animate-spin text-primary" />
-                <p className="text-xs text-muted-foreground animate-pulse font-medium">Đang tổng hợp dữ liệu...</p>
-              </div>
-            ) : spendData?.time_series?.length === 0 ? (
-              <div className="flex flex-col items-center justify-center text-center p-8 border border-dashed rounded-lg">
-                <AlertTriangle className="h-8 w-8 text-muted-foreground/30 mb-2" />
-                <h5 className="font-semibold text-sm">Chưa có chỉ số hoạt động</h5>
-                <p className="text-muted-foreground text-xs mt-1 max-w-[280px]">
-                  Các biểu đồ chi tiêu sẽ tự động cập nhật khi hệ thống gửi các truy vấn vector hóa/chat.
-                </p>
-              </div>
-            ) : (
-              <div className="h-64 flex items-end justify-between gap-1.5 sm:gap-3 pt-6 px-2 border-b border-l border-border/80 relative">
-                {spendData.time_series.map((item, idx) => {
-                  const percentage = (item.total_cost / maxDayCost) * 100
-                  const labelPart = spendPeriod === 'day' ? item.label.split('-')[2] : item.label
-                  return (
-                    <div key={idx} className="flex-1 flex flex-col items-center group h-full justify-end relative">
-                      {/* Tooltip Hover chuyên nghiệp */}
-                      <div className="absolute bottom-full mb-1.5 bg-popover text-popover-foreground border text-[10px] rounded-lg px-2.5 py-1.5 opacity-0 group-hover:opacity-100 transition-opacity duration-150 pointer-events-none shadow-lg font-mono z-10 flex flex-col items-center min-w-[90px] border-border/80">
-                        <span className="font-bold text-muted-foreground">{item.label}</span>
-                        <span className="font-extrabold text-primary mt-0.5">${item.total_cost.toFixed(5)}</span>
-                        <span className="text-[9px] mt-0.5">{item.total_requests} calls</span>
-                      </div>
-                      
-                      <div
-                        style={{ height: `${Math.max(percentage, 4)}%` }}
-                        className="w-full bg-primary/20 border-t-2 border-primary hover:bg-primary/45 rounded-t-sm transition-all duration-150 cursor-pointer shadow-2xs"
-                      />
-                      <span className="text-[9px] text-muted-foreground/80 mt-2 font-mono truncate max-w-full select-none">{labelPart}</span>
-                    </div>
-                  )
-                })}
-              </div>
+      <div className="mt-1 flex gap-px sm:gap-1" aria-hidden>
+        {items.map((item, index) => (
+          <span key={item.label} className="relative h-4 min-w-0 flex-1 text-xs text-muted-foreground">
+            {(items.length - 1 - index) % step === 0 && (
+              <span className="absolute right-0 whitespace-nowrap">{shortLabel(item.label, period)}</span>
             )}
-          </CardContent>
-        </Card>
-
-        {/* Phân bổ theo Người dùng (Cột Phải) */}
-        <Card className="border shadow-sm flex flex-col bg-card">
-          <CardHeader className="bg-muted/10 border-b p-4">
-            <CardTitle className="text-sm font-semibold text-foreground">Phân bổ theo người dùng</CardTitle>
-            <CardDescription className="text-xs">Tỷ lệ đóng góp chi phí AI của các tài khoản biên tập viên</CardDescription>
-          </CardHeader>
-          <CardContent className="p-4 flex-1 overflow-y-auto max-h-[300px]">
-            {isLoading ? (
-              <div className="flex h-48 items-center justify-center">
-                <Loader2 className="h-5 w-5 animate-spin text-primary" />
-              </div>
-            ) : !spendData?.user_spend || spendData.user_spend.length === 0 ? (
-              <div className="flex flex-col items-center justify-center text-center h-48 text-muted-foreground text-xs">
-                Chưa có dữ liệu người dùng.
-              </div>
-            ) : (
-              <div className="space-y-4">
-                {spendData.user_spend.map((user, idx) => {
-                  const contributionPercent = totalCost > 0 ? (user.total_cost / totalCost) * 100 : 0
-                  return (
-                    <div key={idx} className="space-y-1.5 p-1 rounded-lg transition-colors hover:bg-muted/10">
-                      <div className="flex items-center justify-between text-xs gap-3">
-                        <div className="flex items-center gap-2.5 min-w-0">
-                          <div className="h-7 w-7 rounded-full bg-primary/10 text-primary border border-primary/20 font-bold text-[10px] flex items-center justify-center shrink-0 shadow-2xs">
-                            {getInitials(user.username)}
-                          </div>
-                          <span className="font-semibold text-foreground truncate">{user.full_name || user.username}</span>
-                        </div>
-                        <div className="text-right shrink-0">
-                          <span className="font-mono font-bold text-foreground">${user.total_cost.toFixed(5)}</span>
-                          <span className="text-[9px] text-muted-foreground block font-semibold">{contributionPercent.toFixed(1)}% đóng góp</span>
-                        </div>
-                      </div>
-                      {/* Progress bar độ đóng góp */}
-                      <div className="h-1.5 w-full bg-muted rounded-full overflow-hidden">
-                        <div 
-                          className="h-full bg-primary rounded-full transition-all duration-300"
-                          style={{ width: `${contributionPercent}%` }}
-                        />
-                      </div>
-                    </div>
-                  )
-                })}
-              </div>
-            )}
-          </CardContent>
-        </Card>
+          </span>
+        ))}
       </div>
     </div>
   )
 }
-export default AISpendAnalytics
+
+interface BreakdownRow extends AIUsage {
+  key: string
+  label: string
+}
+
+function Breakdown({ title, rows, totals }: { title: string; rows: BreakdownRow[]; totals: AIUsage }) {
+  // Chưa có chi phí nào thì chia theo số cuộc gọi
+  const byRequests = totals.total_cost === 0
+  const total = byRequests ? totals.total_requests : totals.total_cost
+  return (
+    <Card>
+      <CardHeader>
+        <CardTitle className="text-base">{title}</CardTitle>
+      </CardHeader>
+      <CardContent>
+        <ul className="max-h-80 space-y-3 overflow-y-auto">
+          {rows.map((row) => {
+            const percent = total ? ((byRequests ? row.total_requests : row.total_cost) / total) * 100 : 0
+            return (
+              <li key={row.key} className="space-y-1 text-sm">
+                <div className="flex justify-between gap-3">
+                  <span className="truncate" title={row.label}>
+                    {row.label}
+                  </span>
+                  <span className="shrink-0 tabular-nums">{formatCost(row.total_cost)}</span>
+                </div>
+                <div className="h-1.5 overflow-hidden rounded-full bg-muted">
+                  <div className="h-full bg-primary/70" style={{ width: `${percent}%` }} />
+                </div>
+                <p className="text-xs text-muted-foreground tabular-nums">
+                  {percent.toFixed(1)}%, {formatNumber(row.total_requests)} cuộc gọi, {formatNumber(row.total_tokens)}{' '}
+                  token
+                </p>
+              </li>
+            )
+          })}
+        </ul>
+      </CardContent>
+    </Card>
+  )
+}
+
+export function AISpendAnalytics({ modelType }: { modelType: AIModelType }) {
+  const [period, setPeriod] = useState<SpendPeriod>('day')
+  const { data, error, isLoading, isPlaceholderData } = useQuery({
+    queryKey: ['ai-spend', modelType, period],
+    queryFn: () => aiHubService.getAISpend(period, modelType),
+    placeholderData: (previous) => previous,
+  })
+
+  const periodPicker = (
+    <div className="flex flex-wrap items-center justify-between gap-3">
+      <p className="text-sm text-muted-foreground">{PERIODS[period].label}, theo giờ Việt Nam</p>
+      <div className="flex gap-1 rounded-lg border bg-muted p-0.5" role="group" aria-label="Khoảng thời gian">
+        {(Object.keys(PERIODS) as SpendPeriod[]).map((key) => (
+          <Button
+            key={key}
+            size="sm"
+            variant="ghost"
+            className={cn(period === key && 'bg-background shadow-sm hover:bg-background')}
+            aria-pressed={period === key}
+            onClick={() => setPeriod(key)}
+          >
+            {PERIODS[key].tab}
+          </Button>
+        ))}
+      </div>
+    </div>
+  )
+
+  if (isLoading || !data) {
+    return (
+      <div className="space-y-6">
+        {periodPicker}
+        {error ? (
+          <p className="py-12 text-center text-sm text-destructive">
+            {apiErrorMessage(error, 'Không tải được thống kê.')}
+          </p>
+        ) : (
+          <Loader2 className="mx-auto my-12 h-6 w-6 animate-spin text-primary" />
+        )}
+      </div>
+    )
+  }
+
+  const { totals } = data
+  const byRequests = totals.total_cost === 0
+  const stats = [
+    ['Tổng chi phí', formatCost(totals.total_cost)],
+    ['Token đã dùng', formatNumber(totals.total_tokens)],
+    ['Cuộc gọi', formatNumber(totals.total_requests)],
+    ['Cuộc gọi lỗi', formatNumber(totals.failed_requests)],
+  ]
+
+  return (
+    <div className={cn('space-y-6', isPlaceholderData && 'opacity-60')}>
+      {periodPicker}
+      <dl className="grid grid-cols-2 gap-px overflow-hidden rounded-xl border bg-border lg:grid-cols-4">
+        {stats.map(([label, value]) => (
+          <div key={label} className="bg-card p-4">
+            <dt className="text-sm text-muted-foreground">{label}</dt>
+            <dd className="mt-1 text-xl font-semibold tabular-nums">{value}</dd>
+          </div>
+        ))}
+      </dl>
+
+      {totals.unpriced_requests > 0 && (
+        <p className="flex gap-2 rounded-md border border-amber-500/40 bg-amber-500/10 p-3 text-sm">
+          <AlertTriangle className="mt-0.5 h-4 w-4 shrink-0 text-amber-600" />
+          <span>
+            {formatNumber(totals.unpriced_requests)} cuộc gọi dùng mô hình chưa có đơn giá nên chưa được cộng vào tổng
+            chi phí. Superadmin nhập đơn giá ở tab Cấu hình của AI Management Hub.
+          </span>
+        </p>
+      )}
+      {totals.legacy_requests > 0 && (
+        <p className="text-sm text-muted-foreground">
+          Chi phí của {formatNumber(totals.legacy_requests)} cuộc gọi cũ là ước tính theo bảng giá trước đây.
+        </p>
+      )}
+
+      {totals.total_requests === 0 ? (
+        <p className="rounded-xl border border-dashed py-12 text-center text-sm text-muted-foreground">
+          Chưa có cuộc gọi AI nào trong khoảng thời gian này.
+        </p>
+      ) : (
+        <>
+          <Card>
+            <CardHeader>
+              <CardTitle className="text-base">{byRequests ? 'Số cuộc gọi' : 'Chi phí'} theo thời gian</CardTitle>
+            </CardHeader>
+            <CardContent>
+              <SpendChart items={data.time_series} period={period} byRequests={byRequests} />
+            </CardContent>
+          </Card>
+          <div className="grid items-start gap-6 lg:grid-cols-3">
+            <Breakdown
+              title="Theo việc"
+              totals={totals}
+              rows={data.task_spend.map((row) => ({ ...row, key: row.task, label: taskLabel(row.task) ?? row.task }))}
+            />
+            <Breakdown
+              title="Theo mô hình"
+              totals={totals}
+              rows={data.model_spend.map((row) => ({ ...row, key: row.model, label: row.model }))}
+            />
+            <Breakdown
+              title="Theo người dùng"
+              totals={totals}
+              rows={data.user_spend.map((row) => ({
+                ...row,
+                key: row.user_id ?? `none:${row.username}`,
+                label:
+                  row.user_id || row.username === 'system'
+                    ? row.full_name || row.username
+                    : `${row.username} (${row.full_name?.toLowerCase()})`,
+              }))}
+            />
+          </div>
+        </>
+      )}
+    </div>
+  )
+}

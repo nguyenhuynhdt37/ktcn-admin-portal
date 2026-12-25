@@ -10,7 +10,6 @@ import {
   Trash2,
   User as UserIcon,
 } from 'lucide-react'
-import { toast } from 'sonner'
 
 import { Card, CardContent, CardHeader, CardTitle } from '@/shared/components/ui/card'
 import { Button } from '@/shared/components/ui/button'
@@ -25,32 +24,41 @@ import {
   SelectValue,
 } from '@/shared/components/ui/select'
 import { aiHubService } from '../services/aiHubService'
-import type { AIModel } from '../types'
+import type { AIConnectionOption } from '../types'
+import { apiErrorMessage, showValidationDetail } from '../utils/errors'
+import { ModelCombobox } from './ModelCombobox'
 
 interface ChatMessage {
   role: 'user' | 'assistant';
   content: string;
   latency_ms?: number;
   actual_model?: string;
+  requested_model?: string;
 }
 
 interface AIPlaygroundProps {
-  chatModels: AIModel[]
+  connections: AIConnectionOption[]
+  /** Mô hình gợi ý cho cổng mặc định */
   defaultModel: string
   isLoadingModels: boolean
 }
 
-export function AIPlayground({ chatModels, defaultModel, isLoadingModels }: AIPlaygroundProps) {
+export function AIPlayground({ connections, defaultModel, isLoadingModels }: AIPlaygroundProps) {
   const queryClient = useQueryClient()
+  const [connectionId, setConnectionId] = useState<string | null>(null)
   const [playgroundModel, setPlaygroundModel] = useState('')
   const [systemPrompt, setSystemPrompt] = useState('')
-  const [temperature, setTemperature] = useState(0.7)
+  const [temperature, setTemperature] = useState<number | null>(0.7)
   const [maxTokens, setMaxTokens] = useState(300)
   const [inputMessage, setInputMessage] = useState('')
   const [chatHistory, setChatHistory] = useState<ChatMessage[]>([])
   
   const chatEndRef = useRef<HTMLDivElement>(null)
-  const effectiveModel = playgroundModel || defaultModel
+  const connection = connections.find((item) => item.id === connectionId)
+  const models = connection?.models ?? []
+  const effectiveModel =
+    playgroundModel ||
+    (connectionId === null ? (models.includes(defaultModel) ? defaultModel : (models[0] ?? '')) : (models[0] ?? ''))
 
   useEffect(() => {
     chatEndRef.current?.scrollIntoView({ behavior: 'smooth' })
@@ -59,6 +67,7 @@ export function AIPlayground({ chatModels, defaultModel, isLoadingModels }: AIPl
   const playgroundMutation = useMutation({
     mutationFn: (promptText: string) =>
       aiHubService.callPlayground({
+        connection_id: connectionId,
         model: effectiveModel,
         prompt: promptText,
         system_prompt: systemPrompt || undefined,
@@ -77,16 +86,16 @@ export function AIPlayground({ chatModels, defaultModel, isLoadingModels }: AIPl
           role: 'assistant', 
           content: res.response, 
           latency_ms: res.latency_ms,
-          actual_model: res.actual_model 
+          actual_model: res.actual_model,
+          requested_model: effectiveModel,
         },
       ])
       queryClient.invalidateQueries({ queryKey: ['ai-logs'] })
       queryClient.invalidateQueries({ queryKey: ['ai-spend'] })
     },
     onError: (error: unknown, _variables, context) => {
-      const err = error as { response?: { data?: { detail?: string; error?: { message?: string } } } }
-      const msg = err?.response?.data?.detail || err?.response?.data?.error?.message || 'Lỗi gọi mô hình AI.'
-      toast.error(msg)
+      const msg = apiErrorMessage(error, 'Lỗi gọi mô hình AI.')
+      showValidationDetail(error)
       setChatHistory((prev) => [
         ...prev,
         { role: 'assistant', content: `❌ Lỗi: ${msg}` },
@@ -97,7 +106,7 @@ export function AIPlayground({ chatModels, defaultModel, isLoadingModels }: AIPl
 
   const handleSendMessage = (e: React.FormEvent) => {
     e.preventDefault()
-    if (!inputMessage.trim() || playgroundMutation.isPending) return
+    if (!inputMessage.trim() || !effectiveModel || playgroundMutation.isPending) return
     playgroundMutation.mutate(inputMessage)
   }
 
@@ -113,22 +122,33 @@ export function AIPlayground({ chatModels, defaultModel, isLoadingModels }: AIPl
         </CardHeader>
         <CardContent className="p-4 space-y-5">
           <div className="space-y-1.5">
+            <label className="text-[11px] font-bold text-muted-foreground uppercase tracking-wider">Kết nối</label>
+            <Select
+              value={connectionId ?? 'env'}
+              onValueChange={(value) => {
+                setConnectionId(value === 'env' ? null : value)
+                setPlaygroundModel('')
+              }}
+            >
+              <SelectTrigger className="w-full bg-background" aria-label="Kết nối">
+                <SelectValue />
+              </SelectTrigger>
+              <SelectContent>
+                {connections.map((item) => (
+                  <SelectItem key={item.id ?? 'env'} value={item.id ?? 'env'}>
+                    {item.name}
+                  </SelectItem>
+                ))}
+              </SelectContent>
+            </Select>
+          </div>
+
+          <div className="space-y-1.5">
             <label className="text-[11px] font-bold text-muted-foreground uppercase tracking-wider">Mô hình AI</label>
             {isLoadingModels ? (
               <div className="h-9 w-full bg-muted animate-pulse rounded border" />
             ) : (
-              <Select value={effectiveModel} onValueChange={setPlaygroundModel}>
-                <SelectTrigger className="w-full bg-background h-9 text-xs cursor-pointer">
-                  <SelectValue placeholder="Chọn model" />
-                </SelectTrigger>
-                <SelectContent>
-                  {chatModels?.map((model) => (
-                    <SelectItem key={model.id} value={model.id} className="cursor-pointer text-xs">
-                      {model.id}
-                    </SelectItem>
-                  ))}
-                </SelectContent>
-              </Select>
+              <ModelCombobox value={effectiveModel} onChange={setPlaygroundModel} models={models} />
             )}
           </div>
 
@@ -145,14 +165,16 @@ export function AIPlayground({ chatModels, defaultModel, isLoadingModels }: AIPl
           <div className="space-y-2">
             <div className="flex justify-between items-center text-xs">
               <span className="font-semibold text-muted-foreground">Temperature</span>
-              <span className="font-mono text-primary font-bold">{temperature}</span>
+              <span className="font-mono text-primary font-bold">{temperature ?? 'Không gửi'}</span>
             </div>
             <input
               type="range"
               min="0"
               max="1.2"
               step="0.1"
-              value={temperature}
+              value={temperature ?? 0.7}
+              disabled={temperature === null}
+              aria-label="Temperature"
               onChange={(e) => setTemperature(parseFloat(e.target.value))}
               className="w-full accent-primary cursor-pointer h-1.5 bg-muted rounded-lg appearance-none"
             />
@@ -160,6 +182,15 @@ export function AIPlayground({ chatModels, defaultModel, isLoadingModels }: AIPl
               <span>Chính xác (0.0)</span>
               <span>Sáng tạo (1.2)</span>
             </div>
+            <label className="flex items-center gap-2 text-xs text-muted-foreground">
+              <input
+                type="checkbox"
+                checked={temperature === null}
+                onChange={(e) => setTemperature(e.target.checked ? null : 0.7)}
+                className="accent-primary"
+              />
+              Không gửi (cho mô hình không nhận tham số này)
+            </label>
           </div>
 
           <div className="space-y-1.5">
@@ -247,12 +278,12 @@ export function AIPlayground({ chatModels, defaultModel, isLoadingModels }: AIPl
                         {msg.actual_model && (
                           <span className="flex items-center gap-1 font-mono">
                             • Thực tế: 
-                            <span className={msg.actual_model !== effectiveModel ? "text-amber-500 font-semibold" : ""}>
+                            <span className={msg.actual_model !== msg.requested_model ? "text-amber-500 font-semibold" : ""}>
                               {msg.actual_model}
                             </span>
-                            {msg.actual_model !== effectiveModel && (
+                            {msg.actual_model !== msg.requested_model && (
                               <Badge className="bg-amber-500/10 text-[8px] text-amber-600 dark:text-amber-400 hover:bg-amber-500/20 border-amber-500/20 h-4 px-1 rounded-sm scale-90">
-                                Fallback
+                                Khác tên đã chọn
                               </Badge>
                             )}
                           </span>
@@ -296,7 +327,7 @@ export function AIPlayground({ chatModels, defaultModel, isLoadingModels }: AIPl
           />
           <Button
             type="submit"
-            disabled={playgroundMutation.isPending || !inputMessage.trim()}
+            disabled={playgroundMutation.isPending || !inputMessage.trim() || !effectiveModel}
             className="flex items-center justify-center gap-1.5 cursor-pointer shadow-md px-4 font-semibold h-10"
           >
             <Send className="h-4 w-4" />

@@ -7,7 +7,22 @@ import type {
   AISpendResponse,
   AIEmbeddingPlaygroundRequest,
   AIEmbeddingPlaygroundResponse,
+  SpendPeriod,
 } from '../types'
+
+export type AIModelType = 'chat' | 'embedding'
+
+export interface AILogFilters {
+  page: number
+  pageSize?: number
+  model?: string
+  status?: string
+  task?: string
+  user_id?: string
+  /** Chỉ cuộc gọi không gắn tài khoản, ví dụ khách dùng chatbot */
+  system_only?: boolean
+  model_type: AIModelType
+}
 
 export const aiHubService = {
   getAISettings: async (): Promise<AISettings> => {
@@ -15,49 +30,22 @@ export const aiHubService = {
     return response.data
   },
 
-  updateAISettings: async (
-    activeModel?: string,
-    activeEmbeddingModel?: string
-  ): Promise<{ message: string }> => {
-    const payload: Record<string, string> = {}
-    if (activeModel !== undefined) payload.active_model = activeModel
-    if (activeEmbeddingModel !== undefined) payload.active_embedding_model = activeEmbeddingModel
-
-    const response = await httpClient.post<{ message: string }>('/ai-hub/settings', payload)
+  getAILogs: async ({ page, pageSize = 10, ...filters }: AILogFilters): Promise<AILogListResponse> => {
+    const response = await httpClient.get<AILogListResponse>('/ai-hub/logs', {
+      params: { page, page_size: pageSize, ...filters },
+    })
     return response.data
   },
 
-  getAILogs: async (
-    page = 1,
-    pageSize = 10,
-    model?: string,
-    status?: string,
-    userId?: string,
-    modelType?: string
-  ): Promise<AILogListResponse> => {
-    const params: Record<string, string | number> = {
-      page,
-      page_size: pageSize,
-    }
-    if (model) params.model = model
-    if (status) params.status = status
-    if (userId) params.user_id = userId
-    if (modelType) params.model_type = modelType
-
-    const response = await httpClient.get<AILogListResponse>('/ai-hub/logs', { params })
-    return response.data
-  },
-
-  getAISpend: async (period = 'day', modelType?: string): Promise<AISpendResponse> => {
-    const params: Record<string, string> = { period }
-    if (modelType) params.model_type = modelType
-
-    const response = await httpClient.get<AISpendResponse>('/ai-hub/spend', { params })
+  getAISpend: async (period: SpendPeriod, modelType: AIModelType): Promise<AISpendResponse> => {
+    const response = await httpClient.get<AISpendResponse>('/ai-hub/spend', {
+      params: { period, model_type: modelType },
+    })
     return response.data
   },
 
   callPlayground: async (payload: AIPlaygroundRequest): Promise<AIPlaygroundResponse> => {
-    const response = await httpClient.post<AIPlaygroundResponse>('/ai-hub/playground', payload, { timeout: 60000 })
+    const response = await httpClient.post<AIPlaygroundResponse>('/ai-hub/playground', payload, { timeout: 130000 })
     return response.data
   },
 

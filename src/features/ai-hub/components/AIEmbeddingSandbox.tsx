@@ -21,6 +21,7 @@ import {
 } from '@/shared/components/ui/select'
 import { aiHubService } from '../services/aiHubService'
 import type { AIModel } from '../types'
+import { showValidationDetail } from '../utils/errors'
 
 interface AIEmbeddingSandboxProps {
   embeddingModels: AIModel[]
@@ -51,11 +52,7 @@ export function AIEmbeddingSandbox({ embeddingModels, defaultModel }: AIEmbeddin
       queryClient.invalidateQueries({ queryKey: ['ai-logs'] })
       queryClient.invalidateQueries({ queryKey: ['ai-spend'] })
     },
-    onError: (error: unknown) => {
-      const err = error as { response?: { data?: { detail?: string } } }
-      const msg = err?.response?.data?.detail || 'Lỗi khi gọi API sinh vector embedding.'
-      toast.error(msg)
-    },
+    onError: showValidationDetail,
   })
 
   const handleTestEmbedding = () => {
