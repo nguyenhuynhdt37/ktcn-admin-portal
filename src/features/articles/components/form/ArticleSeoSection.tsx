@@ -10,6 +10,7 @@ import { cn } from '@/lib/utils'
 import { Switch } from '@/shared/components/ui/switch'
 import { SEO_CONFIG } from '../../constants'
 import { generateSeoTitle, generateSeoDescription } from '@/shared/utils/seo'
+import { articlePublicUrl } from '@/shared/utils/publicUrl'
 import { SeoAnalysisPanel } from './SeoAnalysisPanel'
 import type { SeoAnalysisResponse } from '../../types/articles.types'
 
@@ -122,7 +123,7 @@ export function ArticleSeoSection({
             {displayTitle}
           </div>
           <div className="text-[#006621] text-[12px] leading-[16px] truncate flex items-center gap-1">
-            {canonicalUrl.trim() || `https://kcnt.vinhuni.edu.vn/articles/${slug || 'bai-viet'}`}
+            {canonicalUrl.trim() || articlePublicUrl(slug || 'bai-viet', lang)}
           </div>
           <div className="text-[#545454] text-[13px] leading-[18px] line-clamp-2">
             {displayDesc}

@@ -46,6 +46,7 @@ import {
   FlaskConical,
   Clock,
 } from 'lucide-react'
+import { departmentPublicUrl } from '@/shared/utils/publicUrl'
 import { cn } from '@/lib/utils'
 import { httpClient } from '@/services/http/client'
 import { toast } from 'sonner'
@@ -1197,7 +1198,7 @@ function DepartmentFormInner({
                     {' | Trường Kỹ Thuật Và Công Nghệ'}
                   </div>
                   <div className="text-[#006621] text-[12px] leading-[16px] truncate flex items-center gap-1">
-                    {`https://kcnt.vinhuni.edu.vn/portal/departments/${form.watch(`translations.${activeTab}.slug`)?.trim() || '...'}`}
+                    {departmentPublicUrl(form.watch(`translations.${activeTab}.slug`)?.trim() || '...', unitType, activeTab)}
                   </div>
                   <div className="text-[#545454] text-[13px] leading-[18px] line-clamp-2">
                     {form.watch(`translations.${activeTab}.seo_description`)?.trim() || 'Mô tả chi tiết bộ môn...'}

@@ -167,6 +167,15 @@ export function SeoAnalysisPanel({
             </div>
           </div>
 
+          {seo.analysis.ai_error && (
+            <div role="status" className="flex gap-2 p-3 rounded-lg border border-amber-200/50 dark:border-amber-900/30 bg-amber-50 dark:bg-amber-950/10 text-xs">
+              <AlertTriangle className="h-3.5 w-3.5 text-amber-500 shrink-0 mt-0.5" />
+              <span className="text-foreground leading-relaxed">
+                Chưa có gợi ý từ AI: {seo.analysis.ai_error} Điểm và danh sách lỗi vẫn dùng được, bạn có thể phân tích lại sau.
+              </span>
+            </div>
+          )}
+
           {/* Technical Issues Accordion */}
           {seo.analysis.issues.length > 0 && (
             <div className="border rounded-lg overflow-hidden bg-background/50">

@@ -67,7 +67,9 @@ export const departmentService = {
 
   /** Phân tích SEO trang bộ môn bằng AI */
   analyzeSeo: async (departmentId: string, payload: DepartmentSeoAnalyzePayload): Promise<DepartmentSeoAnalysisResponse> => {
-    const response = await httpClient.post(`/admin/departments/${departmentId}/seo/analyze`, payload)
+    const response = await httpClient.post(`/admin/departments/${departmentId}/seo/analyze`, payload, {
+      timeout: 130000 // Backend chờ nhà cung cấp AI tối đa 120 giây
+    })
     return response.data
   },
 }

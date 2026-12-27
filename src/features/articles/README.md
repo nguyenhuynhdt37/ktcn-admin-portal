@@ -94,10 +94,10 @@ Dưới đây là chi tiết cụ thể về các hàm, components, interfaces v
     *   **Hỗ trợ truyền thông:**
         *   `uploadMedia(file)`: Gửi file lên server để nhận về `object_key` lưu vào DB (sử dụng Header `multipart/form-data`).
     *   **Tích hợp AI Engine:**
-        *   `analyzeSeo(articleId, payload)`: Gửi bài viết đi phân tích điểm SEO (timeout: 30s).
-        *   `seoRewrite(articleId, payload)`: Yêu cầu AI viết lại nội dung tối ưu theo từ khóa chính (timeout: 60s).
-        *   `generateByIdea(payload)`: Yêu cầu AI sinh bài viết hoàn chỉnh từ dàn ý thô (timeout: 60s).
-        *   `seoSummarize(articleId, payload)`: Yêu cầu AI tóm tắt nội dung bài viết để làm tóm tắt ngắn (timeout: 30s).
+        *   `analyzeSeo(articleId, payload)`: Gửi bài viết đi phân tích điểm SEO (timeout: 130s).
+        *   `seoRewrite(articleId, payload)`: Yêu cầu AI viết lại nội dung tối ưu theo từ khóa chính (timeout: 130s).
+        *   `generateByIdea(payload)`: Yêu cầu AI sinh bài viết hoàn chỉnh từ dàn ý thô (timeout: 130s).
+        *   `seoSummarize(articleId, payload)`: Yêu cầu AI tóm tắt nội dung bài viết để làm tóm tắt ngắn (timeout: 130s).
 
 ---
 

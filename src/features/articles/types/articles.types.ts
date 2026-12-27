@@ -206,6 +206,8 @@ export interface SeoAnalysisResponse {
   generated_meta_description: string
   focus_keywords: string[]
   internal_links: InternalLink[]
+  /** Lý do không có gợi ý từ AI; điểm và lỗi vẫn do hệ thống chấm */
+  ai_error?: string | null
 }
 
 export interface SeoAnalyzePayload {

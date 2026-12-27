@@ -5,6 +5,7 @@ import { canManageArticle, useAuthStore } from '@/stores/authStore'
 import { articleService } from '../services/articleService'
 import { getMediaUrl } from '../utils/media'
 import { SEO_CONFIG } from '../constants'
+import { articlePublicUrl } from '@/shared/utils/publicUrl'
 
 export type PreviewLang = 'vi' | 'en'
 
@@ -109,14 +110,14 @@ export function useArticlePreview() {
       robots: displayData.robots,
       canonicalUrl:
         displayData.canonical_url ||
-        (displayData.slug ? `https://kcnt.vinhuni.edu.vn/articles/${displayData.slug}` : ''),
+        (displayData.slug ? articlePublicUrl(displayData.slug, activeTab) : ''),
       ogTitle: displayData.og_title || displayData.title || '',
       ogDescription:
         displayData.og_description ||
         displayData.excerpt ||
         'Đọc chi tiết bài viết trên website Trường Kỹ thuật và Công nghệ - Trường Đại Học Vinh.',
     }
-  }, [displayData])
+  }, [displayData, activeTab])
 
   return {
     id,

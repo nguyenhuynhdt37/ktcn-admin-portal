@@ -14,6 +14,7 @@ import {
   AlertCircle,
 } from 'lucide-react'
 import { cn } from '@/lib/utils'
+import { publicSiteHost } from '@/shared/utils/publicUrl'
 import type { SeoAnalysis, PreviewLang } from '../../hooks/useArticlePreview'
 
 interface ArticleSeoInspectorProps {
@@ -196,7 +197,7 @@ export default function ArticleSeoInspector({
               </div>
               <div className="p-3 space-y-0.5">
                 <div className="text-[9px] text-muted-foreground uppercase font-semibold font-mono tracking-wider">
-                  kcnt.vinhuni.edu.vn
+                  {publicSiteHost}
                 </div>
                 <div className="text-xs font-bold text-foreground line-clamp-1">
                   {seoAnalysis.ogTitle || '—'}

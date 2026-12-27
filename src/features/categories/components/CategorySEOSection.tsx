@@ -5,6 +5,7 @@ import { Input } from '@/shared/components/ui/input'
 import { Textarea } from '@/shared/components/ui/textarea'
 import { Label } from '@/shared/components/ui/label'
 import { cn } from '@/lib/utils'
+import { categoryPublicUrl } from '@/shared/utils/publicUrl'
 
 // Helpers
 function generateSlug(text: string): string {
@@ -27,6 +28,7 @@ interface SEOResolved {
 }
 
 interface CategorySEOSectionProps {
+  activeTab: 'vi' | 'en'
   name: string
   description: string
   // Form states
@@ -36,6 +38,7 @@ interface CategorySEOSectionProps {
 }
 
 export function CategorySEOSection({
+  activeTab,
   name,
   description,
   seoTitle,
@@ -80,7 +83,7 @@ export function CategorySEOSection({
             {seoTitle.trim() || fallbackTitle}
           </div>
           <div className="text-[#006621] text-[12px] leading-[16px] truncate flex items-center gap-1">
-            {`https://kcnt.vinhuni.edu.vn/${name ? generateSlug(name) : 'danh-muc'}`}
+            {categoryPublicUrl(name ? generateSlug(name) : 'danh-muc', activeTab)}
           </div>
           <div className="text-[#545454] text-[13px] leading-[18px] line-clamp-2">
             {seoDescription.trim() || fallbackDesc}
