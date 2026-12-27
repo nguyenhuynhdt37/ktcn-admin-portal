@@ -12,7 +12,7 @@ import { Card, CardContent, CardDescription, CardFooter, CardHeader, CardTitle }
 import { Form, FormControl, FormField, FormItem, FormLabel, FormMessage } from '@/shared/components/ui/form'
 import { toast } from 'sonner'
 import { ShieldAlert, User, Lock, Eye, EyeOff } from 'lucide-react'
-import logoDhVinh from '@/assets/logo-dhvinh.png'
+import logoKtcn from '@/assets/logo-ktcn.png'
 
 const loginSchema = z.object({
   username: z.string().min(3, { message: 'Tên đăng nhập phải từ 3 ký tự' }),
@@ -134,13 +134,13 @@ export function LoginPage() {
       <CardHeader className="space-y-1 pb-4">
         <div className="flex flex-col items-center justify-center text-center">
           <div className="flex mb-3">
-            <img src={logoDhVinh} alt=" Trường Đại Học Vinh Logo" className="h-16 w-16 object-contain" />
+            <img src={logoKtcn} alt="Logo Trường Kỹ thuật và Công nghệ" className="h-16 w-16 object-contain" />
           </div>
           <CardTitle className="text-xl font-bold tracking-tight text-foreground uppercase">
-            Trường Đại Học Vinh
+            Trường Kỹ thuật và Công nghệ
           </CardTitle>
           <CardDescription className="text-xs font-semibold text-primary mt-1 tracking-wider uppercase">
-            TRƯỜNG KỸ THUẬT VÀ CÔNG NGHỆ
+            Trường Đại học Vinh
           </CardDescription>
           <div className="h-[2px] w-12 bg-primary/40 rounded-full mt-3" />
         </div>

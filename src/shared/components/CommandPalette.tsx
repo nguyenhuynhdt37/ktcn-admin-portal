@@ -37,7 +37,7 @@ import {
 } from 'lucide-react'
 import { cn } from '@/lib/utils'
 import { httpClient } from '@/services/http/client'
-import logoDhVinh from '@/assets/logo-dhvinh.png'
+import logoKtcn from '@/assets/logo-ktcn.png'
 
 interface CommandPaletteProps {
   isOpen: boolean
@@ -412,10 +412,10 @@ export function CommandPalette({
         {/* Brand Header */}
         <div className="flex items-center justify-between border-b px-4 py-3 bg-muted/20">
           <div className="flex items-center gap-2.5">
-            <img src={logoDhVinh} alt="Trường Đại Học Vinh Logo" className="h-6 w-6 object-contain" />
+            <img src={logoKtcn} alt="Logo Trường Kỹ thuật và Công nghệ" className="h-6 w-6 object-contain" />
             <div className="flex flex-col text-left">
               <span className="text-[11px] font-bold tracking-tight text-foreground leading-tight">
-                Trường Đại Học Vinh
+                Trường Kỹ thuật và Công nghệ
               </span>
               <span className="text-[8px] text-muted-foreground font-mono leading-none">
                 CMS Search Portal

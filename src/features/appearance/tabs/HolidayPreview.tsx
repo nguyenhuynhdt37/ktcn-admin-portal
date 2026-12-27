@@ -1,5 +1,5 @@
 import { useState } from 'react'
-import logoDhVinh from '@/assets/logo-dhvinh.png'
+import logoKtcn from '@/assets/logo-ktcn.png'
 import { Monitor, Pause, Play, RotateCcw, Smartphone } from 'lucide-react'
 import { Button } from '@/shared/components/ui/button'
 import { getMediaUrl } from '@/features/articles/utils/media'
@@ -170,7 +170,7 @@ export function HolidayPreview({
           <div className="holiday-sample-header">
             <span className="holiday-sample-brandmark">
               <span className="holiday-sample-seal" style={{ borderColor: color, color }}>
-                <img src={logoDhVinh} alt="Biểu trưng Đại học Vinh" />
+                <img src={logoKtcn} alt="Biểu trưng Trường Kỹ thuật và Công nghệ" />
               </span>
               {showCustomDecoration && decorationUrl ? (
                 <img

@@ -55,7 +55,7 @@ import {
 } from 'lucide-react'
 
 import { cn } from '@/lib/utils'
-import logoDhVinh from '@/assets/logo-dhvinh.png'
+import logoKtcn from '@/assets/logo-ktcn.png'
 import { getMediaUrl } from '@/features/articles/utils/media'
 
 // Imports cho phím tắt và Command Palette
@@ -248,11 +248,13 @@ function SidebarContent({ user, onClose, collapsed = false }: SidebarContentProp
   return (
     <div className="flex h-full flex-col border-r bg-card text-card-foreground">
       <div className={cn('flex h-16 items-center border-b', collapsed ? 'justify-center px-2' : 'px-4')}>
-        <Link to="/" className="flex items-center gap-2.5 font-semibold" title="Trường Đại học Vinh">
-          <img src={logoDhVinh} alt="Đại học Vinh Logo" className="h-9 w-9 object-contain" />
+        <Link to="/" className="flex items-center gap-2.5 font-semibold" title="Trường Kỹ thuật và Công nghệ">
+          <img src={logoKtcn} alt="Logo Trường Kỹ thuật và Công nghệ" className="h-9 w-9 object-contain" />
           <div className={cn('flex flex-col text-left', collapsed && 'hidden')}>
             <span className="text-[13px] font-bold tracking-tight text-foreground leading-tight">
-              TRƯỜNG ĐẠI HỌC VINH
+              TRƯỜNG KỸ THUẬT
+              <br />
+              VÀ CÔNG NGHỆ
             </span>
             <span className="text-[9px] text-muted-foreground font-mono mt-0.5 leading-none">
               CMS Portal
