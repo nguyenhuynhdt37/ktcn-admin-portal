@@ -8,6 +8,12 @@ export const menusService = {
     return response.data
   },
 
+  // Tạo menu mới cho một vị trí (mã do website quy định: header, footer)
+  create: async (payload: { name: string; code: string }): Promise<MenuListItem> => {
+    const response = await httpClient.post('/admin/menus', payload)
+    return response.data
+  },
+
   // Lấy cấu trúc cây menu
   getTree: async (menuId: string): Promise<MenuTreeResponse> => {
     const response = await httpClient.get(`/admin/menus/${menuId}/tree`)

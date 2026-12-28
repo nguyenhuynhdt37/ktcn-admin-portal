@@ -14,6 +14,8 @@ import { menusService } from '../services/menusService'
 import { MenuDragDropEditor } from '../components/MenuDragDropEditor'
 import { MenuItemConfigPanel } from '../components/MenuItemConfigPanel'
 import { MenuItemCreatePanel } from '../components/MenuItemCreatePanel'
+import { MissingMenusCard } from '../components/MissingMenusCard'
+import { missingDefaultMenus } from '../utils/defaultMenus'
 
 export function MenusPage() {
   const [selectedMenuId, setSelectedMenuId] = useState<string | null>(null)
@@ -64,6 +66,8 @@ export function MenusPage() {
     setPanelState({ mode: null, id: null, parentId: null })
   }
 
+  const missingMenus = missingDefaultMenus(menusList ?? [])
+
   // Khối giao diện chính
   return (
     <div className="space-y-6">
@@ -98,7 +102,13 @@ export function MenusPage() {
             </Button>
           </CardContent>
         </Card>
+      ) : menusList.length === 0 ? (
+        <MissingMenusCard missing={missingMenus} isEmpty onCreated={refetchList} />
       ) : (
+        <>
+        {missingMenus.length > 0 && (
+          <MissingMenusCard missing={missingMenus} isEmpty={false} onCreated={refetchList} />
+        )}
         <div className="grid grid-cols-1 gap-6 lg:grid-cols-12 items-start">
           {/* Cột chọn Menu và Trực quan kéo thả (Cột bên trái) */}
           <div className="lg:col-span-7 xl:col-span-8 space-y-6">
@@ -133,7 +143,7 @@ export function MenusPage() {
               </CardHeader>
               
               <CardContent className="border-t pt-4">
-                {isTreeLoading ? (
+                {isTreeLoading || !selectedMenuId ? (
                   <div className="flex h-48 flex-col items-center justify-center gap-2">
                     <div className="h-6 w-6 animate-spin rounded-full border-2 border-primary border-t-transparent" />
                     <span className="text-xs text-muted-foreground">Đang tải cấu trúc cây...</span>
@@ -198,6 +208,7 @@ export function MenusPage() {
             )}
           </div>
         </div>
+        </>
       )}
     </div>
   )
