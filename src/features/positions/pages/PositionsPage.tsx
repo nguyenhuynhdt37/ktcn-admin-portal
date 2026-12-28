@@ -100,7 +100,7 @@ export function PositionsPage() {
   }), [pageIndex, pageSize, sortBy, sortDir])
 
   const {
-    data: positionData = { items: [], total_items: 0, total_pages: 1 },
+    data: positionData = { items: [], total: 0, total_pages: 1 },
     isLoading,
     isError,
     refetch,
@@ -390,7 +390,7 @@ export function PositionsPage() {
             columns={columns}
             data={positions}
             pageSize={pagination.pageSize}
-            totalCount={positionData.total_items}
+            totalCount={positionData.total}
             pageCount={positionData.total_pages}
             pageIndex={pagination.pageIndex}
             onPageChange={(pageIndex) => setPagination((p: { pageIndex: number; pageSize: number }) => ({ ...p, pageIndex }))}
