@@ -35,7 +35,7 @@ function StatusBadge({ status }: { status: Article['status'] }) {
   return (
     <Badge
       className={cn(
-        'py-0.5 px-2.5 rounded-full hover:bg-transparent shadow-none font-semibold text-[10px] border',
+        'py-0.5 px-2.5 rounded-full hover:bg-transparent shadow-none font-semibold text-[11px] border',
         cfg.className
       )}
     >
@@ -91,13 +91,13 @@ export default function ArticlePreviewContent({
         <div className="flex flex-wrap items-center gap-2">
           <Badge
             variant="outline"
-            className="text-[10px] font-bold uppercase tracking-widest border-primary/30 text-primary bg-primary/5 rounded-md px-2.5 py-0.5 shadow-none"
+            className="text-[11px] font-bold uppercase tracking-widest border-primary/30 text-primary bg-primary/5 rounded-md px-2.5 py-0.5 shadow-none"
           >
             {article.category?.name || 'Chưa phân loại'}
           </Badge>
           <StatusBadge status={article.status} />
           {article.is_pinned && (
-            <Badge className="bg-rose-500/10 text-rose-700 dark:text-rose-400 border border-rose-500/25 shadow-none font-semibold text-[10px] rounded-full px-2.5 py-0.5 hover:bg-transparent">
+            <Badge className="bg-rose-500/10 text-rose-700 dark:text-rose-400 border border-rose-500/25 shadow-none font-semibold text-[11px] rounded-full px-2.5 py-0.5 hover:bg-transparent">
               📌 Ghim
             </Badge>
           )}

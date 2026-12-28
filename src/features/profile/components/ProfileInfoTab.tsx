@@ -121,7 +121,7 @@ export function ProfileInfoTab({ profile }: ProfileInfoTabProps) {
               type="button"
               onClick={() => fileInputRef.current?.click()}
               disabled={isUploading}
-              className="absolute inset-0 bg-black/40 flex flex-col items-center justify-center opacity-0 group-hover:opacity-100 transition-opacity cursor-pointer text-white text-[10px] font-medium"
+              className="absolute inset-0 bg-black/40 flex flex-col items-center justify-center opacity-0 group-hover:opacity-100 transition-opacity cursor-pointer text-white text-[11px] font-medium"
             >
               {isUploading ? (
                 <Loader2 className="size-5 animate-spin" />

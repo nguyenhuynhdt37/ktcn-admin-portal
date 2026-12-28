@@ -199,7 +199,7 @@ export function ArticleTable({
                         className="h-10 w-14 rounded-md object-cover border border-border/80 shadow-2xs hover:scale-105 transition-transform"
                       />
                     ) : (
-                      <div className="h-10 w-14 rounded-md bg-muted/40 flex items-center justify-center text-[10px] text-muted-foreground/60 border border-border/40 font-mono">
+                      <div className="h-10 w-14 rounded-md bg-muted/40 flex items-center justify-center text-[11px] text-muted-foreground/60 border border-border/40 font-mono">
                         No IMG
                       </div>
                     )}
@@ -262,7 +262,7 @@ export function ArticleTable({
                               <Badge
                                 key={tag.id}
                                 variant="outline"
-                                className="text-[10px] py-0 px-1.5 font-normal rounded border-transparent"
+                                className="text-[11px] py-0 px-1.5 font-normal rounded border-transparent"
                                 style={
                                   tag.color
                                     ? {
@@ -278,7 +278,7 @@ export function ArticleTable({
                             )
                           })}
                           {article.tags.length > 3 && (
-                            <Badge variant="outline" className="text-[10px] py-0 px-1 font-normal text-muted-foreground rounded">
+                            <Badge variant="outline" className="text-[11px] py-0 px-1 font-normal text-muted-foreground rounded">
                               +{article.tags.length - 3}
                             </Badge>
                           )}
@@ -291,7 +291,7 @@ export function ArticleTable({
                   <TableCell className="text-left">
                     <div className="flex flex-col">
                       <span className="text-sm font-medium text-foreground">{article.category?.name || '(Chưa phân loại)'}</span>
-                      <span className="text-[10px] text-muted-foreground truncate max-w-[120px]">
+                      <span className="text-[11px] text-muted-foreground truncate max-w-[120px]">
                         {article.category?.slug || ''}
                       </span>
                     </div>
@@ -307,7 +307,7 @@ export function ArticleTable({
                           className="h-6 w-6 rounded-full object-cover border border-border/80 shadow-3xs"
                         />
                       ) : (
-                        <div className="h-6 w-6 rounded-full bg-muted flex items-center justify-center text-[10px] font-bold border border-border">
+                        <div className="h-6 w-6 rounded-full bg-muted flex items-center justify-center text-[11px] font-bold border border-border">
                           {article.author?.full_name?.charAt(0).toUpperCase() || 'U'}
                         </div>
                       )}
@@ -315,7 +315,7 @@ export function ArticleTable({
                         <span className="text-xs font-semibold text-foreground truncate max-w-[100px]" title={article.author?.full_name}>
                           {article.author?.full_name}
                         </span>
-                        <span className="text-[9px] text-muted-foreground truncate max-w-[100px]" title={article.author?.username}>
+                        <span className="text-[11px] text-muted-foreground truncate max-w-[100px]" title={article.author?.username}>
                           {article.author?.username}
                         </span>
                       </div>
@@ -338,7 +338,7 @@ export function ArticleTable({
                       </span>
                       <span>Tạo: {dayjs(article.created_at).format('HH:mm')}</span>
                       {article.published_at && (
-                        <span className="text-[10px] text-emerald-600/80 font-medium">
+                        <span className="text-[11px] text-emerald-600/80 font-medium">
                           Bản: {dayjs(article.published_at).format('DD/MM/YYYY')}
                         </span>
                       )}

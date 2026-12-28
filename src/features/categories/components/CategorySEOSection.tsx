@@ -78,7 +78,7 @@ export function CategorySEOSection({
       >
         {/* Google SERP Preview */}
         <div className="bg-background border rounded-lg p-3 space-y-1 text-left shadow-xs">
-          <div className="text-[10px] uppercase font-bold text-muted-foreground tracking-wider mb-1">Xem trước trên Google</div>
+          <div className="text-[11px] uppercase font-bold text-muted-foreground tracking-wider mb-1">Xem trước trên Google</div>
           <div className="text-[#1a0dab] hover:underline text-[16px] leading-[20px] font-medium truncate">
             {seoTitle.trim() || fallbackTitle}
           </div>
@@ -96,7 +96,7 @@ export function CategorySEOSection({
             <Label htmlFor="cat_seo_title" className="text-xs font-semibold text-foreground/80">
               SEO Title (Xem trước)
             </Label>
-            <span className="text-[10px] text-muted-foreground">
+            <span className="text-[11px] text-muted-foreground">
               {seoTitle.length || 0}/60 ký tự
             </span>
           </div>
@@ -115,7 +115,7 @@ export function CategorySEOSection({
             <Label htmlFor="cat_seo_desc" className="text-xs font-semibold text-foreground/80">
               SEO Description (Xem trước)
             </Label>
-            <span className="text-[10px] text-muted-foreground">
+            <span className="text-[11px] text-muted-foreground">
               {seoDescription.length || 0}/160 ký tự
             </span>
           </div>

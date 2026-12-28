@@ -86,7 +86,7 @@ export const getGalleryColumns = ({
             )}
           </span>
           {enTitle && (
-            <span className="text-[10px] text-muted-foreground leading-normal truncate" title={enTitle}>
+            <span className="text-[11px] text-muted-foreground leading-normal truncate" title={enTitle}>
               {enTitle}
             </span>
           )}
@@ -95,7 +95,7 @@ export const getGalleryColumns = ({
           <div className="flex items-center gap-1 shrink-0 mt-1">
             <span 
               className={cn(
-                "text-[8px] font-bold px-1 rounded-sm border select-none tracking-wider scale-90 origin-left",
+                "text-[11px] font-bold px-1 rounded-sm border select-none tracking-wider scale-90 origin-left",
                 item.translations?.vi?.title 
                   ? "bg-emerald-500/15 text-emerald-600 border-emerald-500/20" 
                   : "bg-destructive/15 text-destructive border-destructive/20"
@@ -105,7 +105,7 @@ export const getGalleryColumns = ({
             </span>
             <span 
               className={cn(
-                "text-[8px] font-bold px-1 rounded-sm border select-none tracking-wider scale-90 origin-left",
+                "text-[11px] font-bold px-1 rounded-sm border select-none tracking-wider scale-90 origin-left",
                 item.translations?.en?.title 
                   ? "bg-emerald-500/15 text-emerald-600 border-emerald-500/20" 
                   : "bg-destructive/15 text-destructive border-destructive/20"

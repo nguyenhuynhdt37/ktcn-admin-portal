@@ -266,7 +266,7 @@ export function LanguagesPage() {
                                 {lang.name} ({lang.native_name})
                               </span>
                               {lang.is_system && (
-                                <Badge variant="secondary" className="h-5 text-[10px] px-1.5 font-normal">
+                                <Badge variant="secondary" className="h-5 text-[11px] px-1.5 font-normal">
                                   Hệ thống
                                 </Badge>
                               )}

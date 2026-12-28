@@ -61,7 +61,7 @@ export function ArticleEditorSection({
                 size="sm"
                 onClick={() => setIsRewriteOpen(true)}
                 disabled={disabled || !content.trim()}
-                className="h-6 px-2 text-[10px] text-purple-600 dark:text-purple-400 hover:bg-purple-500/5 cursor-pointer flex items-center gap-1 font-semibold border border-purple-500/20"
+                className="h-6 px-2 text-[11px] text-purple-600 dark:text-purple-400 hover:bg-purple-500/5 cursor-pointer flex items-center gap-1 font-semibold border border-purple-500/20"
                 title="Sử dụng AI tối ưu hóa và viết lại nội dung"
               >
                 <Sparkles className="h-3 w-3 animate-pulse" />
@@ -75,7 +75,7 @@ export function ArticleEditorSection({
                   size="sm"
                   onClick={onTranslateContent}
                   disabled={isTranslatingContent || disabled}
-                  className="h-6 px-2 text-[10px] text-primary hover:bg-primary/5 cursor-pointer flex items-center gap-1 font-semibold border border-primary/20"
+                  className="h-6 px-2 text-[11px] text-primary hover:bg-primary/5 cursor-pointer flex items-center gap-1 font-semibold border border-primary/20"
                 >
                   {isTranslatingContent ? <Loader2 className="h-3 w-3 animate-spin" /> : <Languages className="h-3 w-3" />}
                   <span>Dịch từ Tiếng Việt</span>

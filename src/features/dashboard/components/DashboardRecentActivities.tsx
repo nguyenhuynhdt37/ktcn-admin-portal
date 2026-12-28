@@ -112,7 +112,7 @@ export function DashboardRecentActivities({
                           {item.actor_username}
                         </span>
                         <span
-                          className={`inline-flex items-center rounded-full px-1.5 py-0.5 text-[10px] font-medium ${actionColor.bg} ${actionColor.text}`}
+                          className={`inline-flex items-center rounded-full px-1.5 py-0.5 text-[11px] font-medium ${actionColor.bg} ${actionColor.text}`}
                         >
                           {label}
                         </span>

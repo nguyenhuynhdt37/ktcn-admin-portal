@@ -17,6 +17,7 @@ import {
   TableRow,
 } from '@/shared/components/ui/table'
 
+import { cn } from '@/lib/utils'
 import { Button } from '@/shared/components/ui/button'
 import { Input } from '@/shared/components/ui/input'
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/shared/components/ui/select'
@@ -39,6 +40,10 @@ interface DataTableProps<TData, TValue> {
   canSelectRow?: (row: TData) => boolean
   onPageSizeChange?: (pageSize: number) => void
 }
+
+/** Ghim cột Thao tác ở mép phải để bảng rộng vẫn bấm được ngay, không phải kéo ngang. */
+const stickyActions = (columnId: string) =>
+  columnId === 'actions' && 'sticky right-0 z-10 bg-card shadow-[inset_1px_0_0_var(--border)]'
 
 export function DataTable<TData, TValue>({
   columns,
@@ -122,7 +127,10 @@ export function DataTable<TData, TValue>({
             {table.getHeaderGroups().map((headerGroup) => (
               <TableRow key={headerGroup.id}>
                 {headerGroup.headers.map((header) => (
-                  <TableHead key={header.id} className="font-semibold text-muted-foreground">
+                  <TableHead
+                    key={header.id}
+                    className={cn('font-semibold text-muted-foreground', stickyActions(header.column.id))}
+                  >
                     {header.isPlaceholder
                       ? null
                       : flexRender(header.column.columnDef.header, header.getContext())}
@@ -141,7 +149,7 @@ export function DataTable<TData, TValue>({
                   onClick={() => onRowClick?.(row.original)}
                 >
                   {row.getVisibleCells().map((cell) => (
-                    <TableCell key={cell.id} className="py-3">
+                    <TableCell key={cell.id} className={cn('py-3', stickyActions(cell.column.id))}>
                       {flexRender(cell.column.columnDef.cell, cell.getContext())}
                     </TableCell>
                   ))}
@@ -159,7 +167,7 @@ export function DataTable<TData, TValue>({
       </div>
 
       {/* Pagination Footer */}
-      <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between px-1">
+      <div className="flex flex-wrap items-center justify-between gap-3 px-1">
         {/* Thông tin bản ghi */}
         <div className="text-sm text-muted-foreground whitespace-nowrap">
           Hiển thị{' '}

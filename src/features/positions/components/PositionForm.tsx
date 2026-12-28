@@ -257,7 +257,7 @@ export function PositionForm({
                 </div>
                 <div className="flex items-center gap-2">
                   {isTranslating && (
-                    <span className="text-[10px] text-emerald-600 font-medium animate-pulse flex items-center gap-1">
+                    <span className="text-[11px] text-emerald-600 font-medium animate-pulse flex items-center gap-1">
                       <span className="h-1.5 w-1.5 rounded-full bg-emerald-500 animate-ping" />
                       Đang dịch tự động...
                     </span>
@@ -267,7 +267,7 @@ export function PositionForm({
                       type="button"
                       variant="outline"
                       size="sm"
-                      className="h-6 border-primary/30 text-[10px] px-2 text-primary hover:bg-primary/5 cursor-pointer flex items-center gap-1"
+                      className="h-6 border-primary/30 text-[11px] px-2 text-primary hover:bg-primary/5 cursor-pointer flex items-center gap-1"
                       onClick={handleTranslateClick}
                       disabled={isTranslating || !form.watch('translations.vi.name')?.trim()}
                     >
@@ -324,7 +324,7 @@ export function PositionForm({
                           {...field}
                         />
                       </FormControl>
-                      <FormMessage className="text-[10px]" />
+                      <FormMessage className="text-[11px]" />
                     </FormItem>
                   )}
                 />
@@ -343,7 +343,7 @@ export function PositionForm({
                           {...field}
                         />
                       </FormControl>
-                      <FormMessage className="text-[10px]" />
+                      <FormMessage className="text-[11px]" />
                     </FormItem>
                   )}
                 />
@@ -365,10 +365,10 @@ export function PositionForm({
                       {...field}
                     />
                   </FormControl>
-                  <FormDescription className="text-[10px] leading-relaxed text-muted-foreground/80">
+                  <FormDescription className="text-[11px] leading-relaxed text-muted-foreground/80">
                     Độ ưu tiên hiển thị trên danh sách (số nhỏ hơn xếp trên).
                   </FormDescription>
-                  <FormMessage className="text-[10px]" />
+                  <FormMessage className="text-[11px]" />
                 </FormItem>
               )}
             />
@@ -381,7 +381,7 @@ export function PositionForm({
                 <FormItem className="flex flex-row items-center justify-between rounded-lg border p-3.5 bg-muted/10">
                   <div className="space-y-0.5">
                     <FormLabel className="text-xs font-semibold">Đang hoạt động</FormLabel>
-                    <FormDescription className="text-[10px] leading-relaxed text-muted-foreground/80">
+                    <FormDescription className="text-[11px] leading-relaxed text-muted-foreground/80">
                       Cho phép hiển thị và chọn chức vụ này khi gán giảng viên.
                     </FormDescription>
                   </div>

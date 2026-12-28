@@ -242,7 +242,7 @@ export function MenuItemCreatePanel({
                 size="sm"
                 onClick={handleTranslateClick}
                 disabled={isTranslating}
-                className="h-7 text-[10px] px-2 text-primary hover:bg-primary/10 cursor-pointer flex items-center gap-1 font-semibold"
+                className="h-7 text-[11px] px-2 text-primary hover:bg-primary/10 cursor-pointer flex items-center gap-1 font-semibold"
               >
                 {isTranslating ? (
                   <Loader2 className="h-3 w-3 animate-spin" />
@@ -294,7 +294,7 @@ export function MenuItemCreatePanel({
               <span className="text-destructive">*</span>
             </Label>
             {isTranslating && (
-              <span className="text-[10px] text-primary font-semibold animate-pulse flex items-center gap-1">
+              <span className="text-[11px] text-primary font-semibold animate-pulse flex items-center gap-1">
                 <Loader2 className="h-2.5 w-2.5 animate-spin" />
                 Đang dịch tự động...
               </span>
@@ -408,7 +408,7 @@ export function MenuItemCreatePanel({
               <Label htmlFor="create-openInNewTab" className="text-xs font-semibold text-foreground/80">
                 Mở trong tab mới
               </Label>
-              <p className="text-[10px] text-muted-foreground">
+              <p className="text-[11px] text-muted-foreground">
                 Thêm thuộc tính target="_blank"
               </p>
             </div>
@@ -427,7 +427,7 @@ export function MenuItemCreatePanel({
                 {isVisible ? <Eye className="h-3.5 w-3.5 text-primary" /> : <EyeOff className="h-3.5 w-3.5 text-muted-foreground" />}
                 Trạng thái hiển thị
               </Label>
-              <p className="text-[10px] text-muted-foreground">
+              <p className="text-[11px] text-muted-foreground">
                 Cho phép hiển thị trên giao diện người dùng
               </p>
             </div>

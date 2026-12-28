@@ -116,7 +116,7 @@ function DashboardHeader({ isFetching, onRefresh, onlineCount, isLoading }: Dash
 
         {/* Online Badge */}
         {!isLoading && onlineCount > 0 && (
-          <Badge variant="outline" className="ml-2 gap-1.5 text-[10px] font-bold text-emerald-700 border-emerald-200 bg-emerald-50/60 py-0.5 px-2 rounded-full">
+          <Badge variant="outline" className="ml-2 gap-1.5 text-[11px] font-bold text-emerald-700 border-emerald-200 bg-emerald-50/60 py-0.5 px-2 rounded-full">
             <span className="relative flex h-2 w-2">
               <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-emerald-400 opacity-75" />
               <span className="relative inline-flex rounded-full h-2 w-2 bg-emerald-500" />
@@ -129,7 +129,7 @@ function DashboardHeader({ isFetching, onRefresh, onlineCount, isLoading }: Dash
       <div className="flex items-center gap-2">
         {/* Auto-refresh indicator */}
         {isFetching && !isLoading && (
-          <Badge variant="secondary" className="text-[10px] gap-1 font-medium py-0.5 px-2">
+          <Badge variant="secondary" className="text-[11px] gap-1 font-medium py-0.5 px-2">
             <RefreshCw className="h-3 w-3 animate-spin" />
             Đang cập nhật...
           </Badge>

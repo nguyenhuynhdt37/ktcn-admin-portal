@@ -35,7 +35,6 @@ src/features/articles/
 │   └── useSeoAnalysis.ts       # Hook gọi AI phân tích SEO và cập nhật kết quả
 ├── pages/                      # Các trang (Entrypoints) được gọi bởi Router
 │   ├── ArticleDetailPage.tsx   # Trang chi tiết bài viết
-│   ├── ArticleDraftsPage.tsx   # Trang quản lý bài viết nháp
 │   ├── ArticleEditPage.tsx     # Trang chỉnh sửa bài viết
 │   ├── ArticleFormPage.tsx     # Trang tạo mới bài viết
 │   └── ArticlesPage.tsx        # Trang danh sách bài viết (Dashboard)
@@ -139,7 +138,6 @@ Các trang bọc ngoài chịu trách nhiệm cung cấp Layout và kết nối 
 *   📄 [ArticlesPage.tsx](file:///Users/huynh/codes/KTCN/v2/src/features/articles/pages/ArticlesPage.tsx): Trang Dashboard danh sách. Kết nối các số liệu thống kê (`articleService.getStats`), bộ lọc `<ArticleFilters>` và bảng dữ liệu `<ArticleTable>`.
 *   📄 [ArticleFormPage.tsx](file:///Users/huynh/codes/KTCN/v2/src/features/articles/pages/ArticleFormPage.tsx): Trang Tạo bài viết mới. Render component `<ArticleForm articleId={null} />`.
 *   📄 [ArticleEditPage.tsx](file:///Users/huynh/codes/KTCN/v2/src/features/articles/pages/ArticleEditPage.tsx): Trang Chỉnh sửa. Lấy ID bài viết từ URL params của router (`useParams`) và truyền vào `<ArticleForm articleId={id} />`.
-*   📄 [ArticleDraftsPage.tsx](file:///Users/huynh/codes/KTCN/v2/src/features/articles/pages/ArticleDraftsPage.tsx): Trang chuyên biệt danh sách bài nháp cá nhân.
 *   📄 [ArticleDetailPage.tsx](file:///Users/huynh/codes/KTCN/v2/src/features/articles/pages/ArticleDetailPage.tsx): Trang xem chi tiết bài viết phía quản trị (giao diện đọc bài viết hoàn chỉnh).
 
 ---

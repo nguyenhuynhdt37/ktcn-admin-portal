@@ -117,7 +117,7 @@ export function AccountDetailsSection({
               )}
             </div>
             {usernameError && (
-              <p className="text-[10px] text-destructive font-medium mt-1">{usernameError}</p>
+              <p className="text-[11px] text-destructive font-medium mt-1">{usernameError}</p>
             )}
           </div>
 
@@ -142,7 +142,7 @@ export function AccountDetailsSection({
               )}
             </div>
             {emailError && (
-              <p className="text-[10px] text-destructive font-medium mt-1">{emailError}</p>
+              <p className="text-[11px] text-destructive font-medium mt-1">{emailError}</p>
             )}
           </div>
 

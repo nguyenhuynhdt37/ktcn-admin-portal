@@ -64,7 +64,7 @@ export function ColorPickerField({
         <PopoverContent className="w-[240px] p-3 space-y-3" align="start">
           {/* Preset color grid */}
           <div>
-            <p className="text-[10px] font-semibold text-muted-foreground uppercase tracking-wider mb-2">Màu gợi ý</p>
+            <p className="text-[11px] font-semibold text-muted-foreground uppercase tracking-wider mb-2">Màu gợi ý</p>
             <div className="grid grid-cols-8 gap-1.5">
               {PRESET_COLORS.map((color) => (
                 <button
@@ -89,7 +89,7 @@ export function ColorPickerField({
 
           {/* Hue spectrum picker (react-colorful) */}
           <div>
-            <p className="text-[10px] font-semibold text-muted-foreground uppercase tracking-wider mb-2">Tùy chỉnh</p>
+            <p className="text-[11px] font-semibold text-muted-foreground uppercase tracking-wider mb-2">Tùy chỉnh</p>
             <HexColorPicker
               color={value || '#3B82F6'}
               onChange={(newColor) => {
@@ -118,7 +118,7 @@ export function ColorPickerField({
           </div>
         </PopoverContent>
       </Popover>
-      <FormDescription className="text-[10px] leading-relaxed text-muted-foreground/80">
+      <FormDescription className="text-[11px] leading-relaxed text-muted-foreground/80">
         Mã màu HEX dùng để phân biệt thẻ trên giao diện.
       </FormDescription>
     </div>

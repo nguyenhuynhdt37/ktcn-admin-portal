@@ -467,7 +467,7 @@ function GalleryFormInner({
                     type="button"
                     onClick={() => setActiveTab('vi')}
                     className={cn(
-                      "px-3 py-1 text-[10px] font-bold rounded-md transition-all cursor-pointer",
+                      "px-3 py-1 text-[11px] font-bold rounded-md transition-all cursor-pointer",
                       activeTab === 'vi' ? "bg-background text-foreground shadow-2xs" : "text-muted-foreground hover:text-foreground"
                     )}
                   >
@@ -477,7 +477,7 @@ function GalleryFormInner({
                     type="button"
                     onClick={() => setActiveTab('en')}
                     className={cn(
-                      "px-3 py-1 text-[10px] font-bold rounded-md transition-all cursor-pointer",
+                      "px-3 py-1 text-[11px] font-bold rounded-md transition-all cursor-pointer",
                       activeTab === 'en' ? "bg-background text-foreground shadow-2xs" : "text-muted-foreground hover:text-foreground"
                     )}
                   >
@@ -503,7 +503,7 @@ function GalleryFormInner({
                             {...field}
                           />
                         </FormControl>
-                        <FormMessage className="text-[10px]" />
+                        <FormMessage className="text-[11px]" />
                       </FormItem>
                     )}
                   />
@@ -521,7 +521,7 @@ function GalleryFormInner({
                             {...field}
                           />
                         </FormControl>
-                        <FormMessage className="text-[10px]" />
+                        <FormMessage className="text-[11px]" />
                       </FormItem>
                     )}
                   />
@@ -544,7 +544,7 @@ function GalleryFormInner({
                             {...field}
                           />
                         </FormControl>
-                        <FormMessage className="text-[10px]" />
+                        <FormMessage className="text-[11px]" />
                       </FormItem>
                     )}
                   />
@@ -562,7 +562,7 @@ function GalleryFormInner({
                             {...field}
                           />
                         </FormControl>
-                        <FormMessage className="text-[10px]" />
+                        <FormMessage className="text-[11px]" />
                       </FormItem>
                     )}
                   />
@@ -613,7 +613,7 @@ function GalleryFormInner({
                   <div className="flex flex-col items-center justify-center border border-dashed rounded-lg py-12 px-4 text-center text-muted-foreground/80 bg-muted/5">
                     <ImageIcon className="h-10 w-10 mb-3 opacity-40 text-slate-500" />
                     <span className="text-xs font-semibold text-foreground/80">Chưa có hình ảnh nào trong Album</span>
-                    <span className="text-[10px] text-muted-foreground mt-1 max-w-xs leading-relaxed">
+                    <span className="text-[11px] text-muted-foreground mt-1 max-w-xs leading-relaxed">
                       Hãy click nút "Tải ảnh lên" ở trên để chọn nhiều ảnh từ thiết bị của bạn.
                     </span>
                   </div>
@@ -668,7 +668,7 @@ function GalleryFormInner({
                             </Button>
                           </div>
 
-                          <div className="absolute bottom-2 left-2 px-2 py-0.5 rounded bg-black/60 text-white text-[9px] font-mono select-none">
+                          <div className="absolute bottom-2 left-2 px-2 py-0.5 rounded bg-black/60 text-white text-[11px] font-mono select-none">
                             Vị trí: #{index + 1}
                           </div>
                         </div>
@@ -676,7 +676,7 @@ function GalleryFormInner({
                         {/* Form Inputs Area */}
                         <div className="p-3.5 space-y-2.5 flex-1">
                           <div className="space-y-1">
-                            <Label className="text-[10px] font-semibold text-slate-500 uppercase tracking-wider">Chú thích ảnh (Caption)</Label>
+                            <Label className="text-[11px] font-semibold text-slate-500 uppercase tracking-wider">Chú thích ảnh (Caption)</Label>
                             <Input
                               placeholder="Nhập chú thích hiển thị bên dưới ảnh..."
                               className="text-xs h-8 bg-background focus-visible:ring-primary/20"
@@ -685,7 +685,7 @@ function GalleryFormInner({
                           </div>
 
                           <div className="space-y-1">
-                            <Label className="text-[10px] font-semibold text-slate-500 uppercase tracking-wider">Alt Text (SEO)</Label>
+                            <Label className="text-[11px] font-semibold text-slate-500 uppercase tracking-wider">Alt Text (SEO)</Label>
                             <Input
                               placeholder="Nhập mô tả hình ảnh cho bộ đọc màn hình..."
                               className="text-xs h-8 bg-background focus-visible:ring-primary/20"
@@ -694,7 +694,7 @@ function GalleryFormInner({
                           </div>
 
                           <div className="flex items-center justify-between border-t pt-2 mt-1">
-                            <Label className="text-[10px] font-semibold text-slate-500 uppercase tracking-wider">Kích hoạt hiển thị</Label>
+                            <Label className="text-[11px] font-semibold text-slate-500 uppercase tracking-wider">Kích hoạt hiển thị</Label>
                             <FormField
                               control={form.control}
                               name={`items.${index}.is_active` as const}
@@ -713,7 +713,7 @@ function GalleryFormInner({
                   </div>
                 )}
                 {form.formState.errors.items && (
-                  <p className="text-[10px] font-semibold text-destructive mt-2 bg-destructive/5 border border-destructive/10 rounded-md p-2 flex items-center gap-1.5">
+                  <p className="text-[11px] font-semibold text-destructive mt-2 bg-destructive/5 border border-destructive/10 rounded-md p-2 flex items-center gap-1.5">
                     <Info className="h-4 w-4 text-destructive" />
                     <span>{form.formState.errors.items.message}</span>
                   </p>
@@ -756,7 +756,7 @@ function GalleryFormInner({
                           ))}
                         </SelectContent>
                       </Select>
-                      <FormMessage className="text-[10px]" />
+                      <FormMessage className="text-[11px]" />
                     </FormItem>
                   )}
                 />
@@ -775,7 +775,7 @@ function GalleryFormInner({
                           {...field}
                         />
                       </FormControl>
-                      <FormMessage className="text-[10px]" />
+                      <FormMessage className="text-[11px]" />
                     </FormItem>
                   )}
                 />
@@ -800,7 +800,7 @@ function GalleryFormInner({
                     <FormItem className="flex items-center justify-between border rounded-lg p-3 bg-muted/10">
                       <div className="space-y-0.5">
                         <FormLabel className="text-xs font-semibold">Bật hoạt động</FormLabel>
-                        <div className="text-[10px] text-muted-foreground">Hiển thị album ra ngoài portal</div>
+                        <div className="text-[11px] text-muted-foreground">Hiển thị album ra ngoài portal</div>
                       </div>
                       <FormControl>
                         <Switch
@@ -868,19 +868,19 @@ function GalleryFormInner({
                     {isUploadingCover ? (
                       <div className="flex flex-col items-center gap-2">
                         <span className="h-6 w-6 animate-spin rounded-full border-2 border-primary border-t-transparent" />
-                        <span className="text-[10px] font-medium text-muted-foreground">Đang tải lên...</span>
+                        <span className="text-[11px] font-medium text-muted-foreground">Đang tải lên...</span>
                       </div>
                     ) : (
                       <>
                         <Camera className="h-7 w-7 mb-1.5 opacity-60" />
-                        <span className="text-[10px] font-semibold text-foreground/80">Chọn ảnh bìa</span>
-                        <span className="text-[9px] text-muted-foreground/80 mt-0.5">Tỷ lệ 16:9, tối đa 5MB</span>
+                        <span className="text-[11px] font-semibold text-foreground/80">Chọn ảnh bìa</span>
+                        <span className="text-[11px] text-muted-foreground/80 mt-0.5">Tỷ lệ 16:9, tối đa 5MB</span>
                       </>
                     )}
                   </button>
                 )}
                 {form.formState.errors.cover_object_key && (
-                  <p className="text-[10px] font-semibold text-destructive mt-1">
+                  <p className="text-[11px] font-semibold text-destructive mt-1">
                     {form.formState.errors.cover_object_key.message}
                   </p>
                 )}

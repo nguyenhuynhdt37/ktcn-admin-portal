@@ -292,7 +292,7 @@ export function BannersPage() {
       <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 gap-3 bg-muted/20 p-3.5 rounded-xl border text-left">
         {/* Tìm kiếm tiêu đề */}
         <div className="space-y-1">
-          <label className="text-[10px] font-bold uppercase tracking-wider text-muted-foreground/80">Tìm kiếm</label>
+          <label className="text-[11px] font-bold uppercase tracking-wider text-muted-foreground/80">Tìm kiếm</label>
           <div className="relative">
             <Input
               placeholder="Nhập tiêu đề banner..."
@@ -308,7 +308,7 @@ export function BannersPage() {
 
         {/* Lọc vị trí */}
         <div className="space-y-1">
-          <label className="text-[10px] font-bold uppercase tracking-wider text-muted-foreground/80">Vị trí hiển thị</label>
+          <label className="text-[11px] font-bold uppercase tracking-wider text-muted-foreground/80">Vị trí hiển thị</label>
           <SearchableSelect
             options={positionFilterOptions}
             value={selectedPosition}

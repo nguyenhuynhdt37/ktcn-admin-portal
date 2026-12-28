@@ -507,7 +507,7 @@ function AcademicEditor({
               <item.icon className="size-4" />
               {item.label}
               {item.count !== undefined && (
-                <span className="rounded bg-muted px-1.5 py-0.5 text-[10px] text-muted-foreground">{item.count}</span>
+                <span className="rounded bg-muted px-1.5 py-0.5 text-[11px] text-muted-foreground">{item.count}</span>
               )}
             </button>
           ))}

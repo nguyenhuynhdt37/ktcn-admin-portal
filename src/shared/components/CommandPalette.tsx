@@ -23,7 +23,6 @@ import {
   Menu as MenuIcon,
   Languages,
   Bot,
-  Database,
   ClipboardList,
   UserCircle,
   SunMoon,
@@ -169,10 +168,6 @@ export function CommandPalette({
     {
       id: 'ai-hub', title: 'AI Hub', subtitle: 'Cài đặt trợ lý AI',
       icon: Bot, category: 'pages', action: () => go('/languages/ai-hub'), minScope: 'admin',
-    },
-    {
-      id: 'embedding', title: 'Cài đặt Embedding', subtitle: 'Vector embedding cho AI',
-      icon: Database, category: 'pages', action: () => go('/languages/embedding'), minScope: 'admin',
     },
     {
       id: 'audit-logs', title: 'Nhật ký hệ thống', subtitle: 'Lịch sử thao tác quản trị',
@@ -412,12 +407,12 @@ export function CommandPalette({
               <span className="text-[11px] font-bold tracking-tight text-foreground leading-tight">
                 Trường Kỹ thuật và Công nghệ
               </span>
-              <span className="text-[8px] text-muted-foreground font-mono leading-none">
+              <span className="text-[11px] text-muted-foreground font-mono leading-none">
                 CMS Search Portal
               </span>
             </div>
           </div>
-          <span className="text-[10px] text-muted-foreground font-medium uppercase tracking-wider bg-card px-2 py-0.5 rounded border border-border/40">
+          <span className="text-[11px] text-muted-foreground font-medium uppercase tracking-wider bg-card px-2 py-0.5 rounded border border-border/40">
             Hộp lệnh nhanh
           </span>
         </div>
@@ -434,7 +429,7 @@ export function CommandPalette({
           />
           <div className="flex items-center gap-2 shrink-0 ml-2">
             {isSearching && <Loader2 className="h-4 w-4 animate-spin text-muted-foreground" />}
-            <kbd className="pointer-events-none hidden h-6 select-none items-center gap-1 rounded border border-border bg-muted px-1.5 font-mono text-[10px] font-medium text-muted-foreground opacity-100 sm:flex">
+            <kbd className="pointer-events-none hidden h-6 select-none items-center gap-1 rounded border border-border bg-muted px-1.5 font-mono text-[11px] font-medium text-muted-foreground opacity-100 sm:flex">
               <span>ESC</span>
             </kbd>
           </div>
@@ -505,7 +500,7 @@ export function CommandPalette({
                                   <kbd
                                     key={keyIdx}
                                     className={cn(
-                                      'inline-flex h-5 min-w-[18px] items-center justify-center rounded px-1 font-mono text-[9px] font-bold shadow-xs',
+                                      'inline-flex h-5 min-w-[18px] items-center justify-center rounded px-1 font-mono text-[11px] font-bold shadow-xs',
                                       isActive
                                         ? 'bg-primary-foreground/20 border border-primary-foreground/30 text-primary-foreground'
                                         : 'bg-card border border-border text-muted-foreground'

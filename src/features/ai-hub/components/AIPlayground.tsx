@@ -178,7 +178,7 @@ export function AIPlayground({ connections, defaultModel, isLoadingModels }: AIP
               onChange={(e) => setTemperature(parseFloat(e.target.value))}
               className="w-full accent-primary cursor-pointer h-1.5 bg-muted rounded-lg appearance-none"
             />
-            <div className="flex justify-between text-[10px] text-muted-foreground">
+            <div className="flex justify-between text-[11px] text-muted-foreground">
               <span>Chính xác (0.0)</span>
               <span>Sáng tạo (1.2)</span>
             </div>
@@ -268,7 +268,7 @@ export function AIPlayground({ connections, defaultModel, isLoadingModels }: AIP
                     <div className="text-xs whitespace-pre-wrap leading-relaxed select-text font-medium">{msg.content}</div>
 
                     {msg.latency_ms !== undefined && (
-                      <div className={`flex flex-wrap items-center gap-2 mt-2 text-[9px] border-t pt-1.5 ${
+                      <div className={`flex flex-wrap items-center gap-2 mt-2 text-[11px] border-t pt-1.5 ${
                         msg.role === 'user' ? 'border-primary-foreground/20 text-primary-foreground/75' : 'border-border/60 text-muted-foreground'
                       }`}>
                         <span className="flex items-center gap-1">
@@ -282,7 +282,7 @@ export function AIPlayground({ connections, defaultModel, isLoadingModels }: AIP
                               {msg.actual_model}
                             </span>
                             {msg.actual_model !== msg.requested_model && (
-                              <Badge className="bg-amber-500/10 text-[8px] text-amber-600 dark:text-amber-400 hover:bg-amber-500/20 border-amber-500/20 h-4 px-1 rounded-sm scale-90">
+                              <Badge className="bg-amber-500/10 text-[11px] text-amber-600 dark:text-amber-400 hover:bg-amber-500/20 border-amber-500/20 h-4 px-1 rounded-sm scale-90">
                                 Khác tên đã chọn
                               </Badge>
                             )}

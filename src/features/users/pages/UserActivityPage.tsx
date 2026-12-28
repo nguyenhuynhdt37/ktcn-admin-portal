@@ -46,7 +46,7 @@ export function UserActivityPage() {
   const isAuthorized = isAdmin || userId === currentUser?.id
   const canView      = hasPermission('user.view') && isAuthorized
   const canUpdate    = hasPermission('user.update') && isAuthorized
-  const canLock      = isAdmin
+  const canLock      = isAdmin && userId !== currentUser?.id
   const canUnlock    = isAdmin
   const isSuperAdmin = currentUser?.roles?.includes('super_admin')
 

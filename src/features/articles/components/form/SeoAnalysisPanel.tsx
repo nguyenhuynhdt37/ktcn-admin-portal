@@ -226,7 +226,7 @@ export function SeoAnalysisPanel({
                     type="button"
                     key={idx}
                     onClick={() => setFocusKeyword(kw)}
-                    className="px-2 py-0.5 rounded-[4px] bg-muted hover:bg-muted-foreground/20 text-[10px] font-medium text-foreground cursor-pointer transition-colors"
+                    className="px-2 py-0.5 rounded-[4px] bg-muted hover:bg-muted-foreground/20 text-[11px] font-medium text-foreground cursor-pointer transition-colors"
                     title="Click để chọn làm Từ khóa chính"
                   >
                     {kw}
@@ -251,7 +251,7 @@ export function SeoAnalysisPanel({
                         <p className="font-semibold text-foreground leading-snug">
                           Cụm từ: <span className="underline decoration-primary decoration-2 underline-offset-2">"{link.anchor_text}"</span>
                         </p>
-                        <p className="font-mono text-[9px] text-primary truncate" title={link.url}>
+                        <p className="font-mono text-[11px] text-primary truncate" title={link.url}>
                           {link.url}
                         </p>
                       </div>
@@ -269,7 +269,7 @@ export function SeoAnalysisPanel({
                         )}
                       </Button>
                     </div>
-                    <p className="text-muted-foreground leading-relaxed text-[10px] italic">
+                    <p className="text-muted-foreground leading-relaxed text-[11px] italic">
                       Lý do: {link.reason}
                     </p>
                   </div>

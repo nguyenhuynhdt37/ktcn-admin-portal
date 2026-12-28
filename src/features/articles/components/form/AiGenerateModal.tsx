@@ -151,7 +151,7 @@ export function AiGenerateModal({
                 style={{ width: `${progress}%` }}
               />
             </div>
-            <span className="text-[10px] font-mono text-muted-foreground">{progress}%</span>
+            <span className="text-[11px] font-mono text-muted-foreground">{progress}%</span>
           </div>
         ) : (
           <div className="space-y-4 py-3 text-left">

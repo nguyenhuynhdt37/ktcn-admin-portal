@@ -415,7 +415,7 @@ export function BannerForm({
                       variant="ghost"
                       size="sm"
                       onClick={handleRemoveDesktop}
-                      className="h-7 text-[10px] text-destructive hover:bg-destructive/10 px-2 cursor-pointer flex items-center gap-1"
+                      className="h-7 text-[11px] text-destructive hover:bg-destructive/10 px-2 cursor-pointer flex items-center gap-1"
                     >
                       <Trash2 className="h-3 w-3" /> Xóa ảnh
                     </Button>
@@ -454,7 +454,7 @@ export function BannerForm({
                       </div>
                       <div className="space-y-0.5">
                         <span className="text-xs font-semibold text-slate-700 dark:text-slate-300">Tải ảnh lên</span>
-                        <p className="text-[10px] text-muted-foreground">Kích thước: 1920x600 hoặc tỷ lệ 16:5</p>
+                        <p className="text-[11px] text-muted-foreground">Kích thước: 1920x600 hoặc tỷ lệ 16:5</p>
                       </div>
                     </div>
                   )}
@@ -467,7 +467,7 @@ export function BannerForm({
                   )}
                 </button>
                 {form.formState.errors.desktop_image_object_key && (
-                  <span className="text-[10px] text-destructive mt-1 font-medium">
+                  <span className="text-[11px] text-destructive mt-1 font-medium">
                     {form.formState.errors.desktop_image_object_key.message}
                   </span>
                 )}
@@ -483,7 +483,7 @@ export function BannerForm({
                       variant="ghost"
                       size="sm"
                       onClick={handleRemoveMobile}
-                      className="h-7 text-[10px] text-destructive hover:bg-destructive/10 px-2 cursor-pointer flex items-center gap-1"
+                      className="h-7 text-[11px] text-destructive hover:bg-destructive/10 px-2 cursor-pointer flex items-center gap-1"
                     >
                       <Trash2 className="h-3 w-3" /> Xóa ảnh
                     </Button>
@@ -522,7 +522,7 @@ export function BannerForm({
                       </div>
                       <div className="space-y-0.5">
                         <span className="text-xs font-semibold text-slate-700 dark:text-slate-300">Tải ảnh lên</span>
-                        <p className="text-[10px] text-muted-foreground">Kích thước: 640x960 hoặc tỷ lệ 2:3</p>
+                        <p className="text-[11px] text-muted-foreground">Kích thước: 640x960 hoặc tỷ lệ 2:3</p>
                       </div>
                     </div>
                   )}
@@ -554,7 +554,7 @@ export function BannerForm({
                         {...field}
                       />
                     </FormControl>
-                    <FormMessage className="text-[10px]" />
+                    <FormMessage className="text-[11px]" />
                   </FormItem>
                 )}
               />
@@ -574,7 +574,7 @@ export function BannerForm({
                         value={field.value || ''}
                       />
                     </FormControl>
-                    <FormMessage className="text-[10px]" />
+                    <FormMessage className="text-[11px]" />
                   </FormItem>
                 )}
               />
@@ -601,7 +601,7 @@ export function BannerForm({
                           ))}
                         </SelectContent>
                       </Select>
-                      <FormMessage className="text-[10px]" />
+                      <FormMessage className="text-[11px]" />
                     </FormItem>
                   )}
                 />
@@ -623,10 +623,10 @@ export function BannerForm({
                           />
                         </FormControl>
                       </div>
-                      <FormDescription className="text-[9px] text-slate-400 mt-1 leading-normal">
+                      <FormDescription className="text-[11px] text-slate-400 mt-1 leading-normal">
                         Mục này tự động sắp xếp lại thứ tự các banner khác cùng vị trí.
                       </FormDescription>
-                      <FormMessage className="text-[10px]" />
+                      <FormMessage className="text-[11px]" />
                     </FormItem>
                   )}
                 />
@@ -660,7 +660,7 @@ export function BannerForm({
                         </SelectItem>
                       </SelectContent>
                     </Select>
-                    <FormMessage className="text-[10px]" />
+                    <FormMessage className="text-[11px]" />
                   </FormItem>
                 )}
               />
@@ -743,7 +743,7 @@ export function BannerForm({
                                         className="text-xs cursor-pointer flex items-center justify-between py-2 px-2.5"
                                       >
                                         <div className="flex flex-col gap-0.5 max-w-[90%] text-left">
-                                          <span className="text-[10px] font-bold text-emerald-700 bg-emerald-50 border border-emerald-200/40 rounded px-1.5 py-0.5 w-fit leading-normal">
+                                          <span className="text-[11px] font-bold text-emerald-700 bg-emerald-50 border border-emerald-200/40 rounded px-1.5 py-0.5 w-fit leading-normal">
                                             {art.categoryName}
                                           </span>
                                           <span className="font-semibold text-slate-800 line-clamp-1 leading-normal">
@@ -764,7 +764,7 @@ export function BannerForm({
                             </Command>
                           </PopoverContent>
                         </Popover>
-                        <FormMessage className="text-[10px]" />
+                        <FormMessage className="text-[11px]" />
                       </FormItem>
                     )
                   }}
@@ -784,10 +784,10 @@ export function BannerForm({
                           value={field.value || ''}
                         />
                       </FormControl>
-                      <FormDescription className="text-[9px] text-slate-400 leading-normal">
+                      <FormDescription className="text-[11px] text-slate-400 leading-normal">
                         Bỏ trống nếu banner này không cần liên kết (chỉ hiển thị ảnh tĩnh).
                       </FormDescription>
-                      <FormMessage className="text-[10px]" />
+                      <FormMessage className="text-[11px]" />
                     </FormItem>
                   )}
                 />
@@ -809,7 +809,7 @@ export function BannerForm({
                           value={field.value || ''}
                         />
                       </FormControl>
-                      <FormMessage className="text-[10px]" />
+                      <FormMessage className="text-[11px]" />
                     </FormItem>
                   )}
                 />
@@ -829,7 +829,7 @@ export function BannerForm({
                           value={field.value || ''}
                         />
                       </FormControl>
-                      <FormMessage className="text-[10px]" />
+                      <FormMessage className="text-[11px]" />
                     </FormItem>
                   )}
                 />

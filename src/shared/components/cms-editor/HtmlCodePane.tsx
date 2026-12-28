@@ -213,7 +213,7 @@ export function HtmlCodePane({
               title={`Chèn ${item.token} (${item.label})`}
               className="inline-flex items-center gap-1 rounded border border-primary/20 bg-background px-2 py-0.5 text-[11px] text-foreground hover:border-primary hover:bg-primary/5 transition-colors cursor-pointer disabled:opacity-50"
             >
-              <code className="font-mono text-[10px] text-primary font-semibold">{item.token}</code>
+              <code className="font-mono text-[11px] text-primary font-semibold">{item.token}</code>
               <span className="text-muted-foreground">· {item.label}</span>
             </button>
           ))}

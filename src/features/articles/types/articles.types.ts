@@ -153,7 +153,7 @@ export interface ArticleStats {
   draft_count: number
   archived_count: number
   trash_count: number
-  total_views_this_month: number
+  total_views: number
 }
 
 export interface BulkStatusPayload {

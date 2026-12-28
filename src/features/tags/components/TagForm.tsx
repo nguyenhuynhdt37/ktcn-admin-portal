@@ -86,7 +86,7 @@ export function TagForm({
                 </div>
                 <div className="flex items-center gap-2">
                   {isTranslating && (
-                    <span className="text-[10px] text-emerald-600 font-medium animate-pulse flex items-center gap-1">
+                    <span className="text-[11px] text-emerald-600 font-medium animate-pulse flex items-center gap-1">
                       <span className="h-1.5 w-1.5 rounded-full bg-emerald-500 animate-ping" />
                       Đang dịch tự động...
                     </span>
@@ -96,7 +96,7 @@ export function TagForm({
                       type="button"
                       variant="outline"
                       size="sm"
-                      className="h-6 border-primary/30 text-[10px] px-2 text-primary hover:bg-primary/5 cursor-pointer flex items-center gap-1"
+                      className="h-6 border-primary/30 text-[11px] px-2 text-primary hover:bg-primary/5 cursor-pointer flex items-center gap-1"
                       onClick={handleTranslateClick}
                       disabled={isTranslating || !form.watch('translations.vi.name')?.trim()}
                     >
@@ -157,7 +157,7 @@ export function TagForm({
                           }}
                         />
                       </FormControl>
-                      <FormMessage className="text-[10px]" />
+                      <FormMessage className="text-[11px]" />
                     </FormItem>
                   )}
                 />
@@ -171,7 +171,7 @@ export function TagForm({
                       <FormLabel className="text-xs font-semibold flex items-center justify-between">
                         <span>Slug ({activeTab.toUpperCase()})</span>
                         {isCheckingSlug && (
-                          <span className="text-[10px] text-primary animate-pulse font-normal flex items-center gap-1">
+                          <span className="text-[11px] text-primary animate-pulse font-normal flex items-center gap-1">
                             <span className="h-2 w-2 animate-spin rounded-full border border-primary border-t-transparent" />
                             Đang kiểm tra...
                           </span>
@@ -184,10 +184,10 @@ export function TagForm({
                           {...field}
                         />
                       </FormControl>
-                      <FormDescription className="text-[10px] leading-relaxed text-muted-foreground/80">
+                      <FormDescription className="text-[11px] leading-relaxed text-muted-foreground/80">
                         Để trống hệ thống sẽ tự tạo từ tên thẻ.
                       </FormDescription>
-                      <FormMessage className="text-[10px]" />
+                      <FormMessage className="text-[11px]" />
                     </FormItem>
                   )}
                 />
@@ -206,7 +206,7 @@ export function TagForm({
                           {...field}
                         />
                       </FormControl>
-                      <FormMessage className="text-[10px]" />
+                      <FormMessage className="text-[11px]" />
                     </FormItem>
                   )}
                 />
@@ -228,10 +228,10 @@ export function TagForm({
                       {...field}
                     />
                   </FormControl>
-                  <FormDescription className="text-[10px] leading-relaxed text-muted-foreground/80">
+                  <FormDescription className="text-[11px] leading-relaxed text-muted-foreground/80">
                     Độ ưu tiên hiển thị trên danh sách (số nhỏ hơn xếp trên).
                   </FormDescription>
-                  <FormMessage className="text-[10px]" />
+                  <FormMessage className="text-[11px]" />
                 </FormItem>
               )}
             />
@@ -244,7 +244,7 @@ export function TagForm({
                 <FormItem className="flex flex-row items-center justify-between rounded-lg border p-3.5 bg-muted/10">
                   <div className="space-y-0.5">
                     <FormLabel className="text-xs font-semibold">Đang hoạt động</FormLabel>
-                    <FormDescription className="text-[10px] leading-relaxed text-muted-foreground/80">
+                    <FormDescription className="text-[11px] leading-relaxed text-muted-foreground/80">
                       Cho phép hiển thị thẻ này khi gán vào bài viết.
                     </FormDescription>
                   </div>

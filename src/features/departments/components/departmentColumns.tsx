@@ -83,7 +83,7 @@ export const getDepartmentColumns = ({
           className="h-10 w-14 rounded-md object-cover border border-border"
         />
       ) : (
-        <div className="h-10 w-14 rounded-md bg-muted flex items-center justify-center text-[10px] text-muted-foreground/60 border border-border/40 font-mono">
+        <div className="h-10 w-14 rounded-md bg-muted flex items-center justify-center text-[11px] text-muted-foreground/60 border border-border/40 font-mono">
           No IMG
         </div>
       )
@@ -111,7 +111,7 @@ export const getDepartmentColumns = ({
             {item.name}
           </span>
           {enName && (
-            <span className="text-[10px] text-muted-foreground leading-normal truncate" title={enName}>
+            <span className="text-[11px] text-muted-foreground leading-normal truncate" title={enName}>
               {enName}
             </span>
           )}
@@ -120,7 +120,7 @@ export const getDepartmentColumns = ({
           <div className="flex items-center gap-1.5 shrink-0 mt-1">
             <span 
               className={cn(
-                "text-[8px] font-bold px-1 rounded-sm border select-none tracking-wider scale-90 origin-left",
+                "text-[11px] font-bold px-1 rounded-sm border select-none tracking-wider scale-90 origin-left",
                 item.is_translated?.vi 
                   ? "bg-emerald-500/15 text-emerald-600 border-emerald-500/20 dark:bg-emerald-500/20" 
                   : "bg-destructive/15 text-destructive border-destructive/20"
@@ -131,7 +131,7 @@ export const getDepartmentColumns = ({
             </span>
             <span 
               className={cn(
-                "text-[8px] font-bold px-1 rounded-sm border select-none tracking-wider scale-90 origin-left",
+                "text-[11px] font-bold px-1 rounded-sm border select-none tracking-wider scale-90 origin-left",
                 item.is_translated?.en 
                   ? "bg-emerald-500/15 text-emerald-600 border-emerald-500/20 dark:bg-emerald-500/20" 
                   : "bg-destructive/15 text-destructive border-destructive/20"
@@ -149,14 +149,14 @@ export const getDepartmentColumns = ({
                 href={safeWebsite}
                 target="_blank"
                 rel="noopener noreferrer"
-                className="text-[9px] text-primary hover:underline flex items-center gap-1 w-fit mt-0.5"
+                className="text-[11px] text-primary hover:underline flex items-center gap-1 w-fit mt-0.5"
                 onClick={(e) => e.stopPropagation()}
               >
                 <Globe className="h-2.5 w-2.5" />
                 <span>{item.website.replace(/^https?:\/\//, '')}</span>
               </a>
             ) : (
-              <span className="text-[9px] text-muted-foreground mt-0.5">{item.website}</span>
+              <span className="text-[11px] text-muted-foreground mt-0.5">{item.website}</span>
             )
           })()}
         </div>
@@ -173,13 +173,13 @@ export const getDepartmentColumns = ({
           {item.phone && (
             <div className="flex items-center gap-1 truncate" title={`Điện thoại: ${item.phone}`}>
               <Phone className="h-3 w-3 text-slate-400 shrink-0" />
-              <span className="font-mono text-[10px]">{item.phone}</span>
+              <span className="font-mono text-[11px]">{item.phone}</span>
             </div>
           )}
           {item.email && (
             <div className="flex items-center gap-1 truncate" title={`Email: ${item.email}`}>
               <Mail className="h-3 w-3 text-slate-400 shrink-0" />
-              <span className="truncate text-[10px]">{item.email}</span>
+              <span className="truncate text-[11px]">{item.email}</span>
             </div>
           )}
           {!item.phone && !item.email && <span className="text-slate-400">-</span>}
@@ -223,7 +223,7 @@ export const getDepartmentColumns = ({
       const count = row.original.staff_count
       return (
         <div className="flex justify-center">
-          <Badge variant="secondary" className="bg-slate-100 text-slate-700 hover:bg-slate-100/80 gap-1 rounded px-2 text-[10px] font-semibold border shadow-none">
+          <Badge variant="secondary" className="bg-slate-100 text-slate-700 hover:bg-slate-100/80 gap-1 rounded px-2 text-[11px] font-semibold border shadow-none">
             <Users className="h-3 w-3 text-slate-400" />
             {count}
           </Badge>

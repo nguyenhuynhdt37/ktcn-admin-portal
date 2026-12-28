@@ -48,7 +48,7 @@ function CharCounter({
       </div>
       <span
         className={cn(
-          'text-[10px] font-mono font-semibold tabular-nums',
+          'text-[11px] font-mono font-semibold tabular-nums',
           isOver ? 'text-red-600' : 'text-muted-foreground'
         )}
       >
@@ -116,7 +116,7 @@ export default function ArticleSeoInspector({
                 max={seoAnalysis.maxTitleLength}
                 isOver={seoAnalysis.isTitleOverLimit}
               />
-              <p className="text-[10px] text-muted-foreground italic leading-normal">
+              <p className="text-[11px] text-muted-foreground italic leading-normal">
                 * Hậu tố thương hiệu được ghép tự động, không lưu vào DB.
               </p>
             </div>
@@ -196,7 +196,7 @@ export default function ArticleSeoInspector({
                 />
               </div>
               <div className="p-3 space-y-0.5">
-                <div className="text-[9px] text-muted-foreground uppercase font-semibold font-mono tracking-wider">
+                <div className="text-[11px] text-muted-foreground uppercase font-semibold font-mono tracking-wider">
                   {publicSiteHost}
                 </div>
                 <div className="text-xs font-bold text-foreground line-clamp-1">

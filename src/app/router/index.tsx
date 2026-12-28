@@ -80,11 +80,6 @@ const ArticlesPage = lazy(() =>
 const ArticleFormPage = lazy(() => import('@/features/articles/pages/ArticleFormPage'))
 const ArticleEditPage = lazy(() => import('@/features/articles/pages/ArticleEditPage'))
 const ArticleDetailPage = lazy(() => import('@/features/articles/pages/ArticleDetailPage'))
-const ArticleDraftsPage = lazy(() =>
-  import('@/features/articles/pages/ArticleDraftsPage').then((m) => ({
-    default: m.ArticleDraftsPage,
-  }))
-)
 const ProfilePage = lazy(() =>
   import('@/features/profile/pages/ProfilePage').then((m) => ({ default: m.ProfilePage }))
 )
@@ -255,7 +250,7 @@ export const router = createBrowserRouter([
       },
       {
         path: 'articles/drafts',
-        element: <CmsModuleRoute module="article">{withSuspense(<ArticleDraftsPage />)}</CmsModuleRoute>,
+        element: <Navigate to="/articles?is_draft=true&sort_by=updated_at" replace />,
       },
       {
         path: 'consultations',

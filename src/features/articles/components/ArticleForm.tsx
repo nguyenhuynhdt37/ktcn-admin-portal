@@ -269,7 +269,7 @@ export function ArticleForm({ articleId, showDraftsFeature = true }: ArticleForm
                 <FileText className="h-4 w-4 text-muted-foreground" />
                 <span>Bản nháp của tôi</span>
                 {draftCount > 0 && (
-                  <Badge variant="secondary" className="px-1.5 py-0.5 text-[10px] bg-primary/10 text-primary border-primary/20">
+                  <Badge variant="secondary" className="px-1.5 py-0.5 text-[11px] bg-primary/10 text-primary border-primary/20">
                     {draftCount}
                   </Badge>
                 )}

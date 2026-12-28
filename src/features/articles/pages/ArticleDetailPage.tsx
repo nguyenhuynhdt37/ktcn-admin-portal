@@ -103,7 +103,7 @@ export default function ArticleDetailPage() {
           <Card className="border shadow-xs overflow-hidden">
             {/* Language Tabs */}
             <div className="px-5 pt-3 pb-2 border-b border-border/60 flex items-center justify-between bg-muted/15">
-              <span className="text-[10px] font-bold uppercase tracking-widest text-muted-foreground">
+              <span className="text-[11px] font-bold uppercase tracking-widest text-muted-foreground">
                 Ngôn ngữ xem trước
               </span>
               <div className="flex border bg-muted/30 rounded-lg p-0.5 gap-0.5">
@@ -113,7 +113,7 @@ export default function ArticleDetailPage() {
                     type="button"
                     onClick={() => setActiveTab(tab.code)}
                     className={cn(
-                      'flex items-center gap-1 py-1 px-2.5 rounded-md text-[10px] font-bold transition-all cursor-pointer',
+                      'flex items-center gap-1 py-1 px-2.5 rounded-md text-[11px] font-bold transition-all cursor-pointer',
                       activeTab === tab.code
                         ? 'bg-card text-foreground shadow-xs border border-border/60'
                         : 'text-muted-foreground hover:text-foreground'

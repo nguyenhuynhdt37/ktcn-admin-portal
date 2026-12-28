@@ -32,17 +32,17 @@ export function AuditLogDetailSheet({ item, open, onOpenChange }: AuditLogDetail
           
           return (
             <div key={key} className="p-3 rounded-xl border border-slate-100 dark:border-slate-900 bg-slate-50/50 dark:bg-slate-950/30 flex flex-col gap-1.5">
-              <span className="text-[10px] font-bold text-indigo-500 dark:text-indigo-400 font-mono uppercase tracking-wider">{key}</span>
+              <span className="text-[11px] font-bold text-indigo-500 dark:text-indigo-400 font-mono uppercase tracking-wider">{key}</span>
               {isOldNew ? (
                 <div className="grid grid-cols-2 gap-2 text-xs">
                   <div className="space-y-0.5">
-                    <span className="text-[9px] text-slate-400 font-semibold">Giá trị cũ</span>
+                    <span className="text-[11px] text-slate-400 font-semibold">Giá trị cũ</span>
                     <div className="p-2 rounded bg-rose-50/30 dark:bg-rose-950/10 text-rose-600 dark:text-rose-400 font-mono break-all border border-rose-100/10 text-xs">
                       {String(oldNewVal.old ?? '—')}
                     </div>
                   </div>
                   <div className="space-y-0.5">
-                    <span className="text-[9px] text-slate-400 font-semibold">Giá trị mới</span>
+                    <span className="text-[11px] text-slate-400 font-semibold">Giá trị mới</span>
                     <div className="p-2 rounded bg-emerald-50/30 dark:bg-emerald-950/10 text-emerald-600 dark:text-emerald-400 font-mono break-all border border-emerald-100/10 text-xs">
                       {String(oldNewVal.new ?? '—')}
                     </div>
@@ -107,7 +107,7 @@ export function AuditLogDetailSheet({ item, open, onOpenChange }: AuditLogDetail
                 <div className="space-y-1.5">
                   <p className="text-xs font-semibold text-slate-400">ID đối tượng</p>
                   <div className="p-2.5 rounded-xl bg-slate-50 dark:bg-slate-900/50 border border-slate-100/50 dark:border-slate-800">
-                    <p className="text-[10px] font-mono text-slate-500 dark:text-slate-400 break-all select-all leading-tight">{item.target_id}</p>
+                    <p className="text-[11px] font-mono text-slate-500 dark:text-slate-400 break-all select-all leading-tight">{item.target_id}</p>
                   </div>
                 </div>
               )}

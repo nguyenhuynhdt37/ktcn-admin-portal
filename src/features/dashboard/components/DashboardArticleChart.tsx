@@ -109,7 +109,7 @@ export function DashboardArticleChart({ data }: DashboardArticleChartProps) {
           <div className="absolute inset-0 flex items-center justify-center pointer-events-none">
             <div className="text-center">
               <span className="text-3xl font-black">{data.total.toLocaleString('vi-VN')}</span>
-              <p className="text-[10px] text-muted-foreground">Tổng bài viết</p>
+              <p className="text-[11px] text-muted-foreground">Tổng bài viết</p>
             </div>
           </div>
         </div>

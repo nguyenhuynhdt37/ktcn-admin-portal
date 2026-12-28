@@ -71,7 +71,7 @@ export function BioSection({ bio, setBio, disabled }: BioSectionProps) {
         <div>
           <h2 className="text-lg font-semibold text-foreground">Tiểu sử & Thông tin cá nhân (Bio)</h2>
           <p className="text-xs text-muted-foreground mt-0.5">
-            Nhấn <kbd className="px-1.5 py-0.5 rounded bg-muted text-[10px] font-mono border">Esc</kbd> hoặc nút Thu nhỏ để thoát chế độ toàn màn hình
+            Nhấn <kbd className="px-1.5 py-0.5 rounded bg-muted text-[11px] font-mono border">Esc</kbd> hoặc nút Thu nhỏ để thoát chế độ toàn màn hình
           </p>
         </div>
         <Button

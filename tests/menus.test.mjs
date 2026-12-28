@@ -34,3 +34,10 @@ test('a published or active target shows no warning', () => {
   assert.equal(menuTargetWarning('ARCHIVED'), 'Bài đã lưu trữ')
   assert.equal(menuTargetWarning('LA'), 'LA')
 })
+
+test('menu cảnh báo khi đích là bản nháp, bài hết hạn hoặc danh mục đang ẩn', () => {
+  for (const status of ['DRAFT', 'EXPIRED', 'HIDDEN']) {
+    assert.notEqual(menuTargetWarning(status), null)
+    assert.notEqual(menuTargetWarning(status), status)
+  }
+})

@@ -22,6 +22,9 @@ const STATUS_WARNINGS: Record<string, string> = {
   INACTIVE: 'Đích đang tắt',
   SCHEDULED: 'Bài chưa tới lịch đăng',
   ARCHIVED: 'Bài đã lưu trữ',
+  DRAFT: 'Bài còn là bản nháp',
+  EXPIRED: 'Bài đã hết hạn',
+  HIDDEN: 'Danh mục đang ẩn',
 }
 
 /** Cảnh báo khi đích của mục menu không xem được; đích đang hoạt động hoặc đã đăng thì không có. */

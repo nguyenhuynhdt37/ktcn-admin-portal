@@ -122,7 +122,7 @@ function ImageUploadBox({
           <div className="flex flex-col items-center gap-1 p-3 text-center text-muted-foreground">
             <Upload className="h-5 w-5 text-primary/70" />
             <span className="text-xs font-medium text-foreground">Tải ảnh lên</span>
-            <span className="text-[10px]">PNG, WebP, JPG, SVG (≤ 10 MB)</span>
+            <span className="text-[11px]">PNG, WebP, JPG, SVG (≤ 10 MB)</span>
           </div>
         )}
         {uploading && (
@@ -208,7 +208,7 @@ export function BrandingTab({
                   <FormControl>
                     <Input className="h-9 text-xs" {...field} />
                   </FormControl>
-                  <FormMessage className="text-[10px]" />
+                  <FormMessage className="text-[11px]" />
                 </FormItem>
               )}
             />

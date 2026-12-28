@@ -87,7 +87,7 @@ export const getArticleColumns = ({
           className="h-10 w-14 rounded-md object-cover border border-border"
         />
       ) : (
-        <div className="h-10 w-14 rounded-md bg-muted flex items-center justify-center text-[10px] text-muted-foreground/60 border border-border/40 font-mono">
+        <div className="h-10 w-14 rounded-md bg-muted flex items-center justify-center text-[11px] text-muted-foreground/60 border border-border/40 font-mono">
           No IMG
         </div>
       )
@@ -132,7 +132,7 @@ export const getArticleColumns = ({
                   <Badge
                     key={tag.id}
                     variant="outline"
-                    className="text-[10px] py-0 px-1.5 font-normal rounded border-transparent"
+                    className="text-[11px] py-0 px-1.5 font-normal rounded border-transparent"
                     style={
                       tag.color
                         ? {
@@ -148,7 +148,7 @@ export const getArticleColumns = ({
                 )
               })}
               {article.tags.length > 3 && (
-                <Badge variant="outline" className="text-[10px] py-0 px-1 font-normal text-muted-foreground rounded">
+                <Badge variant="outline" className="text-[11px] py-0 px-1 font-normal text-muted-foreground rounded">
                   +{article.tags.length - 3}
                 </Badge>
               )}
@@ -166,7 +166,7 @@ export const getArticleColumns = ({
       return (
         <div className="flex flex-col text-left">
           <span className="text-sm font-medium text-foreground">{category?.name || '(Chưa phân loại)'}</span>
-          <span className="text-[10px] text-muted-foreground truncate max-w-[120px]">
+          <span className="text-[11px] text-muted-foreground truncate max-w-[120px]">
             {category?.slug || ''}
           </span>
         </div>
@@ -183,7 +183,7 @@ export const getArticleColumns = ({
           <Badge
             variant="outline"
             className={cn(
-              "text-[9px] py-0 px-1 rounded font-bold border-none",
+              "text-[11px] py-0 px-1 rounded font-bold border-none",
               isTranslated.vi ? "bg-emerald-500/10 text-emerald-600" : "bg-slate-100 text-slate-400"
             )}
           >
@@ -192,7 +192,7 @@ export const getArticleColumns = ({
           <Badge
             variant="outline"
             className={cn(
-              "text-[9px] py-0 px-1 rounded font-bold border-none",
+              "text-[11px] py-0 px-1 rounded font-bold border-none",
               isTranslated.en ? "bg-sky-500/10 text-sky-600" : "bg-slate-100 text-slate-400"
             )}
           >
@@ -217,7 +217,7 @@ export const getArticleColumns = ({
               className="h-6 w-6 rounded-full object-cover border border-border"
             />
           ) : (
-            <div className="h-6 w-6 rounded-full bg-muted flex items-center justify-center text-[10px] font-bold border border-border">
+            <div className="h-6 w-6 rounded-full bg-muted flex items-center justify-center text-[11px] font-bold border border-border">
               {author?.full_name?.charAt(0).toUpperCase() || 'U'}
             </div>
           )}
@@ -225,7 +225,7 @@ export const getArticleColumns = ({
             <span className="text-xs font-semibold text-foreground truncate max-w-[100px]" title={author?.full_name || ''}>
               {author?.full_name || ''}
             </span>
-            <span className="text-[9px] text-muted-foreground truncate max-w-[100px]" title={author?.username || ''}>
+            <span className="text-[11px] text-muted-foreground truncate max-w-[100px]" title={author?.username || ''}>
               {author?.username || ''}
             </span>
           </div>
@@ -277,6 +277,14 @@ export const getArticleColumns = ({
     id: 'status',
     header: 'Trạng thái',
     cell: ({ row }) => {
+      // Bản nháp giữ sẵn trạng thái sẽ dùng khi đăng, nên phải xét cờ nháp trước
+      if (row.original.is_draft) {
+        return (
+          <Badge className="bg-amber-500/10 text-amber-700 border border-amber-500/20 shadow-none hover:bg-amber-500/15 py-0.5 px-2.5 rounded-full font-medium text-xs">
+            Bản nháp
+          </Badge>
+        )
+      }
       const status = row.original.status
       switch (status) {
         case 'PUBLISHED':
@@ -322,7 +330,7 @@ export const getArticleColumns = ({
           <span className="font-semibold text-foreground/80">
             {dayjs(article.created_at).format('DD/MM/YYYY')}
           </span>
-          <span className="text-[10px] text-muted-foreground/75">Lúc: {dayjs(article.created_at).format('HH:mm')}</span>
+          <span className="text-[11px] text-muted-foreground/75">Lúc: {dayjs(article.created_at).format('HH:mm')}</span>
         </div>
       )
     }
@@ -342,11 +350,11 @@ export const getArticleColumns = ({
     ),
     cell: ({ row }) => {
       const article = row.original
-      if (article.status === 'PUBLISHED' && article.published_at) {
+      if (!article.is_draft && article.status === 'PUBLISHED' && article.published_at) {
         return (
           <div className="flex flex-col text-xs text-emerald-600 gap-0.5 text-left font-medium">
             <span>{dayjs(article.published_at).format('DD/MM/YYYY')}</span>
-            <span className="text-[10px] opacity-80">Lúc: {dayjs(article.published_at).format('HH:mm')}</span>
+            <span className="text-[11px] opacity-80">Lúc: {dayjs(article.published_at).format('HH:mm')}</span>
           </div>
         )
       }
@@ -354,7 +362,7 @@ export const getArticleColumns = ({
         return (
           <div className="flex flex-col text-xs text-sky-600 gap-0.5 text-left font-medium">
             <span>{dayjs(article.publish_at).format('DD/MM/YYYY')}</span>
-            <span className="text-[10px] opacity-80">Lên lịch: {dayjs(article.publish_at).format('HH:mm')}</span>
+            <span className="text-[11px] opacity-80">Lên lịch: {dayjs(article.publish_at).format('HH:mm')}</span>
           </div>
         )
       }
@@ -407,7 +415,7 @@ export const getArticleColumns = ({
                     </DropdownMenuItem>
                   )}
 
-                  {canEdit && article.status === 'PUBLISHED' && (
+                  {canEdit && !article.is_draft && article.status === 'PUBLISHED' && (
                     <DropdownMenuItem
                       className="cursor-pointer"
                       onClick={() => onArchive(article.id)}

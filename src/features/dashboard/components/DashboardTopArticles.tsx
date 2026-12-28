@@ -72,7 +72,7 @@ export function DashboardTopArticles({ data }: DashboardTopArticlesProps) {
               <div key={item.id} className="flex items-start gap-3">
                 {/* Rank Badge */}
                 <span
-                  className={`w-6 h-6 rounded-full flex items-center justify-center text-[10px] font-bold shrink-0 mt-0.5 ${
+                  className={`w-6 h-6 rounded-full flex items-center justify-center text-[11px] font-bold shrink-0 mt-0.5 ${
                     RANK_STYLES[rank] ?? 'bg-slate-200 text-slate-600'
                   }`}
                 >
@@ -86,7 +86,7 @@ export function DashboardTopArticles({ data }: DashboardTopArticlesProps) {
                       {item.title}
                     </span>
                     {item.category_name && (
-                      <span className="shrink-0 inline-flex items-center rounded-full bg-emerald-50 px-1.5 py-0.5 text-[10px] font-medium text-emerald-700">
+                      <span className="shrink-0 inline-flex items-center rounded-full bg-emerald-50 px-1.5 py-0.5 text-[11px] font-medium text-emerald-700">
                         {item.category_name}
                       </span>
                     )}

@@ -97,7 +97,7 @@ export function AdminNotificationBell() {
       >
         <Bell className="h-5 w-5" />
         {unreadCount > 0 && (
-          <span className="absolute top-1 right-1 flex min-w-4 items-center justify-center rounded-full bg-destructive px-1 text-[10px] leading-4 font-bold text-white">
+          <span className="absolute top-1 right-1 flex min-w-4 items-center justify-center rounded-full bg-destructive px-1 text-[11px] leading-4 font-bold text-white">
             {unreadCount > 9 ? '9+' : unreadCount}
           </span>
         )}

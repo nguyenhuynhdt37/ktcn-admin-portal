@@ -44,7 +44,6 @@ import {
   Images,
   Languages,
   BrainCircuit,
-  Fingerprint,
   Tag,
   MessageSquareText,
   BookOpen,
@@ -218,7 +217,6 @@ function SidebarContent({ user, onClose, collapsed = false }: SidebarContentProp
 
       { type: 'group', label: 'Hệ thống & AI' },
       { label: 'AI Management Hub', href: '/languages/ai-hub', icon: BrainCircuit, permission: null },
-      { label: 'Cấu hình Embedding', href: '/languages/embedding', icon: Fingerprint, permission: null },
       { label: 'Ngôn ngữ', href: '/languages', icon: Languages, permission: null },
       { label: 'Thành viên', href: '/users', icon: Users, permission: null },
       { label: 'Nhật ký hoạt động', href: '/audit-logs', icon: FileSpreadsheet, permission: 'menu.audit' },
@@ -254,7 +252,7 @@ function SidebarContent({ user, onClose, collapsed = false }: SidebarContentProp
               <br />
               VÀ CÔNG NGHỆ
             </span>
-            <span className="text-[9px] text-muted-foreground font-mono mt-0.5 leading-none">
+            <span className="text-[11px] text-muted-foreground font-mono mt-0.5 leading-none">
               CMS Portal
             </span>
           </div>
@@ -273,7 +271,7 @@ function SidebarContent({ user, onClose, collapsed = false }: SidebarContentProp
               return (
                 <div
                   key={idx}
-                  className="pt-4 pb-1.5 px-3 text-[10px] font-bold tracking-wider text-muted-foreground/70 uppercase font-mono"
+                  className="pt-4 pb-1.5 px-3 text-[11px] font-bold tracking-wider text-muted-foreground/70 uppercase font-mono"
                 >
                   {item.label}
                 </div>
@@ -436,7 +434,7 @@ export function AdminLayout() {
             >
               <Search className="mr-2 h-4 w-4 shrink-0 opacity-70" />
               <span className="inline-flex">Tìm kiếm nhanh...</span>
-              <kbd className="pointer-events-none absolute right-[0.3rem] top-[0.3rem] hidden h-6 select-none items-center gap-1 rounded border bg-muted px-1.5 font-mono text-[9px] font-medium opacity-100 sm:flex">
+              <kbd className="pointer-events-none absolute right-[0.3rem] top-[0.3rem] hidden h-6 select-none items-center gap-1 rounded border bg-muted px-1.5 font-mono text-[11px] font-medium opacity-100 sm:flex">
                 <span>{modKey}</span>K
               </kbd>
             </Button>

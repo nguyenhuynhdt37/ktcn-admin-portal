@@ -130,7 +130,7 @@ export function DashboardStatCards({ data }: DashboardStatCardsProps) {
               {/* Badge */}
               {badge && (
                 <span
-                  className={`inline-flex items-center gap-1.5 w-fit text-[10px] font-semibold px-2 py-0.5 rounded-full ${
+                  className={`inline-flex items-center gap-1.5 w-fit text-[11px] font-semibold px-2 py-0.5 rounded-full ${
                     badge.variant === 'success'
                       ? 'bg-emerald-500/10 text-emerald-600'
                       : 'bg-red-500/10 text-red-600'
@@ -148,7 +148,7 @@ export function DashboardStatCards({ data }: DashboardStatCardsProps) {
 
               {/* Subtitle */}
               {subtitle && (
-                <span className="text-[10px] text-muted-foreground">{subtitle}</span>
+                <span className="text-[11px] text-muted-foreground">{subtitle}</span>
               )}
             </CardContent>
           </Card>
