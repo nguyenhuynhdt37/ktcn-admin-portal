@@ -97,7 +97,7 @@ export function ArticleBasicInfoSection({
                 size="sm"
                 onClick={onTranslateTitle}
                 disabled={isTranslatingTitle || disabled}
-                className="h-6 px-2 text-[10px] text-primary hover:bg-primary/5 cursor-pointer flex items-center gap-1 font-semibold border border-primary/20"
+                className="h-6 px-2 text-[11px] text-primary hover:bg-primary/5 cursor-pointer flex items-center gap-1 font-semibold border border-primary/20"
               >
                 {isTranslatingTitle ? <Loader2 className="h-3 w-3 animate-spin" /> : <Languages className="h-3 w-3" />}
                 <span>Dịch từ Tiếng Việt</span>
@@ -125,7 +125,7 @@ export function ArticleBasicInfoSection({
               Đường dẫn (Slug)
             </Label>
             {isCheckingSlug && (
-              <span className="flex items-center gap-1 text-[10px] text-muted-foreground animate-pulse">
+              <span className="flex items-center gap-1 text-[11px] text-muted-foreground animate-pulse">
                 <Loader2 className="h-3 w-3 animate-spin text-primary" />
                 Đang kiểm tra trùng...
               </span>
@@ -153,7 +153,7 @@ export function ArticleBasicInfoSection({
                 size="sm"
                 onClick={handleSummarize}
                 disabled={isSummarizing || disabled || !content.trim()}
-                className="h-6 px-2 text-[10px] text-purple-600 dark:text-purple-400 hover:bg-purple-500/5 cursor-pointer flex items-center gap-1 font-semibold border border-purple-500/20"
+                className="h-6 px-2 text-[11px] text-purple-600 dark:text-purple-400 hover:bg-purple-500/5 cursor-pointer flex items-center gap-1 font-semibold border border-purple-500/20"
                 title="Sử dụng AI tự động tóm tắt từ nội dung bài viết dài"
               >
                 {isSummarizing ? <Loader2 className="h-3 w-3 animate-spin" /> : <Sparkles className="h-3 w-3 animate-pulse" />}
@@ -167,7 +167,7 @@ export function ArticleBasicInfoSection({
                   size="sm"
                   onClick={onTranslateExcerpt}
                   disabled={isTranslatingExcerpt || disabled}
-                  className="h-6 px-2 text-[10px] text-primary hover:bg-primary/5 cursor-pointer flex items-center gap-1 font-semibold border border-primary/20"
+                  className="h-6 px-2 text-[11px] text-primary hover:bg-primary/5 cursor-pointer flex items-center gap-1 font-semibold border border-primary/20"
                 >
                   {isTranslatingExcerpt ? <Loader2 className="h-3 w-3 animate-spin" /> : <Languages className="h-3 w-3" />}
                   <span>Dịch từ Tiếng Việt</span>

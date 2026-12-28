@@ -71,7 +71,7 @@ export const getBannerColumns = ({
               className="h-full w-full object-cover"
             />
           ) : (
-            <div className="flex h-full w-full items-center justify-center text-[10px] text-muted-foreground bg-slate-100">
+            <div className="flex h-full w-full items-center justify-center text-[11px] text-muted-foreground bg-slate-100">
               Không có ảnh
             </div>
           )}
@@ -99,17 +99,17 @@ export const getBannerColumns = ({
             {item.title}
           </span>
           {item.description && (
-            <span className="text-[10px] text-muted-foreground leading-normal line-clamp-1" title={item.description}>
+            <span className="text-[11px] text-muted-foreground leading-normal line-clamp-1" title={item.description}>
               {item.description}
             </span>
           )}
           {item.target_type === 'ARTICLE' && item.article_id && (
             <div className="flex items-center gap-1.5 mt-0.5" onClick={(e) => e.stopPropagation()}>
-              <Badge variant="outline" className="text-[9px] font-semibold text-emerald-700 border-emerald-200/50 bg-emerald-50/50 px-1.5 py-0 shadow-none flex items-center gap-1 rounded">
+              <Badge variant="outline" className="text-[11px] font-semibold text-emerald-700 border-emerald-200/50 bg-emerald-50/50 px-1.5 py-0 shadow-none flex items-center gap-1 rounded">
                 <BookOpen className="h-2.5 w-2.5 shrink-0" />
                 <span>Bài viết CMS</span>
               </Badge>
-              <span className="text-[9px] font-mono text-slate-400 truncate max-w-[120px]" title={item.article_id}>
+              <span className="text-[11px] font-mono text-slate-400 truncate max-w-[120px]" title={item.article_id}>
                 {item.article_id}
               </span>
             </div>
@@ -121,14 +121,14 @@ export const getBannerColumns = ({
                 href={safeUrl}
                 target="_blank"
                 rel="noopener noreferrer"
-                className="text-[9px] text-primary hover:underline flex items-center gap-1 w-fit mt-0.5"
+                className="text-[11px] text-primary hover:underline flex items-center gap-1 w-fit mt-0.5"
                 onClick={(e) => e.stopPropagation()}
               >
                 <ExternalLink className="h-2.5 w-2.5 shrink-0" />
                 <span className="truncate max-w-[150px]">{item.link_url}</span>
               </a>
             ) : (
-              <span className="text-[9px] text-muted-foreground truncate max-w-[150px] mt-0.5">
+              <span className="text-[11px] text-muted-foreground truncate max-w-[150px] mt-0.5">
                 {item.link_url}
               </span>
             )
@@ -144,7 +144,7 @@ export const getBannerColumns = ({
       const pos = row.original.position
       const label = positionLabels[pos] || pos
       return (
-        <Badge variant="outline" className="text-[10px] font-medium rounded px-2 py-0.5 border shadow-none bg-slate-50 text-slate-700">
+        <Badge variant="outline" className="text-[11px] font-medium rounded px-2 py-0.5 border shadow-none bg-slate-50 text-slate-700">
           {label}
         </Badge>
       )
@@ -188,16 +188,16 @@ export const getBannerColumns = ({
       const end = formatDate(item.end_at)
 
       return (
-        <div className="flex flex-col gap-0.5 text-[10px] text-muted-foreground">
+        <div className="flex flex-col gap-0.5 text-[11px] text-muted-foreground">
           {start && (
             <div className="flex items-center gap-1">
-              <span className="text-[9px] font-bold text-emerald-600">Từ:</span>
+              <span className="text-[11px] font-bold text-emerald-600">Từ:</span>
               <span className="font-mono">{start}</span>
             </div>
           )}
           {end && (
             <div className="flex items-center gap-1">
-              <span className="text-[9px] font-bold text-amber-600">Đến:</span>
+              <span className="text-[11px] font-bold text-amber-600">Đến:</span>
               <span className="font-mono">{end}</span>
             </div>
           )}

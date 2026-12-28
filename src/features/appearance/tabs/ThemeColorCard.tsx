@@ -73,7 +73,7 @@ export function ThemeColorCard({ form }: { form: UseFormReturn<SettingsFormValue
                   </span>
                   <div className="min-w-0">
                     <p className="truncate text-xs font-semibold text-foreground">{preset.label}</p>
-                    <p className="font-mono text-[10px] uppercase text-muted-foreground">
+                    <p className="font-mono text-[11px] uppercase text-muted-foreground">
                       {preset.color}
                     </p>
                   </div>
@@ -104,7 +104,7 @@ export function ThemeColorCard({ form }: { form: UseFormReturn<SettingsFormValue
               />
               <div>
                 <p className="text-xs font-semibold text-foreground">Màu tùy chỉnh (Mã HEX)</p>
-                <p className="text-[10px] text-muted-foreground">
+                <p className="text-[11px] text-muted-foreground">
                   Tự động nội suy sắc độ đậm/nhạt đồng bộ toàn trang
                 </p>
               </div>
@@ -138,7 +138,7 @@ export function ThemeColorCard({ form }: { form: UseFormReturn<SettingsFormValue
                       />
                     </div>
                   </FormControl>
-                  <FormMessage className="text-[10px]" />
+                  <FormMessage className="text-[11px]" />
                 </FormItem>
               )}
             />
@@ -151,7 +151,7 @@ export function ThemeColorCard({ form }: { form: UseFormReturn<SettingsFormValue
             style={{ backgroundColor: activeHex }}
           >
             <span>TRƯỜNG KỸ THUẬT VÀ CÔNG NGHỆ · ĐẠI HỌC VINH</span>
-            <span className="rounded bg-white/20 px-2 py-0.5 text-[10px]">Xem trước thanh màu</span>
+            <span className="rounded bg-white/20 px-2 py-0.5 text-[11px]">Xem trước thanh màu</span>
           </div>
         </div>
       </CardContent>

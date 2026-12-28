@@ -119,13 +119,13 @@ export const getTeacherColumns = ({
                 {item.full_name}
               </span>
               {hasTitleOrDegree && (
-                <Badge variant="secondary" className="px-1 py-0 text-[8px] h-3.5 font-bold bg-muted/60 text-muted-foreground border-none rounded">
+                <Badge variant="secondary" className="px-1 py-0 text-[11px] h-3.5 font-bold bg-muted/60 text-muted-foreground border-none rounded">
                   {label}
                 </Badge>
               )}
             </div>
             {item.email && (
-              <span className="text-[10px] text-muted-foreground truncate" title={item.email}>
+              <span className="text-[11px] text-muted-foreground truncate" title={item.email}>
                 {item.email}
               </span>
             )}
@@ -134,7 +134,7 @@ export const getTeacherColumns = ({
             <div className="flex items-center gap-1 mt-1">
               <span 
                 className={cn(
-                  "text-[8px] font-bold px-1 rounded-sm border select-none tracking-wider scale-90 origin-left",
+                  "text-[11px] font-bold px-1 rounded-sm border select-none tracking-wider scale-90 origin-left",
                   item.is_translated?.vi 
                     ? "bg-emerald-500/15 text-emerald-600 border-emerald-500/20 dark:bg-emerald-500/20" 
                     : "bg-destructive/15 text-destructive border-destructive/20"
@@ -145,7 +145,7 @@ export const getTeacherColumns = ({
               </span>
               <span 
                 className={cn(
-                  "text-[8px] font-bold px-1 rounded-sm border select-none tracking-wider scale-90 origin-left",
+                  "text-[11px] font-bold px-1 rounded-sm border select-none tracking-wider scale-90 origin-left",
                   item.is_translated?.en 
                     ? "bg-emerald-500/15 text-emerald-600 border-emerald-500/20 dark:bg-emerald-500/20" 
                     : "bg-destructive/15 text-destructive border-destructive/20"
@@ -194,7 +194,7 @@ export const getTeacherColumns = ({
           {item.phone && (
             <div className="flex items-center gap-1 truncate" title={`SĐT: ${item.phone}`}>
               <Phone className="h-3 w-3 text-slate-400 shrink-0" />
-              <span className="font-mono text-[10px]">{item.phone}</span>
+              <span className="font-mono text-[11px]">{item.phone}</span>
             </div>
           )}
           {item.website && (() => {
@@ -204,14 +204,14 @@ export const getTeacherColumns = ({
                 href={safeWebsite}
                 target="_blank"
                 rel="noopener noreferrer"
-                className="text-[9px] text-primary hover:underline flex items-center gap-1 w-fit mt-0.5"
+                className="text-[11px] text-primary hover:underline flex items-center gap-1 w-fit mt-0.5"
                 onClick={(e) => e.stopPropagation()}
               >
                 <Globe className="h-2.5 w-2.5 shrink-0" />
                 <span className="truncate max-w-[120px]">{item.website.replace(/^https?:\/\//, '')}</span>
               </a>
             ) : (
-              <span className="text-[9px] text-muted-foreground truncate max-w-[120px] mt-0.5">{item.website}</span>
+              <span className="text-[11px] text-muted-foreground truncate max-w-[120px] mt-0.5">{item.website}</span>
             )
           })()}
           {!item.phone && !item.website && <span className="text-slate-400">-</span>}

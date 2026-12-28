@@ -84,7 +84,7 @@ export const getTagColumns = ({
             </span>
           </div>
           {enName && (
-            <span className="text-[10px] text-muted-foreground leading-normal truncate" title={enName}>
+            <span className="text-[11px] text-muted-foreground leading-normal truncate" title={enName}>
               {enName}
             </span>
           )}
@@ -93,7 +93,7 @@ export const getTagColumns = ({
           <div className="flex items-center gap-1.5 shrink-0 mt-1">
             <span
               className={cn(
-                "text-[8px] font-bold px-1 rounded-sm border select-none tracking-wider scale-90 origin-left",
+                "text-[11px] font-bold px-1 rounded-sm border select-none tracking-wider scale-90 origin-left",
                 item.is_translated?.vi
                   ? "bg-emerald-500/15 text-emerald-600 border-emerald-500/20 dark:bg-emerald-500/20"
                   : "bg-destructive/15 text-destructive border-destructive/20"
@@ -104,7 +104,7 @@ export const getTagColumns = ({
             </span>
             <span
               className={cn(
-                "text-[8px] font-bold px-1 rounded-sm border select-none tracking-wider scale-90 origin-left",
+                "text-[11px] font-bold px-1 rounded-sm border select-none tracking-wider scale-90 origin-left",
                 item.is_translated?.en
                   ? "bg-emerald-500/15 text-emerald-600 border-emerald-500/20 dark:bg-emerald-500/20"
                   : "bg-destructive/15 text-destructive border-destructive/20"
@@ -134,7 +134,7 @@ export const getTagColumns = ({
       const count = row.original.article_count
       return (
         <div className="flex justify-center">
-          <Badge variant="secondary" className="bg-slate-100 text-slate-700 hover:bg-slate-100/80 gap-1 rounded px-2 text-[10px] font-semibold border shadow-none">
+          <Badge variant="secondary" className="bg-slate-100 text-slate-700 hover:bg-slate-100/80 gap-1 rounded px-2 text-[11px] font-semibold border shadow-none">
             <FileText className="h-3 w-3 text-slate-400" />
             {count}
           </Badge>

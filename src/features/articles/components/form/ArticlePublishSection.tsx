@@ -119,7 +119,7 @@ export function ArticlePublishSection({
             renderOption={(option) => (
               <div className="flex items-center justify-between w-full py-0.5">
                 <span className="text-sm font-medium">{option.label}</span>
-                <span className="text-[10px] text-muted-foreground bg-muted px-1.5 py-0.5 rounded-sm font-mono shrink-0">
+                <span className="text-[11px] text-muted-foreground bg-muted px-1.5 py-0.5 rounded-sm font-mono shrink-0">
                   {option.article_count} bài viết
                 </span>
               </div>
@@ -196,7 +196,7 @@ export function ArticlePublishSection({
                   />
                   <span className="text-sm font-medium">{option.label}</span>
                 </div>
-                <span className="text-[10px] text-muted-foreground bg-muted px-1.5 py-0.5 rounded-sm font-mono shrink-0">
+                <span className="text-[11px] text-muted-foreground bg-muted px-1.5 py-0.5 rounded-sm font-mono shrink-0">
                   {option.article_count} bài viết
                 </span>
               </div>
@@ -279,7 +279,7 @@ export function ArticlePublishSection({
             <div className="flex items-center justify-between">
               <div className="space-y-0.5">
                 <Label className="text-xs font-semibold text-foreground">Ghim lên đầu trang</Label>
-                <p className="text-[10px] text-muted-foreground">Luôn hiển thị ở đầu danh sách</p>
+                <p className="text-[11px] text-muted-foreground">Luôn hiển thị ở đầu danh sách</p>
               </div>
               <Switch
                 checked={isPinned}

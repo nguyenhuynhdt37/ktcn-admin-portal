@@ -141,24 +141,24 @@ export function AIEmbeddingSandbox({ embeddingModels, defaultModel }: AIEmbeddin
           <div className="mt-5 space-y-4 border-t pt-4">
             <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
               <div className="p-3 bg-muted/30 rounded-lg border text-center">
-                <span className="text-[10px] uppercase font-bold text-muted-foreground block">Mô hình thực tế</span>
+                <span className="text-[11px] uppercase font-bold text-muted-foreground block">Mô hình thực tế</span>
                 <div className="mt-1 flex items-center justify-center gap-1">
                   <span className="text-xs font-mono font-bold text-foreground truncate max-w-[140px]" title={embeddingResult.actual_model}>
                     {embeddingResult.actual_model}
                   </span>
                   {embeddingResult.actual_model !== effectiveModel && (
-                    <Badge className="bg-amber-500/10 text-amber-600 dark:text-amber-400 border-amber-500/20 text-[9px] py-0 px-1.5">
+                    <Badge className="bg-amber-500/10 text-amber-600 dark:text-amber-400 border-amber-500/20 text-[11px] py-0 px-1.5">
                       Fallback
                     </Badge>
                   )}
                 </div>
               </div>
               <div className="p-3 bg-muted/30 rounded-lg border text-center">
-                <span className="text-[10px] uppercase font-bold text-muted-foreground block">Số chiều Vector</span>
+                <span className="text-[11px] uppercase font-bold text-muted-foreground block">Số chiều Vector</span>
                 <span className="text-xs font-extrabold text-primary block mt-1">{embeddingResult.dimensions} dimensions</span>
               </div>
               <div className="p-3 bg-muted/30 rounded-lg border text-center">
-                <span className="text-[10px] uppercase font-bold text-muted-foreground block">Thời gian phản hồi</span>
+                <span className="text-[11px] uppercase font-bold text-muted-foreground block">Thời gian phản hồi</span>
                 <span className="text-xs font-extrabold text-emerald-600 dark:text-emerald-400 block mt-1">{embeddingResult.latency_ms} ms</span>
               </div>
             </div>
@@ -167,7 +167,7 @@ export function AIEmbeddingSandbox({ embeddingModels, defaultModel }: AIEmbeddin
             <div className="space-y-2">
               <div className="flex justify-between items-center text-xs text-muted-foreground">
                 <span className="font-semibold">Mô phỏng đặc trưng ngữ nghĩa (Vector Heatmap Preview):</span>
-                <span className="text-[10px]">Hiển thị 80 chiều đầu tiên (Chuẩn hóa nhiệt độ HSL)</span>
+                <span className="text-[11px]">Hiển thị 80 chiều đầu tiên (Chuẩn hóa nhiệt độ HSL)</span>
               </div>
               <div 
                 className="grid gap-0.5 p-2 bg-slate-950 dark:bg-slate-900 rounded-lg border overflow-hidden"
@@ -208,7 +208,7 @@ export function AIEmbeddingSandbox({ embeddingModels, defaultModel }: AIEmbeddin
             {/* Vector Text Area Preview */}
             <div className="space-y-1.5">
               <span className="text-xs font-semibold text-muted-foreground block">Mảng Vector giá trị số (10 phần tử đầu tiên):</span>
-              <pre className="p-3 bg-muted/20 text-[10px] font-mono rounded-lg border text-foreground/80 overflow-x-auto select-all leading-normal">
+              <pre className="p-3 bg-muted/20 text-[11px] font-mono rounded-lg border text-foreground/80 overflow-x-auto select-all leading-normal">
                 {JSON.stringify(embeddingResult.embedding.slice(0, 10), null, 2).replace(']', ',\n  ...\n]')}
               </pre>
             </div>

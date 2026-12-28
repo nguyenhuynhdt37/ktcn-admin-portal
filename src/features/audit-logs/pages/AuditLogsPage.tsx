@@ -164,7 +164,7 @@ export function AuditLogsPage() {
         return (
           <div className="flex items-center gap-2">
             <div className="h-6 w-6 rounded-full bg-indigo-50 dark:bg-indigo-950/40 flex items-center justify-center border border-indigo-100 dark:border-indigo-900/30">
-              <span className="text-[10px] font-bold text-indigo-600 dark:text-indigo-400 uppercase">
+              <span className="text-[11px] font-bold text-indigo-600 dark:text-indigo-400 uppercase">
                 {username?.trim().charAt(0) || '?'}
               </span>
             </div>
@@ -282,7 +282,7 @@ export function AuditLogsPage() {
           </div>
           <div className="mt-3 flex items-baseline gap-2">
             <span className="text-2xl font-bold text-slate-950 dark:text-white tracking-tight">{stats.total}</span>
-            <span className="text-[10px] font-semibold text-emerald-600 bg-emerald-50 dark:bg-emerald-950/20 dark:text-emerald-400 px-1.5 py-0.5 rounded">Tất cả</span>
+            <span className="text-[11px] font-semibold text-emerald-600 bg-emerald-50 dark:bg-emerald-950/20 dark:text-emerald-400 px-1.5 py-0.5 rounded">Tất cả</span>
           </div>
         </div>
 
@@ -299,7 +299,7 @@ export function AuditLogsPage() {
           </div>
           <div className="mt-3 flex items-baseline gap-2">
             <span className="text-2xl font-bold text-slate-950 dark:text-white tracking-tight">{stats.uniqueActors}</span>
-            <span className="text-[10px] font-semibold text-slate-500 bg-slate-100 dark:bg-slate-900 dark:text-slate-400 px-1.5 py-0.5 rounded">Hoạt động</span>
+            <span className="text-[11px] font-semibold text-slate-500 bg-slate-100 dark:bg-slate-900 dark:text-slate-400 px-1.5 py-0.5 rounded">Hoạt động</span>
           </div>
         </div>
 
@@ -316,7 +316,7 @@ export function AuditLogsPage() {
           </div>
           <div className="mt-3 flex items-baseline gap-2">
             <span className="text-2xl font-bold text-slate-950 dark:text-white tracking-tight">{stats.uniqueIps}</span>
-            <span className="text-[10px] font-semibold text-amber-600 bg-amber-50 dark:bg-amber-950/20 dark:text-amber-400 px-1.5 py-0.5 rounded">Duy nhất</span>
+            <span className="text-[11px] font-semibold text-amber-600 bg-amber-50 dark:bg-amber-950/20 dark:text-amber-400 px-1.5 py-0.5 rounded">Duy nhất</span>
           </div>
         </div>
 
@@ -333,7 +333,7 @@ export function AuditLogsPage() {
           </div>
           <div className="mt-3 flex items-baseline gap-2">
             <span className="text-2xl font-bold text-slate-950 dark:text-white tracking-tight">{stats.criticals}</span>
-            <span className="text-[10px] font-semibold text-rose-600 bg-rose-50 dark:bg-rose-950/20 dark:text-rose-400 px-1.5 py-0.5 rounded">Cần lưu ý</span>
+            <span className="text-[11px] font-semibold text-rose-600 bg-rose-50 dark:bg-rose-950/20 dark:text-rose-400 px-1.5 py-0.5 rounded">Cần lưu ý</span>
           </div>
         </div>
       </div>

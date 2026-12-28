@@ -182,7 +182,7 @@ function MenuItemConfigForm({
                 size="sm"
                 onClick={handleTranslateClick}
                 disabled={isTranslating}
-                className="h-7 text-[10px] px-2 text-primary hover:bg-primary/10 cursor-pointer flex items-center gap-1 font-semibold"
+                className="h-7 text-[11px] px-2 text-primary hover:bg-primary/10 cursor-pointer flex items-center gap-1 font-semibold"
               >
                 {isTranslating ? (
                   <Loader2 className="h-3 w-3 animate-spin" />
@@ -234,7 +234,7 @@ function MenuItemConfigForm({
               <span className="text-destructive">*</span>
             </Label>
             {isTranslating && (
-              <span className="text-[10px] text-primary font-semibold animate-pulse flex items-center gap-1">
+              <span className="text-[11px] text-primary font-semibold animate-pulse flex items-center gap-1">
                 <Loader2 className="h-2.5 w-2.5 animate-spin" />
                 Đang dịch tự động...
               </span>
@@ -345,7 +345,7 @@ function MenuItemConfigForm({
               <Label htmlFor="openInNewTab" className="text-xs font-semibold text-foreground/80">
                 Mở trong tab mới
               </Label>
-              <p className="text-[10px] text-muted-foreground">
+              <p className="text-[11px] text-muted-foreground">
                 Thêm thuộc tính target="_blank"
               </p>
             </div>
@@ -365,7 +365,7 @@ function MenuItemConfigForm({
                 {isVisible ? <Eye className="h-3.5 w-3.5 text-primary" /> : <EyeOff className="h-3.5 w-3.5 text-muted-foreground" />}
                 Trạng thái hiển thị
               </Label>
-              <p className="text-[10px] text-muted-foreground">
+              <p className="text-[11px] text-muted-foreground">
                 Cho phép hiển thị trên giao diện người dùng
               </p>
             </div>
@@ -469,7 +469,7 @@ export function ArticleSelect({
                 </span>
                 <span className="text-[11px] text-muted-foreground flex flex-wrap items-center gap-1.5">
                   {selectedArticle.category?.name && (
-                    <span className="bg-muted px-1.5 py-0.5 rounded-[4px] text-[10px] font-medium">{selectedArticle.category.name}</span>
+                    <span className="bg-muted px-1.5 py-0.5 rounded-[4px] text-[11px] font-medium">{selectedArticle.category.name}</span>
                   )}
                   {selectedArticle.view_count != null && (
                     <span>{selectedArticle.view_count.toLocaleString()} lượt xem</span>
@@ -565,12 +565,12 @@ export function ArticleSelect({
                     {/* Meta row */}
                     <div className={cn('flex flex-wrap items-center gap-1.5 text-[11px]', isSelected ? 'text-primary-foreground/70' : 'text-muted-foreground')}>
                       {statusInfo && (
-                        <span className={cn('px-1.5 py-0.5 rounded-[4px] font-medium text-[10px]', isSelected ? 'bg-primary-foreground/20 text-primary-foreground' : statusInfo.color)}>
+                        <span className={cn('px-1.5 py-0.5 rounded-[4px] font-medium text-[11px]', isSelected ? 'bg-primary-foreground/20 text-primary-foreground' : statusInfo.color)}>
                           {statusInfo.label}
                         </span>
                       )}
                       {art.category?.name && (
-                        <span className={cn('px-1.5 py-0.5 rounded-[4px] font-medium text-[10px]', isSelected ? 'bg-primary-foreground/20 text-primary-foreground' : 'bg-muted text-muted-foreground')}>
+                        <span className={cn('px-1.5 py-0.5 rounded-[4px] font-medium text-[11px]', isSelected ? 'bg-primary-foreground/20 text-primary-foreground' : 'bg-muted text-muted-foreground')}>
                           {art.category.name}
                         </span>
                       )}
@@ -750,7 +750,7 @@ export function DepartmentSelect({
                     <div className={cn('flex flex-wrap items-center gap-1.5 text-[11px]', isSelected ? 'text-primary-foreground/70' : 'text-muted-foreground')}>
                       {/* Active badge */}
                       <span className={cn(
-                        'px-1.5 py-0.5 rounded-[4px] font-medium text-[10px]',
+                        'px-1.5 py-0.5 rounded-[4px] font-medium text-[11px]',
                         isSelected
                           ? 'bg-primary-foreground/20 text-primary-foreground'
                           : isActive
@@ -763,7 +763,7 @@ export function DepartmentSelect({
                       {/* Staff count */}
                       {dept.staff_count != null && (
                         <span className={cn(
-                          'px-1.5 py-0.5 rounded-[4px] font-medium text-[10px]',
+                          'px-1.5 py-0.5 rounded-[4px] font-medium text-[11px]',
                           isSelected ? 'bg-primary-foreground/20 text-primary-foreground' : 'bg-muted text-muted-foreground'
                         )}>
                           {dept.staff_count} GV
@@ -772,7 +772,7 @@ export function DepartmentSelect({
 
                       {/* Code */}
                       {dept.code && (
-                        <span className="font-mono text-[10px] opacity-70">{dept.code}</span>
+                        <span className="font-mono text-[11px] opacity-70">{dept.code}</span>
                       )}
 
                       {/* Office */}

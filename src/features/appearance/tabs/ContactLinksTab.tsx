@@ -80,7 +80,7 @@ function LinkListEditor({
                     <FormControl>
                       <Input placeholder="Liên hệ" className="h-8 bg-background text-xs" {...field} />
                     </FormControl>
-                    <FormMessage className="text-[10px]" />
+                    <FormMessage className="text-[11px]" />
                   </FormItem>
                 )}
               />
@@ -93,7 +93,7 @@ function LinkListEditor({
                     <FormControl>
                       <Input placeholder="Contact" className="h-8 bg-background text-xs" {...field} />
                     </FormControl>
-                    <FormMessage className="text-[10px]" />
+                    <FormMessage className="text-[11px]" />
                   </FormItem>
                 )}
               />
@@ -110,7 +110,7 @@ function LinkListEditor({
                         {...field}
                       />
                     </FormControl>
-                    <FormMessage className="text-[10px]" />
+                    <FormMessage className="text-[11px]" />
                   </FormItem>
                 )}
               />
@@ -154,7 +154,7 @@ function LinkListEditor({
                           className="scale-75 cursor-pointer"
                         />
                       </FormControl>
-                      <span className="whitespace-nowrap text-[10px] text-muted-foreground">
+                      <span className="whitespace-nowrap text-[11px] text-muted-foreground">
                         Tab mới
                       </span>
                     </FormItem>
@@ -235,7 +235,7 @@ export function ContactLinksTab({ form }: { form: UseFormReturn<SettingsFormValu
                   <FormControl>
                     <Input className={`h-9 text-xs ${mono ? 'font-mono' : ''}`} {...field} />
                   </FormControl>
-                  <FormMessage className="text-[10px]" />
+                  <FormMessage className="text-[11px]" />
                 </FormItem>
               )}
             />
@@ -292,7 +292,7 @@ export function ContactLinksTab({ form }: { form: UseFormReturn<SettingsFormValu
                   <FormControl>
                     <Input className={`h-9 text-xs ${mono ? 'font-mono' : ''}`} {...field} />
                   </FormControl>
-                  <FormMessage className="text-[10px]" />
+                  <FormMessage className="text-[11px]" />
                 </FormItem>
               )}
             />

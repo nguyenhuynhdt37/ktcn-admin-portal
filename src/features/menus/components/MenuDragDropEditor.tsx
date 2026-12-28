@@ -625,8 +625,8 @@ export function MenuDragDropEditor({
   return (
     <div className="space-y-4">
       {/* Header bar */}
-      <div className="flex items-center justify-between border-b pb-3">
-        <div>
+      <div className="flex flex-wrap items-center justify-between gap-3 border-b pb-3">
+        <div className="min-w-0 flex-1 basis-60">
           <h3 className="font-semibold text-foreground text-sm flex items-center gap-1.5">
             Cây Menu Kéo Thả Phân Cấp
           </h3>

@@ -180,7 +180,7 @@ export function ArticleMediaSection({
             className="hidden"
             disabled={disabled}
           />
-          <p className="text-[10px] text-muted-foreground text-center max-w-[200px]">
+          <p className="text-[11px] text-muted-foreground text-center max-w-[200px]">
             Ảnh hiển thị trong danh sách. Tỷ lệ khuyên dùng 4:3 hoặc 1:1, tối đa 2MB.
           </p>
         </CardContent>
@@ -249,7 +249,7 @@ export function ArticleMediaSection({
             className="hidden"
             disabled={disabled}
           />
-          <p className="text-[10px] text-muted-foreground text-center max-w-[200px]">
+          <p className="text-[11px] text-muted-foreground text-center max-w-[200px]">
             Ảnh rộng hiển thị ở đầu bài viết. Tỷ lệ khuyên dùng 16:9, tối đa 2MB.
           </p>
         </CardContent>

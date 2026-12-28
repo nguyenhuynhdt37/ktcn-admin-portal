@@ -670,7 +670,7 @@ function TeacherFormInner({
                         <FormControl>
                           <Input placeholder="Ví dụ: Nguyễn Văn A" className="text-xs focus-visible:ring-primary/20 h-9 bg-background" {...field} />
                         </FormControl>
-                        <FormMessage className="text-[10px]" />
+                        <FormMessage className="text-[11px]" />
                       </FormItem>
                     )}
                   />
@@ -686,7 +686,7 @@ function TeacherFormInner({
                           <Button
                             type="button"
                             variant="ghost"
-                            className="h-6 text-[10px] text-primary hover:bg-primary/5 px-1.5 flex items-center gap-1 cursor-pointer"
+                            className="h-6 text-[11px] text-primary hover:bg-primary/5 px-1.5 flex items-center gap-1 cursor-pointer"
                             onClick={onTranslateEnglishNameClick}
                             disabled={isTranslatingName}
                           >
@@ -697,7 +697,7 @@ function TeacherFormInner({
                         <FormControl>
                           <Input placeholder="Ví dụ: Nguyen Van A" className="text-xs focus-visible:ring-primary/20 h-9 bg-background" {...field} />
                         </FormControl>
-                        <FormMessage className="text-[10px]" />
+                        <FormMessage className="text-[11px]" />
                       </FormItem>
                     )}
                   />
@@ -725,7 +725,7 @@ function TeacherFormInner({
                             ))}
                           </SelectContent>
                         </Select>
-                        <FormMessage className="text-[10px]" />
+                        <FormMessage className="text-[11px]" />
                       </FormItem>
                     )}
                   />
@@ -751,7 +751,7 @@ function TeacherFormInner({
                             ))}
                           </SelectContent>
                         </Select>
-                        <FormMessage className="text-[10px]" />
+                        <FormMessage className="text-[11px]" />
                       </FormItem>
                     )}
                   />
@@ -780,7 +780,7 @@ function TeacherFormInner({
                             ))}
                           </SelectContent>
                         </Select>
-                        <FormMessage className="text-[10px]" />
+                        <FormMessage className="text-[11px]" />
                       </FormItem>
                     )}
                   />
@@ -807,7 +807,7 @@ function TeacherFormInner({
                             ))}
                           </SelectContent>
                         </Select>
-                        <FormMessage className="text-[10px]" />
+                        <FormMessage className="text-[11px]" />
                       </FormItem>
                     )}
                   />
@@ -861,7 +861,7 @@ function TeacherFormInner({
                           <Button
                             type="button"
                             variant="ghost"
-                            className="h-6 text-[10px] text-primary hover:bg-primary/5 px-1.5 flex items-center gap-1 cursor-pointer"
+                            className="h-6 text-[11px] text-primary hover:bg-primary/5 px-1.5 flex items-center gap-1 cursor-pointer"
                             onClick={onTranslateResearchInterestsClick}
                             disabled={isTranslatingInterests}
                           >
@@ -877,7 +877,7 @@ function TeacherFormInner({
                             value={field.value || ''}
                           />
                         </FormControl>
-                        <FormMessage className="text-[10px]" />
+                        <FormMessage className="text-[11px]" />
                       </FormItem>
                     )}
                   />
@@ -889,7 +889,7 @@ function TeacherFormInner({
                       <Button
                         type="button"
                         variant="ghost"
-                        className="h-6 text-[10px] text-primary hover:bg-primary/5 px-1.5 flex items-center gap-1 cursor-pointer"
+                        className="h-6 text-[11px] text-primary hover:bg-primary/5 px-1.5 flex items-center gap-1 cursor-pointer"
                         onClick={onTranslateBiographyClick}
                         disabled={isTranslatingBiography}
                       >
@@ -910,7 +910,7 @@ function TeacherFormInner({
                               minHeight={250}
                             />
                           </FormControl>
-                          <FormMessage className="text-[10px]" />
+                          <FormMessage className="text-[11px]" />
                         </FormItem>
                       )}
                     />
@@ -934,7 +934,7 @@ function TeacherFormInner({
                             value={field.value || ''}
                           />
                         </FormControl>
-                        <FormMessage className="text-[10px]" />
+                        <FormMessage className="text-[11px]" />
                       </FormItem>
                     )}
                   />
@@ -955,7 +955,7 @@ function TeacherFormInner({
                               minHeight={250}
                             />
                           </FormControl>
-                          <FormMessage className="text-[10px]" />
+                          <FormMessage className="text-[11px]" />
                         </FormItem>
                       )}
                     />
@@ -992,7 +992,7 @@ function TeacherFormInner({
                       ) : (
                         <div className="flex flex-col items-center text-muted-foreground/55 p-4">
                           <Camera className="h-9 w-9 mb-1.5 opacity-50" />
-                          <span className="text-[10px] font-semibold">Chưa có ảnh</span>
+                          <span className="text-[11px] font-semibold">Chưa có ảnh</span>
                         </div>
                       )}
 
@@ -1002,7 +1002,7 @@ function TeacherFormInner({
                             type="button"
                             size="sm"
                             variant="secondary"
-                            className="h-7 text-[10px] font-semibold cursor-pointer px-2 rounded-md"
+                            className="h-7 text-[11px] font-semibold cursor-pointer px-2 rounded-md"
                             onClick={() => fileInputRef.current?.click()}
                           >
                             Chọn ảnh
@@ -1036,10 +1036,10 @@ function TeacherFormInner({
                       className="hidden"
                     />
                     
-                    <p className="text-[10px] text-muted-foreground leading-relaxed">
+                    <p className="text-[11px] text-muted-foreground leading-relaxed">
                       Hỗ trợ định dạng JPG, PNG. Ảnh đại diện sẽ tự động được lưu và tối ưu hóa trên máy chủ.
                     </p>
-                    <FormMessage className="text-[10px]" />
+                    <FormMessage className="text-[11px]" />
                   </CardContent>
                 </Card>
               )}
@@ -1061,7 +1061,7 @@ function TeacherFormInner({
                       <FormControl>
                         <Input placeholder="username@university.edu.vn" className="text-xs focus-visible:ring-primary/20 h-9 bg-background" {...field} value={field.value || ''} />
                       </FormControl>
-                      <FormMessage className="text-[10px]" />
+                      <FormMessage className="text-[11px]" />
                     </FormItem>
                   )}
                 />
@@ -1076,7 +1076,7 @@ function TeacherFormInner({
                       <FormControl>
                         <Input placeholder="Ví dụ: 0987654321..." className="text-xs focus-visible:ring-primary/20 h-9 bg-background font-mono" {...field} value={field.value || ''} />
                       </FormControl>
-                      <FormMessage className="text-[10px]" />
+                      <FormMessage className="text-[11px]" />
                     </FormItem>
                   )}
                 />
@@ -1091,7 +1091,7 @@ function TeacherFormInner({
                       <FormControl>
                         <Input placeholder="Ví dụ: Phòng 301, Nhà A1" className="text-xs focus-visible:ring-primary/20 h-9 bg-background" {...field} value={field.value || ''} />
                       </FormControl>
-                      <FormMessage className="text-[10px]" />
+                      <FormMessage className="text-[11px]" />
                     </FormItem>
                   )}
                 />
@@ -1106,7 +1106,7 @@ function TeacherFormInner({
                       <FormControl>
                         <Input placeholder="https://scholar.google.com/..." className="text-xs focus-visible:ring-primary/20 h-9 bg-background" {...field} value={field.value || ''} />
                       </FormControl>
-                      <FormMessage className="text-[10px]" />
+                      <FormMessage className="text-[11px]" />
                     </FormItem>
                   )}
                 />
@@ -1129,10 +1129,10 @@ function TeacherFormInner({
                       <FormControl>
                         <Input type="number" min={1} step={1} placeholder="1" className="text-xs focus-visible:ring-primary/20 h-9 bg-background" {...field} />
                       </FormControl>
-                      <FormDescription className="text-[10px] leading-relaxed text-muted-foreground/80">
+                      <FormDescription className="text-[11px] leading-relaxed text-muted-foreground/80">
                         Vị trí trong đơn vị, 1 là đứng đầu. Những người phía sau tự động lùi xuống.
                       </FormDescription>
-                      <FormMessage className="text-[10px]" />
+                      <FormMessage className="text-[11px]" />
                     </FormItem>
                   )}
                 />
@@ -1145,7 +1145,7 @@ function TeacherFormInner({
                     <FormItem className="flex flex-row items-center justify-between rounded-lg border p-3.5 bg-muted/10">
                       <div className="space-y-0.5">
                         <FormLabel className="text-xs font-semibold">Trạng thái hoạt động</FormLabel>
-                        <FormDescription className="text-[10px] leading-relaxed text-muted-foreground/80">
+                        <FormDescription className="text-[11px] leading-relaxed text-muted-foreground/80">
                           Cho phép giảng viên hoạt động và hiển thị trên cổng thông tin.
                         </FormDescription>
                       </div>

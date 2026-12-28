@@ -149,7 +149,7 @@ export function DepartmentSeoAnalysisPanel({
           {/* Google Preview */}
           {analysis.google_preview && (
             <div className="bg-background border rounded-lg p-4 space-y-1 shadow-xs">
-              <div className="text-[10px] uppercase font-bold text-muted-foreground tracking-wider mb-1">
+              <div className="text-[11px] uppercase font-bold text-muted-foreground tracking-wider mb-1">
                 Xem trước trên Google
               </div>
               <div className="text-[#1a0dab] hover:underline text-[16px] leading-[20px] font-medium truncate">
@@ -168,7 +168,7 @@ export function DepartmentSeoAnalysisPanel({
           {analysis.generated_seo_title && onApplySeoTitle && (
             <div className="p-2.5 rounded-lg border border-purple-500/15 bg-purple-500/5 flex items-center justify-between gap-3 text-xs animate-fade-in">
               <div className="space-y-0.5 flex-1 min-w-0">
-                <span className="text-[10px] font-bold text-purple-600 dark:text-purple-400">Tiêu đề SEO đề xuất từ AI:</span>
+                <span className="text-[11px] font-bold text-purple-600 dark:text-purple-400">Tiêu đề SEO đề xuất từ AI:</span>
                 <p className="font-medium text-foreground truncate">{analysis.generated_seo_title}</p>
               </div>
               <Button
@@ -176,7 +176,7 @@ export function DepartmentSeoAnalysisPanel({
                 size="sm"
                 variant="outline"
                 onClick={() => onApplySeoTitle(analysis.generated_seo_title)}
-                className="h-6 px-2 text-[10px] border-purple-500/20 text-purple-600 dark:text-purple-400 hover:bg-purple-600 hover:text-white shrink-0 cursor-pointer"
+                className="h-6 px-2 text-[11px] border-purple-500/20 text-purple-600 dark:text-purple-400 hover:bg-purple-600 hover:text-white shrink-0 cursor-pointer"
               >
                 Áp dụng
               </Button>
@@ -187,7 +187,7 @@ export function DepartmentSeoAnalysisPanel({
           {analysis.generated_meta_description && onApplySeoDescription && (
             <div className="p-2.5 rounded-lg border border-purple-500/15 bg-purple-500/5 flex items-center justify-between gap-3 text-xs animate-fade-in">
               <div className="space-y-0.5 flex-1 min-w-0">
-                <span className="text-[10px] font-bold text-purple-600 dark:text-purple-400">Mô tả SEO đề xuất từ AI:</span>
+                <span className="text-[11px] font-bold text-purple-600 dark:text-purple-400">Mô tả SEO đề xuất từ AI:</span>
                 <p className="text-muted-foreground leading-relaxed line-clamp-2">{analysis.generated_meta_description}</p>
               </div>
               <Button
@@ -195,7 +195,7 @@ export function DepartmentSeoAnalysisPanel({
                 size="sm"
                 variant="outline"
                 onClick={() => onApplySeoDescription(analysis.generated_meta_description)}
-                className="h-6 px-2 text-[10px] border-purple-500/20 text-purple-600 dark:text-purple-400 hover:bg-purple-600 hover:text-white shrink-0 cursor-pointer"
+                className="h-6 px-2 text-[11px] border-purple-500/20 text-purple-600 dark:text-purple-400 hover:bg-purple-600 hover:text-white shrink-0 cursor-pointer"
               >
                 Áp dụng
               </Button>
@@ -261,7 +261,7 @@ export function DepartmentSeoAnalysisPanel({
                     type="button"
                     key={idx}
                     onClick={() => seo.setFocusKeyword(kw)}
-                    className="px-2 py-0.5 rounded-[4px] bg-muted hover:bg-muted-foreground/20 text-[10px] font-medium text-foreground cursor-pointer transition-colors"
+                    className="px-2 py-0.5 rounded-[4px] bg-muted hover:bg-muted-foreground/20 text-[11px] font-medium text-foreground cursor-pointer transition-colors"
                     title="Click để chọn làm Từ khóa chính"
                   >
                     {kw}
@@ -286,7 +286,7 @@ export function DepartmentSeoAnalysisPanel({
                         <p className="font-semibold text-foreground leading-snug">
                           Cụm từ: <span className="underline decoration-primary decoration-2 underline-offset-2">"{link.anchor_text}"</span>
                         </p>
-                        <p className="font-mono text-[9px] text-primary truncate" title={link.url}>
+                        <p className="font-mono text-[11px] text-primary truncate" title={link.url}>
                           {link.url}
                         </p>
                       </div>
@@ -304,7 +304,7 @@ export function DepartmentSeoAnalysisPanel({
                         )}
                       </Button>
                     </div>
-                    <p className="text-muted-foreground leading-relaxed text-[10px] italic">
+                    <p className="text-muted-foreground leading-relaxed text-[11px] italic">
                       Lý do: {link.reason}
                     </p>
                   </div>

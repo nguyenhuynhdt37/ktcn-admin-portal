@@ -122,7 +122,7 @@ export function CategoryFormPanel({
               {mode === 'create' ? 'Tạo danh mục mới' : 'Chỉnh sửa danh mục'}
             </h3>
             {mode === 'edit' && (
-              <p className="text-[10px] text-muted-foreground truncate max-w-[340px]">
+              <p className="text-[11px] text-muted-foreground truncate max-w-[340px]">
                 {categoryDetail?.translations?.vi?.name || categoryDetail?.name}
               </p>
             )}
@@ -153,7 +153,7 @@ export function CategoryFormPanel({
                 type="button"
                 variant="outline"
                 size="sm"
-                className="h-7 border-primary/40 text-[10px] px-2.5 text-primary hover:bg-primary/5 cursor-pointer shrink-0"
+                className="h-7 border-primary/40 text-[11px] px-2.5 text-primary hover:bg-primary/5 cursor-pointer shrink-0"
                 onClick={handleTranslateClick}
                 disabled={isTranslating || !form.translations?.vi?.name?.trim()}
               >
@@ -219,7 +219,7 @@ export function CategoryFormPanel({
                   Đường dẫn (Slug) <span className="text-destructive">*</span>
                 </Label>
                 {slugCheck.isChecking && (
-                  <span className="text-[10px] text-muted-foreground animate-pulse">Đang check...</span>
+                  <span className="text-[11px] text-muted-foreground animate-pulse">Đang check...</span>
                 )}
               </div>
               <Input
@@ -235,7 +235,7 @@ export function CategoryFormPanel({
               />
               {/* Cảnh báo trùng lặp slug hoặc backend sinh slug mới */}
               {slugCheck.exists && (
-                <div className="text-[10px] text-amber-600 font-semibold bg-amber-500/10 px-2 py-1 rounded-sm border border-amber-500/20 leading-relaxed">
+                <div className="text-[11px] text-amber-600 font-semibold bg-amber-500/10 px-2 py-1 rounded-sm border border-amber-500/20 leading-relaxed">
                   ⚠️ Slug đã tồn tại. Backend sẽ tự động đồng bộ sang dạng:{' '}
                   <span className="underline font-mono">{slugCheck.suggested}</span> khi bạn lưu cấu hình.
                 </div>
@@ -293,7 +293,7 @@ export function CategoryFormPanel({
                     type="button"
                     variant="secondary"
                     size="sm"
-                    className="h-7 text-[10px] cursor-pointer"
+                    className="h-7 text-[11px] cursor-pointer"
                     onClick={() => thumbnailInputRef.current?.click()}
                   >
                     Thay đổi
@@ -302,7 +302,7 @@ export function CategoryFormPanel({
                     type="button"
                     variant="destructive"
                     size="sm"
-                    className="h-7 text-[10px] cursor-pointer"
+                    className="h-7 text-[11px] cursor-pointer"
                     onClick={handleThumbnailRemove}
                   >
                     Xóa
@@ -320,7 +320,7 @@ export function CategoryFormPanel({
                 ) : (
                   <Camera className="h-5 w-5 opacity-70" />
                 )}
-                <span className="text-[10px] font-semibold">Tải ảnh lên (Khuyên dùng: 1:1, JPG/PNG)</span>
+                <span className="text-[11px] font-semibold">Tải ảnh lên (Khuyên dùng: 1:1, JPG/PNG)</span>
               </button>
             )}
           </div>
@@ -329,7 +329,7 @@ export function CategoryFormPanel({
           <div className="flex items-center justify-between border-b pb-3 pt-1">
             <div className="space-y-0.5">
               <Label className="text-xs font-bold text-foreground">Trạng thái Hoạt động</Label>
-              <p className="text-[10px] text-muted-foreground">Bật danh mục để hiển thị trên Portal và cho phép gán bài viết.</p>
+              <p className="text-[11px] text-muted-foreground">Bật danh mục để hiển thị trên Portal và cho phép gán bài viết.</p>
             </div>
             <Switch
               checked={form.status === 'ACTIVE'}

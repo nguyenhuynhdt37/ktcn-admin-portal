@@ -155,14 +155,14 @@ export function SortableMenuItem({
                 <span className="text-sm font-semibold text-primary italic truncate">
                   {title || 'Mục menu mới (Nhập tiêu đề bên phải...)'}
                 </span>
-                <span className="text-[10px] text-muted-foreground font-medium">
+                <span className="text-[11px] text-muted-foreground font-medium">
                   (Cấp {depth})
                 </span>
               </div>
             </div>
           </div>
           <div className="flex items-center shrink-0 ml-2">
-            <Badge variant="outline" className="text-[9px] px-1.5 py-0.5 border-amber-500/30 bg-amber-500/10 text-amber-600 font-bold shrink-0">
+            <Badge variant="outline" className="text-[11px] px-1.5 py-0.5 border-amber-500/30 bg-amber-500/10 text-amber-600 font-bold shrink-0">
               XEM TRƯỚC (CHƯA LƯU)
             </Badge>
           </div>
@@ -184,7 +184,7 @@ export function SortableMenuItem({
     >
       <div
         className={cn(
-          'flex items-center justify-between rounded-lg border bg-card p-3 shadow-xs hover:border-primary/50 transition-colors',
+          'flex flex-wrap items-center justify-between gap-y-1 rounded-lg border bg-card p-3 shadow-xs hover:border-primary/50 transition-colors sm:flex-nowrap',
           isSelected ? 'border-primary ring-1 ring-primary bg-primary/5 shadow-md shadow-primary/10' : 'border-border',
           !isVisible && 'bg-muted/30 opacity-75',
           isGhost && 'border-dashed border-primary/40',
@@ -193,7 +193,7 @@ export function SortableMenuItem({
         )}
       >
         {/* Khối bên trái: drag handle, icon loại link, tiêu đề */}
-        <div className="flex items-center gap-3 min-w-0">
+        <div className="flex w-full items-center gap-1.5 min-w-0 sm:w-auto sm:gap-3">
           {/* Vẽ nét nối cấp menu trái cho chuyên nghiệp (depth > 1) */}
           {depth > 1 && (
             <div 
@@ -212,7 +212,7 @@ export function SortableMenuItem({
               {...attributes}
               {...listeners}
               style={{ touchAction: 'none' }}
-              className="cursor-grab p-1 text-muted-foreground hover:text-foreground active:cursor-grabbing rounded-md hover:bg-muted"
+              className="cursor-grab p-1.5 text-muted-foreground hover:text-foreground active:cursor-grabbing rounded-md hover:bg-muted"
               title="Kéo thả để di chuyển vị trí tự do"
             >
               <GripVertical className="h-4 w-4" />
@@ -226,7 +226,7 @@ export function SortableMenuItem({
                 e.stopPropagation()
                 onToggleCollapse?.()
               }}
-              className="p-1 rounded hover:bg-muted text-muted-foreground transition-colors shrink-0 cursor-pointer"
+              className="p-1.5 rounded hover:bg-muted text-muted-foreground transition-colors shrink-0 cursor-pointer"
               title={isCollapsed ? "Mở rộng mục menu con" : "Thu gọn mục menu con"}
             >
               {isCollapsed ? (
@@ -236,24 +236,24 @@ export function SortableMenuItem({
               )}
             </button>
           ) : (
-            <div className="w-[22px] shrink-0" />
+            <div className="hidden w-[26px] shrink-0 sm:block" />
           )}
 
           {/* Icon loại liên kết / Icon được chọn */}
           <div className={cn(
-            "flex h-8 w-8 shrink-0 items-center justify-center rounded-md border",
+            "hidden h-8 w-8 shrink-0 items-center justify-center rounded-md border sm:flex",
             isBrokenLink ? "bg-destructive/10 border-destructive/20" : "bg-muted"
           )}>
             {getTargetIcon()}
           </div>
 
           {/* Tiêu đề & badge */}
-          <div className="min-w-0 flex flex-col sm:flex-row sm:items-center gap-1.5">
+          <div className="flex min-w-0 flex-1 flex-wrap items-center gap-x-1.5 gap-y-1">
             <button
               type="button"
               onClick={onEdit}
               className={cn(
-                'text-left text-sm font-semibold truncate cursor-pointer hover:text-primary transition-colors flex items-center gap-1',
+                'inline-flex min-h-6 max-w-full items-center gap-1 text-left text-sm font-semibold break-words cursor-pointer hover:text-primary transition-colors',
                 !isVisible && 'text-muted-foreground line-through',
                 isBrokenLink && 'text-destructive font-bold'
               )}
@@ -262,7 +262,7 @@ export function SortableMenuItem({
               {title}
             </button>
             <div className="flex items-center gap-1.5 flex-wrap">
-              <Badge variant="outline" className="text-[10px] px-1 py-0 h-4.5 font-normal">
+              <Badge variant="outline" className="text-[11px] px-1 py-0 h-4.5 font-normal">
                 {getTargetLabel()}
               </Badge>
 
@@ -270,7 +270,7 @@ export function SortableMenuItem({
               <span className="flex items-center gap-0.5">
                 <span
                   className={cn(
-                    'text-[8px] px-1 py-0 rounded font-bold border',
+                    'text-[11px] px-1 py-0 rounded font-bold border',
                     isTranslated?.vi
                       ? 'bg-emerald-500/10 text-emerald-600 border-emerald-500/20'
                       : 'bg-destructive/10 text-destructive border-destructive/20'
@@ -281,7 +281,7 @@ export function SortableMenuItem({
                 </span>
                 <span
                   className={cn(
-                    'text-[8px] px-1 py-0 rounded font-bold border',
+                    'text-[11px] px-1 py-0 rounded font-bold border',
                     isTranslated?.en
                       ? 'bg-emerald-500/10 text-emerald-600 border-emerald-500/20'
                       : 'bg-destructive/10 text-destructive border-destructive/20'
@@ -295,7 +295,7 @@ export function SortableMenuItem({
               {/* Target info badge */}
               {targetInfo && (
                 <span className={cn(
-                  "text-[10px] px-1.5 py-0.5 rounded truncate max-w-[160px]",
+                  "text-[11px] px-1.5 py-0.5 rounded truncate max-w-[160px]",
                   isBrokenLink
                     ? "bg-destructive/10 text-destructive border border-destructive/20 font-medium"
                     : "text-muted-foreground bg-muted"
@@ -304,24 +304,24 @@ export function SortableMenuItem({
                 </span>
               )}
               {isBrokenLink ? (
-                <Badge variant="destructive" className="text-[10px] px-1.5 py-0 h-4.5 font-bold bg-destructive text-destructive-foreground">
+                <Badge variant="destructive" className="text-[11px] px-1.5 py-0 h-4.5 font-bold bg-destructive text-destructive-foreground">
                   ⚠ Liên kết đã bị xóa
                 </Badge>
               ) : (
                 targetWarning && (
-                  <Badge variant="destructive" className="text-[10px] px-1 py-0 h-4.5 font-normal">
+                  <Badge variant="destructive" className="text-[11px] px-1 py-0 h-4.5 font-normal">
                     ⚠ {targetWarning}
                   </Badge>
                 )
               )}
               {!targetInfo && externalUrl && (
-                <span className="text-[10px] text-blue-500 truncate max-w-[160px]">
+                <span className="text-[11px] text-blue-500 truncate max-w-[160px]">
                   {externalUrl}
                 </span>
               )}
 
               {!isVisible && (
-                <Badge variant="secondary" className="text-[10px] px-1 py-0 h-4.5 bg-destructive/10 text-destructive border-transparent font-normal flex items-center gap-0.5">
+                <Badge variant="secondary" className="text-[11px] px-1 py-0 h-4.5 bg-destructive/10 text-destructive border-transparent font-normal flex items-center gap-0.5">
                   <EyeOff className="h-3 w-3" />
                   Ẩn
                 </Badge>
@@ -331,7 +331,7 @@ export function SortableMenuItem({
         </div>
 
         {/* Khối bên phải: Thêm con, Edit, Delete */}
-        <div className="flex items-center gap-1 shrink-0 ml-2">
+        <div className="ml-auto flex shrink-0 items-center gap-1 pl-2">
           {/* Nút Thêm Menu Con */}
           {depth < 3 && onAddChild && canCreate && (
             <Button

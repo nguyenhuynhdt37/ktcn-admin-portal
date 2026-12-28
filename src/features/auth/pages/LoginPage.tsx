@@ -232,7 +232,7 @@ export function LoginPage() {
         </Form>
       </CardContent>
       
-      <CardFooter className="flex flex-col gap-2 text-center text-[10px] text-muted-foreground/80 border-t border-border/40 pt-4 bg-muted/5 dark:bg-transparent">
+      <CardFooter className="flex flex-col gap-2 text-center text-[11px] text-muted-foreground/80 border-t border-border/40 pt-4 bg-muted/5 dark:bg-transparent">
         <p>Hệ thống chỉ dành cho cán bộ quản lý và biên tập viên được ủy quyền.</p>
       </CardFooter>
     </Card>

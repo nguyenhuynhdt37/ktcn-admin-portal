@@ -147,7 +147,7 @@ export default function TeacherDetailPage() {
                 <div className="flex flex-col sm:flex-row sm:items-center gap-2">
                   <h1 className="text-xl font-bold text-foreground leading-normal">{displayData?.name}</h1>
                   {label && (
-                    <Badge variant="secondary" className="px-2 py-0.5 text-[10px] font-bold bg-primary/10 text-primary border-none rounded self-center sm:self-auto">
+                    <Badge variant="secondary" className="px-2 py-0.5 text-[11px] font-bold bg-primary/10 text-primary border-none rounded self-center sm:self-auto">
                       {label}
                     </Badge>
                   )}
@@ -158,19 +158,19 @@ export default function TeacherDetailPage() {
                 
                 {/* Status indicator */}
                 <div className="flex items-center justify-center sm:justify-start gap-2 pt-1">
-                  <Badge variant={teacher.is_active ? 'default' : 'secondary'} className={`text-[9px] px-1.5 py-0.5 rounded border-none ${
+                  <Badge variant={teacher.is_active ? 'default' : 'secondary'} className={`text-[11px] px-1.5 py-0.5 rounded border-none ${
                     teacher.is_active ? 'bg-emerald-500 hover:bg-emerald-500 text-white' : 'bg-slate-100 text-slate-500 border'
                   }`}>
                     {teacher.is_active ? 'Đang hoạt động' : 'Không hoạt động'}
                   </Badge>
-                  <span className="text-[10px] text-muted-foreground">Vị trí hiển thị: <strong className="font-mono text-foreground">{teacher.sort_order + 1}</strong></span>
+                  <span className="text-[11px] text-muted-foreground">Vị trí hiển thị: <strong className="font-mono text-foreground">{teacher.sort_order + 1}</strong></span>
                 </div>
               </div>
             </div>
 
             {/* Language Switcher for content */}
             <div className="px-6 pt-4 border-b flex items-center justify-between bg-slate-50/50">
-              <span className="text-[10px] font-bold uppercase tracking-wider text-slate-400">Ngôn ngữ hiển thị nội dung</span>
+              <span className="text-[11px] font-bold uppercase tracking-wider text-slate-400">Ngôn ngữ hiển thị nội dung</span>
               <div className="flex border bg-muted/30 rounded-lg p-0.5 gap-0.5 mb-2">
                 {[
                   { code: 'vi' as const, label: 'Tiếng Việt' },
@@ -181,7 +181,7 @@ export default function TeacherDetailPage() {
                     type="button"
                     onClick={() => setActiveTab(tab.code)}
                     className={cn(
-                      "flex items-center gap-1 py-1 px-2.5 rounded-md text-[10px] font-bold transition-all cursor-pointer",
+                      "flex items-center gap-1 py-1 px-2.5 rounded-md text-[11px] font-bold transition-all cursor-pointer",
                       activeTab === tab.code
                         ? "bg-card text-foreground shadow-xs border border-border/60"
                         : "text-muted-foreground hover:text-foreground"
@@ -244,7 +244,7 @@ export default function TeacherDetailPage() {
               <div className="flex items-start gap-3">
                 <Building2 className="h-4.5 w-4.5 text-slate-400 shrink-0 mt-0.5" />
                 <div className="space-y-0.5 text-xs text-left">
-                  <span className="font-semibold text-muted-foreground text-[10px] uppercase">Bộ môn công tác</span>
+                  <span className="font-semibold text-muted-foreground text-[11px] uppercase">Bộ môn công tác</span>
                   <p className="font-semibold text-foreground leading-normal">
                     {teacher.department?.name || 'Chưa liên kết'}
                   </p>
@@ -255,7 +255,7 @@ export default function TeacherDetailPage() {
               <div className="flex items-start gap-3">
                 <Briefcase className="h-4.5 w-4.5 text-slate-400 shrink-0 mt-0.5" />
                 <div className="space-y-0.5 text-xs text-left">
-                  <span className="font-semibold text-muted-foreground text-[10px] uppercase">Chức vụ chính</span>
+                  <span className="font-semibold text-muted-foreground text-[11px] uppercase">Chức vụ chính</span>
                   <p className="font-semibold text-foreground leading-normal">
                     {teacher.position?.name || 'Chưa liên kết'}
                   </p>
@@ -266,7 +266,7 @@ export default function TeacherDetailPage() {
               <div className="flex items-start gap-3">
                 <Mail className="h-4.5 w-4.5 text-slate-400 shrink-0 mt-0.5" />
                 <div className="space-y-0.5 text-xs text-left">
-                  <span className="font-semibold text-muted-foreground text-[10px] uppercase">Email làm việc</span>
+                  <span className="font-semibold text-muted-foreground text-[11px] uppercase">Email làm việc</span>
                   {teacher.email ? (
                     <a href={sanitizeHref(`mailto:${teacher.email}`)} className="block font-semibold text-primary hover:underline truncate max-w-[200px]">
                       {teacher.email}
@@ -281,7 +281,7 @@ export default function TeacherDetailPage() {
               <div className="flex items-start gap-3">
                 <Phone className="h-4.5 w-4.5 text-slate-400 shrink-0 mt-0.5" />
                 <div className="space-y-0.5 text-xs text-left">
-                  <span className="font-semibold text-muted-foreground text-[10px] uppercase">Điện thoại</span>
+                  <span className="font-semibold text-muted-foreground text-[11px] uppercase">Điện thoại</span>
                   <p className="font-semibold text-foreground font-mono">
                     {teacher.phone || '-'}
                   </p>
@@ -292,7 +292,7 @@ export default function TeacherDetailPage() {
               <div className="flex items-start gap-3">
                 <MapPin className="h-4.5 w-4.5 text-slate-400 shrink-0 mt-0.5" />
                 <div className="space-y-0.5 text-xs text-left">
-                  <span className="font-semibold text-muted-foreground text-[10px] uppercase">Văn phòng</span>
+                  <span className="font-semibold text-muted-foreground text-[11px] uppercase">Văn phòng</span>
                   <p className="font-semibold text-foreground leading-normal">
                     {teacher.office || '-'}
                   </p>
@@ -303,7 +303,7 @@ export default function TeacherDetailPage() {
               <div className="flex items-start gap-3">
                 <Globe className="h-4.5 w-4.5 text-slate-400 shrink-0 mt-0.5" />
                 <div className="space-y-0.5 text-xs text-left">
-                  <span className="font-semibold text-muted-foreground text-[10px] uppercase">Website cá nhân</span>
+                  <span className="font-semibold text-muted-foreground text-[11px] uppercase">Website cá nhân</span>
                   {teacher.website ? (() => {
                     const safeWebsite = toSafeExternalHref(teacher.website)
                     return safeWebsite ? (

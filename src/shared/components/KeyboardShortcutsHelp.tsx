@@ -101,7 +101,7 @@ export function KeyboardShortcutsHelp({ isOpen, onClose }: KeyboardShortcutsHelp
 
         <div className="border-t pt-4 text-center">
           <p className="text-[11px] text-muted-foreground">
-            Nhấn <kbd className="inline-flex h-4 items-center justify-center rounded border bg-muted px-1 font-mono text-[9px] font-bold">Esc</kbd> để đóng bảng trợ giúp này bất cứ lúc nào.
+            Nhấn <kbd className="inline-flex h-4 items-center justify-center rounded border bg-muted px-1 font-mono text-[11px] font-bold">Esc</kbd> để đóng bảng trợ giúp này bất cứ lúc nào.
           </p>
         </div>
       </DialogContent>

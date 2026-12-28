@@ -111,9 +111,9 @@ export function ArticleFilters({ filters, onChange, onReset }: ArticleFiltersPro
   return (
     <div className="bg-card rounded-xl border border-border p-5 shadow-xs space-y-4">
       {/* Hàng lọc cơ bản */}
-      <div className="grid grid-cols-1 md:grid-cols-12 gap-3 items-end">
+      <div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-12 gap-3 items-end">
         {/* Tìm kiếm */}
-        <div className="md:col-span-4 space-y-1.5">
+        <div className="xl:col-span-4 space-y-1.5">
           <Label className="text-xs font-semibold text-muted-foreground">Tìm kiếm bài viết</Label>
           <div className="relative">
             <Search className="absolute left-3 top-2.5 h-4 w-4 text-muted-foreground opacity-60" />
@@ -127,7 +127,7 @@ export function ArticleFilters({ filters, onChange, onReset }: ArticleFiltersPro
         </div>
 
         {/* Lọc danh mục */}
-        <div className={`${isAdmin ? 'md:col-span-3' : 'md:col-span-5'} space-y-1.5`}>
+        <div className={`${isAdmin ? 'xl:col-span-3' : 'xl:col-span-5'} space-y-1.5`}>
           <Label className="text-xs font-semibold text-muted-foreground">Danh mục</Label>
           <AutocompleteSelect
             placeholder="Tất cả danh mục"
@@ -140,7 +140,7 @@ export function ArticleFilters({ filters, onChange, onReset }: ArticleFiltersPro
 
         {/* Lọc tác giả (chỉ Admin) */}
         {isAdmin && (
-          <div className="md:col-span-3 space-y-1.5">
+          <div className="xl:col-span-3 space-y-1.5">
             <Label className="text-xs font-semibold text-muted-foreground">Tác giả</Label>
             <AutocompleteSelect
               placeholder="Tất cả tác giả"
@@ -157,13 +157,13 @@ export function ArticleFilters({ filters, onChange, onReset }: ArticleFiltersPro
                       className="h-5 w-5 rounded-full object-cover border border-border"
                     />
                   ) : (
-                    <div className="h-5 w-5 rounded-full bg-muted flex items-center justify-center text-[10px] font-bold">
+                    <div className="h-5 w-5 rounded-full bg-muted flex items-center justify-center text-[11px] font-bold">
                       {opt.label?.charAt(0).toUpperCase()}
                     </div>
                   )}
                   <div className="flex flex-col min-w-0">
                     <span className="text-sm font-medium truncate">{opt.label}</span>
-                    <span className="text-[10px] text-muted-foreground truncate">{opt.username}</span>
+                    <span className="text-[11px] text-muted-foreground truncate">{opt.username}</span>
                   </div>
                 </div>
               )}
@@ -172,7 +172,7 @@ export function ArticleFilters({ filters, onChange, onReset }: ArticleFiltersPro
         )}
 
         {/* Action Buttons */}
-        <div className={`${isAdmin ? 'md:col-span-2' : 'md:col-span-3'} flex gap-2`}>
+        <div className={`${isAdmin ? 'xl:col-span-2' : 'xl:col-span-3'} flex gap-2`}>
           <Button
             type="button"
             variant="outline"

@@ -118,7 +118,7 @@ export function ImageUploadBox({
           <div className="flex flex-col items-center gap-1.5 text-muted-foreground text-center p-3">
             <Upload className="h-5 w-5 text-primary/70" />
             <span className="text-xs font-medium text-foreground">{uploadLabel}</span>
-            <span className="text-[10px]">PNG, JPG, WebP hoặc SVG nền trong suốt</span>
+            <span className="text-[11px]">PNG, JPG, WebP hoặc SVG nền trong suốt</span>
           </div>
         )}
 

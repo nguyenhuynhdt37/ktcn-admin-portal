@@ -126,14 +126,14 @@ export function SortableCategoryNode({
                 <span className="text-sm font-semibold text-primary italic truncate">
                   {title || 'Danh mục mới (Nhập tên bên phải...)'}
                 </span>
-                <span className="text-[10px] text-muted-foreground font-medium">
+                <span className="text-[11px] text-muted-foreground font-medium">
                   (Cấp {depth})
                 </span>
               </div>
             </div>
           </div>
           <div className="flex items-center shrink-0 ml-2">
-            <Badge variant="outline" className="text-[9px] px-1.5 py-0.5 border-amber-500/30 bg-amber-500/10 text-amber-600 font-bold shrink-0">
+            <Badge variant="outline" className="text-[11px] px-1.5 py-0.5 border-amber-500/30 bg-amber-500/10 text-amber-600 font-bold shrink-0">
               XEM TRƯỚC (CHƯA LƯU)
             </Badge>
           </div>
@@ -228,7 +228,7 @@ export function SortableCategoryNode({
               >
                 {title}
                 <span 
-                  className="ml-2 text-[10px] text-muted-foreground font-semibold bg-muted/80 px-1.5 py-0.5 rounded-md border" 
+                  className="ml-2 text-[11px] text-muted-foreground font-semibold bg-muted/80 px-1.5 py-0.5 rounded-md border" 
                   title={`${articleCount} bài viết trong danh mục này`}
                 >
                   {articleCount} bài viết
@@ -240,7 +240,7 @@ export function SortableCategoryNode({
             <div className="flex items-center gap-1 shrink-0">
               <span 
                 className={cn(
-                  "text-[9px] font-semibold px-1 rounded-sm border",
+                  "text-[11px] font-semibold px-1 rounded-sm border",
                   isTranslated?.vi 
                     ? "bg-emerald-500/10 text-emerald-600 border-emerald-500/20" 
                     : "bg-destructive/10 text-destructive border-destructive/20"
@@ -251,7 +251,7 @@ export function SortableCategoryNode({
               </span>
               <span 
                 className={cn(
-                  "text-[9px] font-semibold px-1 rounded-sm border",
+                  "text-[11px] font-semibold px-1 rounded-sm border",
                   isTranslated?.en 
                     ? "bg-emerald-500/10 text-emerald-600 border-emerald-500/20" 
                     : "bg-destructive/10 text-destructive border-destructive/20"
@@ -263,11 +263,11 @@ export function SortableCategoryNode({
             </div>
 
             <div className="flex items-center gap-1.5">
-              <Badge variant={statusCfg.variant} className="text-[10px] px-1 py-0 h-4.5 font-normal">
+              <Badge variant={statusCfg.variant} className="text-[11px] px-1 py-0 h-4.5 font-normal">
                 {statusCfg.label}
               </Badge>
               {!isVisible && (
-                <Badge variant="secondary" className="text-[10px] px-1 py-0 h-4.5 bg-destructive/10 text-destructive border-transparent font-normal flex items-center gap-0.5">
+                <Badge variant="secondary" className="text-[11px] px-1 py-0 h-4.5 bg-destructive/10 text-destructive border-transparent font-normal flex items-center gap-0.5">
                   <EyeOff className="h-3 w-3" />
                   Ẩn
                 </Badge>

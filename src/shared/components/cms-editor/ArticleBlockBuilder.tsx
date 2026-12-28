@@ -114,7 +114,7 @@ function ArticlePaletteCard({
           <span className="block text-[11px] font-semibold leading-tight truncate">
             {item.label}
           </span>
-          <span className="block text-[10px] text-muted-foreground truncate">
+          <span className="block text-[11px] text-muted-foreground truncate">
             {item.description}
           </span>
         </span>
@@ -278,7 +278,7 @@ export function ArticleBlockBuilder({
 
           {filteredGroups.map((group) => (
             <div key={group.group} className="space-y-1.5">
-              <div className="text-[10px] font-bold uppercase tracking-wider text-muted-foreground">
+              <div className="text-[11px] font-bold uppercase tracking-wider text-muted-foreground">
                 {group.title}
               </div>
               <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-1 gap-1.5">

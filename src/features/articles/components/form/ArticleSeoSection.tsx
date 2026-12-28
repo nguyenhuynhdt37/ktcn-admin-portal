@@ -114,7 +114,7 @@ export function ArticleSeoSection({
 
         {/* Live Google Search Preview Card */}
         <div className="bg-background border rounded-lg p-4 space-y-1 text-left shadow-xs">
-          <div className="text-[10px] uppercase font-bold text-muted-foreground tracking-wider mb-1">
+          <div className="text-[11px] uppercase font-bold text-muted-foreground tracking-wider mb-1">
             Xem trước trên Google
           </div>
           <div className="text-[#1a0dab] hover:underline text-[16px] leading-[20px] font-medium truncate">
@@ -165,12 +165,12 @@ export function ArticleSeoSection({
                     disabled={disabled}
                     className="scale-75 cursor-pointer"
                   />
-                  <span className="text-[10px] text-muted-foreground select-none">Tự tùy chỉnh</span>
+                  <span className="text-[11px] text-muted-foreground select-none">Tự tùy chỉnh</span>
                 </div>
               </div>
               <span
                 className={cn(
-                  'text-[10px]',
+                  'text-[11px]',
                   titleCharCount > SEO_CONFIG.MAX_TOTAL_TITLE_LENGTH ? 'text-destructive font-semibold' : 'text-muted-foreground'
                 )}
               >
@@ -194,7 +194,7 @@ export function ArticleSeoSection({
             {analysis?.generated_seo_title && (
               <div className="mt-2 p-2.5 rounded-lg border border-purple-500/15 bg-purple-500/5 flex items-center justify-between gap-3 text-xs text-left animate-fade-in">
                 <div className="space-y-0.5 flex-1 min-w-0">
-                  <span className="text-[10px] font-bold text-purple-600 dark:text-purple-400">Tiêu đề SEO đề xuất từ AI:</span>
+                  <span className="text-[11px] font-bold text-purple-600 dark:text-purple-400">Tiêu đề SEO đề xuất từ AI:</span>
                   <p className="font-medium text-foreground truncate">{analysis.generated_seo_title}</p>
                 </div>
                 <Button
@@ -202,7 +202,7 @@ export function ArticleSeoSection({
                   size="xs"
                   variant="outline"
                   onClick={() => handleApplyTitle(analysis.generated_seo_title)}
-                  className="h-6 px-2 text-[10px] border-purple-500/20 text-purple-600 dark:text-purple-400 hover:bg-purple-600 hover:text-white shrink-0 cursor-pointer"
+                  className="h-6 px-2 text-[11px] border-purple-500/20 text-purple-600 dark:text-purple-400 hover:bg-purple-600 hover:text-white shrink-0 cursor-pointer"
                 >
                   Áp dụng
                 </Button>
@@ -224,12 +224,12 @@ export function ArticleSeoSection({
                     disabled={disabled}
                     className="scale-75 cursor-pointer"
                   />
-                  <span className="text-[10px] text-muted-foreground select-none">Tự tùy chỉnh</span>
+                  <span className="text-[11px] text-muted-foreground select-none">Tự tùy chỉnh</span>
                 </div>
               </div>
               <span
                 className={cn(
-                  'text-[10px]',
+                  'text-[11px]',
                   descCharCount > SEO_CONFIG.MAX_DESCRIPTION_LENGTH ? 'text-destructive font-semibold' : 'text-muted-foreground'
                 )}
               >
@@ -252,7 +252,7 @@ export function ArticleSeoSection({
             {analysis?.generated_meta_description && (
               <div className="mt-2 p-2.5 rounded-lg border border-purple-500/15 bg-purple-500/5 flex items-center justify-between gap-3 text-xs text-left animate-fade-in">
                 <div className="space-y-0.5 flex-1 min-w-0">
-                  <span className="text-[10px] font-bold text-purple-600 dark:text-purple-400">Mô tả SEO đề xuất từ AI:</span>
+                  <span className="text-[11px] font-bold text-purple-600 dark:text-purple-400">Mô tả SEO đề xuất từ AI:</span>
                   <p className="text-muted-foreground leading-relaxed line-clamp-2">{analysis.generated_meta_description}</p>
                 </div>
                 <Button
@@ -260,7 +260,7 @@ export function ArticleSeoSection({
                   size="xs"
                   variant="outline"
                   onClick={() => handleApplyDescription(analysis.generated_meta_description)}
-                  className="h-6 px-2 text-[10px] border-purple-500/20 text-purple-600 dark:text-purple-400 hover:bg-purple-600 hover:text-white shrink-0 cursor-pointer"
+                  className="h-6 px-2 text-[11px] border-purple-500/20 text-purple-600 dark:text-purple-400 hover:bg-purple-600 hover:text-white shrink-0 cursor-pointer"
                 >
                   Áp dụng
                 </Button>

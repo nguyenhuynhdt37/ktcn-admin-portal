@@ -419,11 +419,11 @@ export function ArticlesPage() {
 
             <Card className="bg-card text-card-foreground col-span-2 md:col-span-1">
               <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
-                <CardTitle className="text-xs font-medium uppercase tracking-wider text-muted-foreground">Lượt xem tháng</CardTitle>
+                <CardTitle className="text-xs font-medium uppercase tracking-wider text-muted-foreground">Tổng lượt xem</CardTitle>
                 <Eye className="h-4 w-4 text-muted-foreground" />
               </CardHeader>
               <CardContent>
-                <div className="text-2xl font-bold font-mono">{(stats?.total_views_this_month ?? 0).toLocaleString()}</div>
+                <div className="text-2xl font-bold font-mono">{(stats?.total_views ?? 0).toLocaleString()}</div>
               </CardContent>
             </Card>
           </>

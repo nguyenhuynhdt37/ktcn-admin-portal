@@ -249,7 +249,7 @@ export function CategoryTreeSelect({
                         {/* Số lượng bài viết */}
                         {cat.article_count > 0 && (
                           <span className={cn(
-                            'text-[10px] tabular-nums px-1.5 py-0.5 rounded-full font-semibold',
+                            'text-[11px] tabular-nums px-1.5 py-0.5 rounded-full font-semibold',
                             isSelected
                               ? 'bg-primary-foreground/20 text-primary-foreground'
                               : 'bg-primary/10 text-primary'
@@ -260,7 +260,7 @@ export function CategoryTreeSelect({
                         
                         {/* Trạng thái không hoạt động */}
                         {!isActive && (
-                          <span className="text-[10px] px-1.5 py-0.5 rounded bg-destructive/10 text-destructive font-medium">
+                          <span className="text-[11px] px-1.5 py-0.5 rounded bg-destructive/10 text-destructive font-medium">
                             Tạm ẩn
                           </span>
                         )}

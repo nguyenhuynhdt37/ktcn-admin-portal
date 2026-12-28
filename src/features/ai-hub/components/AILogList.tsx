@@ -91,7 +91,7 @@ export function AILogList({ modelType, logModels }: AILogListProps) {
           <div className="grid grid-cols-2 lg:grid-cols-5 gap-4 items-end">
             {/* Lọc Model */}
             <div className="space-y-1.5">
-              <label className="text-[10px] font-bold text-muted-foreground uppercase tracking-wider">Mô hình AI</label>
+              <label className="text-[11px] font-bold text-muted-foreground uppercase tracking-wider">Mô hình AI</label>
               <Select value={filters.model} onValueChange={setFilter('model')}>
                 <SelectTrigger className="h-9 w-full text-xs bg-background cursor-pointer border-border/80">
                   <SelectValue placeholder="Tất cả mô hình" />
@@ -109,7 +109,7 @@ export function AILogList({ modelType, logModels }: AILogListProps) {
 
             {/* Lọc loại việc */}
             <div className="space-y-1.5">
-              <label className="text-[10px] font-bold text-muted-foreground uppercase tracking-wider">Loại việc</label>
+              <label className="text-[11px] font-bold text-muted-foreground uppercase tracking-wider">Loại việc</label>
               <Select value={filters.task} onValueChange={setFilter('task')}>
                 <SelectTrigger className="h-9 w-full text-xs bg-background cursor-pointer border-border/80">
                   <SelectValue />
@@ -129,7 +129,7 @@ export function AILogList({ modelType, logModels }: AILogListProps) {
 
             {/* Lọc Trạng thái */}
             <div className="space-y-1.5">
-              <label className="text-[10px] font-bold text-muted-foreground uppercase tracking-wider">Trạng thái cuộc gọi</label>
+              <label className="text-[11px] font-bold text-muted-foreground uppercase tracking-wider">Trạng thái cuộc gọi</label>
               <Select value={filters.status} onValueChange={setFilter('status')}>
                 <SelectTrigger className="h-9 w-full text-xs bg-background cursor-pointer border-border/80">
                   <SelectValue placeholder="Tất cả trạng thái" />
@@ -144,7 +144,7 @@ export function AILogList({ modelType, logModels }: AILogListProps) {
 
             {/* Lọc Người dùng */}
             <div className="space-y-1.5">
-              <label className="text-[10px] font-bold text-muted-foreground uppercase tracking-wider">Người thực hiện</label>
+              <label className="text-[11px] font-bold text-muted-foreground uppercase tracking-wider">Người thực hiện</label>
               <Select value={filters.user} onValueChange={setFilter('user')}>
                 <SelectTrigger className="h-9 w-full text-xs bg-background cursor-pointer border-border/80">
                   <SelectValue placeholder="Tất cả người dùng" />
@@ -226,12 +226,12 @@ export function AILogList({ modelType, logModels }: AILogListProps) {
                   >
                     <TableCell className="align-middle">
                       {log.status === 'SUCCESS' ? (
-                        <Badge variant="outline" className="bg-emerald-500/10 text-emerald-600 dark:text-emerald-400 border-emerald-500/20 text-[10px] py-0 px-2 font-bold flex items-center gap-1 w-fit">
+                        <Badge variant="outline" className="bg-emerald-500/10 text-emerald-600 dark:text-emerald-400 border-emerald-500/20 text-[11px] py-0 px-2 font-bold flex items-center gap-1 w-fit">
                           <CheckCircle2 className="h-3 w-3 shrink-0" />
                           Thành công
                         </Badge>
                       ) : (
-                        <Badge variant="outline" className="bg-destructive/10 text-destructive border-destructive/20 text-[10px] py-0 px-2 font-bold flex items-center gap-1 w-fit">
+                        <Badge variant="outline" className="bg-destructive/10 text-destructive border-destructive/20 text-[11px] py-0 px-2 font-bold flex items-center gap-1 w-fit">
                           <XCircle className="h-3 w-3 shrink-0" />
                           Lỗi
                         </Badge>
@@ -311,25 +311,25 @@ export function AILogList({ modelType, logModels }: AILogListProps) {
               {/* Thống kê nhanh */}
               <div className="grid grid-cols-2 gap-4">
                 <div className="p-3 bg-muted/30 border rounded-lg space-y-1">
-                  <span className="text-[10px] font-bold text-muted-foreground uppercase">Thời gian gọi</span>
+                  <span className="text-[11px] font-bold text-muted-foreground uppercase">Thời gian gọi</span>
                   <div className="font-mono font-medium text-foreground">{dayjs(selectedLog.created_at).format('HH:mm:ss DD/MM/YYYY')}</div>
                 </div>
                 <div className="p-3 bg-muted/30 border rounded-lg space-y-1">
-                  <span className="text-[10px] font-bold text-muted-foreground uppercase">Thời gian phản hồi</span>
+                  <span className="text-[11px] font-bold text-muted-foreground uppercase">Thời gian phản hồi</span>
                   <div className="font-mono font-bold text-foreground flex items-center gap-1">
                     <Clock className="h-3.5 w-3.5 text-muted-foreground" />
                     {selectedLog.latency_ms} ms
                   </div>
                 </div>
                 <div className="p-3 bg-muted/30 border rounded-lg space-y-1">
-                  <span className="text-[10px] font-bold text-muted-foreground uppercase">Mô hình</span>
+                  <span className="text-[11px] font-bold text-muted-foreground uppercase">Mô hình</span>
                   <div className="font-mono font-bold text-primary break-all">{selectedLog.model}</div>
                   {selectedLog.requested_model && selectedLog.requested_model !== selectedLog.model && (
                     <div className="text-muted-foreground break-all">Đã chọn: {selectedLog.requested_model}</div>
                   )}
                 </div>
                 <div className="p-3 bg-muted/30 border rounded-lg space-y-1">
-                  <span className="text-[10px] font-bold text-muted-foreground uppercase">Trạng thái</span>
+                  <span className="text-[11px] font-bold text-muted-foreground uppercase">Trạng thái</span>
                   <div>
                     {selectedLog.status === 'SUCCESS' ? (
                       <span className="text-emerald-600 dark:text-emerald-400 font-bold">Thành công</span>
@@ -349,21 +349,21 @@ export function AILogList({ modelType, logModels }: AILogListProps) {
               <Card className="border shadow-none bg-muted/10">
                 <CardContent className="p-4 grid grid-cols-3 gap-2 text-center">
                   <div className="space-y-0.5">
-                    <span className="text-[9px] uppercase font-bold text-muted-foreground">Tokens Prompt</span>
+                    <span className="text-[11px] uppercase font-bold text-muted-foreground">Tokens Prompt</span>
                     <div className="font-mono text-foreground font-semibold">{selectedLog.tokens_prompt}</div>
                   </div>
                   <div className="space-y-0.5 border-x">
-                    <span className="text-[9px] uppercase font-bold text-muted-foreground">Tokens Completion</span>
+                    <span className="text-[11px] uppercase font-bold text-muted-foreground">Tokens Completion</span>
                     <div className="font-mono text-foreground font-semibold">{selectedLog.tokens_completion}</div>
                   </div>
                   <div className="space-y-0.5">
-                    <span className="text-[9px] uppercase font-bold text-muted-foreground">Chi phí</span>
+                    <span className="text-[11px] uppercase font-bold text-muted-foreground">Chi phí</span>
                     <div className="font-mono text-primary font-bold flex items-center justify-center gap-0.5">
                       <Coins className="h-3 w-3 text-primary shrink-0" />
                       {selectedLog.cost_source === 'none' ? 'Chưa có giá' : formatCost(selectedLog.cost)}
                     </div>
                     {selectedLog.cost_source && (
-                      <div className="text-[10px] text-muted-foreground">{COST_SOURCE_LABELS[selectedLog.cost_source]}</div>
+                      <div className="text-[11px] text-muted-foreground">{COST_SOURCE_LABELS[selectedLog.cost_source]}</div>
                     )}
                   </div>
                 </CardContent>

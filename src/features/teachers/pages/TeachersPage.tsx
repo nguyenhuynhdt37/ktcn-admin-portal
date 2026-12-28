@@ -438,7 +438,7 @@ export function TeachersPage() {
           <>
             <Card className="bg-card text-card-foreground border shadow-2xs text-left">
               <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-1.5">
-                <CardTitle className="text-[10px] font-bold uppercase tracking-wider text-muted-foreground">Tổng giảng viên</CardTitle>
+                <CardTitle className="text-[11px] font-bold uppercase tracking-wider text-muted-foreground">Tổng giảng viên</CardTitle>
                 <GraduationCap className="h-3.5 w-3.5 text-muted-foreground" />
               </CardHeader>
               <CardContent className="pb-4">
@@ -448,7 +448,7 @@ export function TeachersPage() {
  
             <Card className="bg-card text-card-foreground border shadow-2xs text-left">
               <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-1.5">
-                <CardTitle className="text-[10px] font-bold uppercase tracking-wider text-muted-foreground">Đang hoạt động</CardTitle>
+                <CardTitle className="text-[11px] font-bold uppercase tracking-wider text-muted-foreground">Đang hoạt động</CardTitle>
                 <CheckCircle2 className="h-3.5 w-3.5 text-emerald-500" />
               </CardHeader>
               <CardContent className="pb-4">
@@ -458,7 +458,7 @@ export function TeachersPage() {
  
             <Card className="bg-card text-card-foreground border shadow-2xs text-left">
               <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-1.5">
-                <CardTitle className="text-[10px] font-bold uppercase tracking-wider text-muted-foreground">Tổng bộ môn</CardTitle>
+                <CardTitle className="text-[11px] font-bold uppercase tracking-wider text-muted-foreground">Tổng bộ môn</CardTitle>
                 <Building2 className="h-3.5 w-3.5 text-amber-500" />
               </CardHeader>
               <CardContent className="pb-4">
@@ -468,7 +468,7 @@ export function TeachersPage() {
  
             <Card className="bg-card text-card-foreground border shadow-2xs text-left">
               <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-1.5">
-                <CardTitle className="text-[10px] font-bold uppercase tracking-wider text-muted-foreground">Tổng chức vụ</CardTitle>
+                <CardTitle className="text-[11px] font-bold uppercase tracking-wider text-muted-foreground">Tổng chức vụ</CardTitle>
                 <Briefcase className="h-3.5 w-3.5 text-blue-500" />
               </CardHeader>
               <CardContent className="pb-4">
@@ -483,7 +483,7 @@ export function TeachersPage() {
       <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-6 gap-3 bg-muted/20 p-3.5 rounded-xl border text-left">
         {/* Tìm kiếm */}
         <div className="space-y-1 sm:col-span-2">
-          <label className="text-[10px] font-bold uppercase tracking-wider text-muted-foreground/80">Tìm kiếm</label>
+          <label className="text-[11px] font-bold uppercase tracking-wider text-muted-foreground/80">Tìm kiếm</label>
           <div className="relative">
             <Input
               placeholder="Tên giảng viên, email..."
@@ -499,7 +499,7 @@ export function TeachersPage() {
 
         {/* Lọc Bộ môn */}
         <div className="space-y-1">
-          <label className="text-[10px] font-bold uppercase tracking-wider text-muted-foreground/80">Bộ môn</label>
+          <label className="text-[11px] font-bold uppercase tracking-wider text-muted-foreground/80">Bộ môn</label>
           <SearchableSelect
             options={deptOptions}
             value={activeDeptId}
@@ -511,7 +511,7 @@ export function TeachersPage() {
 
         {/* Lọc Chức vụ */}
         <div className="space-y-1">
-          <label className="text-[10px] font-bold uppercase tracking-wider text-muted-foreground/80">Chức vụ</label>
+          <label className="text-[11px] font-bold uppercase tracking-wider text-muted-foreground/80">Chức vụ</label>
           <SearchableSelect
             options={posOptions}
             value={selectedPosId}
@@ -523,7 +523,7 @@ export function TeachersPage() {
 
         {/* Lọc Học hàm */}
         <div className="space-y-1">
-          <label className="text-[10px] font-bold uppercase tracking-wider text-muted-foreground/80">Học hàm</label>
+          <label className="text-[11px] font-bold uppercase tracking-wider text-muted-foreground/80">Học hàm</label>
           <Select
             value={selectedTitle}
             onValueChange={handleTitleFilterChange}
@@ -544,7 +544,7 @@ export function TeachersPage() {
 
         {/* Lọc Học vị */}
         <div className="space-y-1">
-          <label className="text-[10px] font-bold uppercase tracking-wider text-muted-foreground/80">Học vị</label>
+          <label className="text-[11px] font-bold uppercase tracking-wider text-muted-foreground/80">Học vị</label>
           <Select
             value={selectedDegree}
             onValueChange={handleDegreeFilterChange}

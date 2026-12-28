@@ -214,7 +214,7 @@ export function ArticleBlockCard({
           <span className="font-semibold text-[11px] truncate">
             {ARTICLE_BLOCK_LABELS[block.type]}
           </span>
-          <span className="text-[10px] text-muted-foreground">#{index + 1}</span>
+          <span className="text-[11px] text-muted-foreground">#{index + 1}</span>
         </div>
 
         <div className="flex items-center gap-0.5" onClick={(e) => e.stopPropagation()}>
@@ -811,7 +811,7 @@ export function ArticleBlockCard({
             />
             {block.html.trim() && (
               <div className="rounded-md border bg-white text-slate-800 p-2.5">
-                <div className="text-[10px] font-semibold uppercase tracking-wide text-muted-foreground mb-1.5">
+                <div className="text-[11px] font-semibold uppercase tracking-wide text-muted-foreground mb-1.5">
                   Xem trước an toàn
                 </div>
                 <div

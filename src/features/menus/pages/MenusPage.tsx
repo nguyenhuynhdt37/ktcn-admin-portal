@@ -265,7 +265,7 @@ class ErrorBoundary extends React.Component<
           <p className="text-xs text-muted-foreground leading-normal">
             Không thể hiển thị Panel cấu hình mục menu do lỗi ứng dụng:
           </p>
-          <pre className="text-[10px] bg-slate-900 text-rose-400 p-3 rounded font-mono overflow-auto max-h-40 leading-normal">
+          <pre className="text-[11px] bg-slate-900 text-rose-400 p-3 rounded font-mono overflow-auto max-h-40 leading-normal">
             {this.state.error?.stack || this.state.error?.message}
           </pre>
         </div>
