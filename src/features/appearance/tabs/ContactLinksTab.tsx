@@ -1,7 +1,7 @@
 import { useFieldArray, type UseFormReturn } from 'react-hook-form'
 import { ArrowDown, ArrowUp, Plus, Trash2 } from 'lucide-react'
 import { Button } from '@/shared/components/ui/button'
-import { Card, CardContent, CardHeader, CardTitle } from '@/shared/components/ui/card'
+import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/shared/components/ui/card'
 import {
   FormControl,
   FormField,
@@ -11,14 +11,17 @@ import {
 } from '@/shared/components/ui/form'
 import { Input } from '@/shared/components/ui/input'
 import { Switch } from '@/shared/components/ui/switch'
+import { siteInfoSectionId } from '../site-info'
 import { SHORTCUT_ICON_OPTIONS, type SettingsFormValues } from './settingsFormSchema'
 
 function LinkListEditor({
   title,
+  description,
   fieldName,
   control,
 }: {
   title: string
+  description: string
   fieldName: 'quick_links' | 'external_links' | 'home_shortcuts'
   control: UseFormReturn<SettingsFormValues>['control']
 }) {
@@ -27,7 +30,10 @@ function LinkListEditor({
   return (
     <Card>
       <CardHeader className="flex flex-row items-center justify-between gap-4 space-y-0 pb-3">
-        <CardTitle className="text-base">{title}</CardTitle>
+        <div className="space-y-1.5">
+          <CardTitle className="text-base">{title}</CardTitle>
+          <CardDescription className="text-xs">{description}</CardDescription>
+        </div>
         <Button
           type="button"
           variant="outline"
@@ -198,9 +204,13 @@ function LinkListEditor({
 export function ContactLinksTab({ form }: { form: UseFormReturn<SettingsFormValues> }) {
   return (
     <div className="space-y-6">
-      <Card>
+      <Card id={siteInfoSectionId('contact')} className="scroll-mt-20">
         <CardHeader className="pb-3">
           <CardTitle className="text-base">Địa chỉ & Thông tin liên hệ</CardTitle>
+          <CardDescription className="text-xs">
+            Hiện ở khối Liên hệ và khối Mạng xã hội, đầu trang và chân trang. Trợ lý ảo cũng trả lời
+            theo thông tin này.
+          </CardDescription>
         </CardHeader>
         <CardContent className="grid grid-cols-1 gap-4 md:grid-cols-2">
           {(
@@ -211,9 +221,8 @@ export function ContactLinksTab({ form }: { form: UseFormReturn<SettingsFormValu
               ['email', 'Email liên hệ', true],
               ['website', 'Tên miền / Website', true],
               ['facebook_url', 'Facebook Fanpage URL', true],
-              ['responsible_officer_vi', 'Người chịu trách nhiệm nội dung (VI)', false],
-              ['responsible_officer_en', 'Người chịu trách nhiệm nội dung (EN)', false],
-              ['messenger_url', 'Messenger URL (TopBar)', true],
+              ['responsible_officer_vi', 'Người chịu trách nhiệm nội dung (VI) — chỉ trợ lý ảo dùng', false],
+              ['responsible_officer_en', 'Người chịu trách nhiệm nội dung (EN) — chỉ trợ lý ảo dùng', false],
             ] as const
           ).map(([name, label, mono]) => (
             <FormField
@@ -235,36 +244,42 @@ export function ContactLinksTab({ form }: { form: UseFormReturn<SettingsFormValu
       </Card>
 
       <LinkListEditor
-        title="Lối tắt trang chủ (Home Shortcuts)"
+        title="Lối tắt trang chủ"
+        description="Hiện thành dãy nút trên trang chủ, tối đa 12 nút."
         fieldName="home_shortcuts"
         control={form.control}
       />
 
-      <LinkListEditor
-        title="Liên kết nhanh dự phòng (Quick Links)"
-        fieldName="quick_links"
-        control={form.control}
-      />
+      <div id={siteInfoSectionId('links')} className="scroll-mt-20 space-y-6">
+        <LinkListEditor
+          title="Liên kết nhanh"
+          description="Cột Liên kết ở chân trang mặc định gộp danh sách này với Liên kết ngoài và chỉ hiện 2 liên kết đầu, Liên kết nhanh đứng trước. Trường Đại học Vinh luôn có sẵn."
+          fieldName="quick_links"
+          control={form.control}
+        />
 
-      <LinkListEditor
-        title="Liên kết ngoài (External Links)"
-        fieldName="external_links"
-        control={form.control}
-      />
+        <LinkListEditor
+          title="Liên kết ngoài"
+          description="Muốn hiện hết, vào tab Header & Footer, thêm khối Danh sách liên kết và chọn nguồn Liên kết ngoài."
+          fieldName="external_links"
+          control={form.control}
+        />
+      </div>
 
-      <Card>
+      <Card id={siteInfoSectionId('copyright')} className="scroll-mt-20">
         <CardHeader className="pb-3">
           <CardTitle className="text-base">
-            Thanh bản quyền (Hỗ trợ biến <code className="rounded bg-muted px-1 font-mono text-xs">{'{year}'}</code>)
+            Dòng bản quyền (Hỗ trợ biến <code className="rounded bg-muted px-1 font-mono text-xs">{'{year}'}</code>)
           </CardTitle>
+          <CardDescription className="text-xs">
+            Hiện ở khối Bản quyền cuối trang. {'{year}'} tự thay bằng năm hiện tại.
+          </CardDescription>
         </CardHeader>
         <CardContent className="grid grid-cols-1 gap-4 md:grid-cols-2">
           {(
             [
               ['copyright_vi', 'Dòng bản quyền (Tiếng Việt)', false],
               ['copyright_en', 'Dòng bản quyền (English)', false],
-              ['developer_name', 'Tên đơn vị phát triển', false],
-              ['developer_url', 'Liên kết đơn vị phát triển', true],
             ] as const
           ).map(([name, label, mono]) => (
             <FormField

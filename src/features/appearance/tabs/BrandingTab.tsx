@@ -2,11 +2,10 @@ import { useRef, useState } from 'react'
 import { useWatch, type UseFormReturn } from 'react-hook-form'
 import { Loader2, Trash2, Upload } from 'lucide-react'
 import { toast } from 'sonner'
-import defaultSiteLogo from '@/assets/site-logo.webp'
 import { getMediaUrl } from '@/features/articles/utils/media'
 import { settingService } from '@/features/settings/services/settingService'
 import { Button } from '@/shared/components/ui/button'
-import { Card, CardContent, CardHeader, CardTitle } from '@/shared/components/ui/card'
+import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/shared/components/ui/card'
 import {
   FormControl,
   FormField,
@@ -15,6 +14,7 @@ import {
   FormMessage,
 } from '@/shared/components/ui/form'
 import { Input } from '@/shared/components/ui/input'
+import { siteInfoSectionId } from '../site-info'
 import type { SettingsFormValues } from './settingsFormSchema'
 
 interface ImageUploadBoxProps {
@@ -147,21 +147,20 @@ export function BrandingTab({
 }) {
   const headerLogoKey = useWatch({ control: form.control, name: 'header_logo_object_key' })
   const footerLogoKey = useWatch({ control: form.control, name: 'footer_logo_object_key' })
-  const fanpageImageKey = useWatch({ control: form.control, name: 'fanpage_image_object_key' })
-  const logoWidth = useWatch({ control: form.control, name: 'header_logo_width' })
-  const logoHeight = useWatch({ control: form.control, name: 'header_logo_height' })
-  const logoAltVi = useWatch({ control: form.control, name: 'logo_alt_vi' })
 
   return (
-    <div className="space-y-6">
+    <div id={siteInfoSectionId('brand')} className="scroll-mt-20 space-y-6">
       <Card>
         <CardHeader className="pb-3">
-          <CardTitle className="text-base">Hình ảnh Logo & Fanpage</CardTitle>
+          <CardTitle className="text-base">Logo</CardTitle>
+          <CardDescription className="text-xs">
+            Hiện ở khối Thương hiệu và khối Logo. Cỡ logo chỉnh trong khối, thẻ Hiển thị.
+          </CardDescription>
         </CardHeader>
-        <CardContent className="grid grid-cols-1 gap-4 md:grid-cols-3">
+        <CardContent className="grid grid-cols-1 gap-4 md:grid-cols-2">
           <ImageUploadBox
             label="Logo chính (Header)"
-            hint="Thanh đầu trang"
+            hint="Khối Thương hiệu, và khối Logo ở đầu trang"
             value={headerLogoKey}
             onChange={(key) =>
               form.setValue('header_logo_object_key', key, { shouldDirty: true })
@@ -171,7 +170,7 @@ export function BrandingTab({
           />
           <ImageUploadBox
             label="Logo chân trang (Footer)"
-            hint="Trống = dùng theo Logo chính"
+            hint="Chỉ hiện khi chân trang có khối Logo. Trống = biểu trưng mặc định"
             value={footerLogoKey}
             onChange={(key) =>
               form.setValue('footer_logo_object_key', key, { shouldDirty: true })
@@ -179,65 +178,16 @@ export function BrandingTab({
             onUploadStateChange={onUploadStateChange}
             disabled={disabled}
           />
-          <ImageUploadBox
-            label="Ảnh hộp Fanpage"
-            hint="Trống = dùng theo Logo Footer"
-            value={fanpageImageKey}
-            onChange={(key) =>
-              form.setValue('fanpage_image_object_key', key, { shouldDirty: true })
-            }
-            onUploadStateChange={onUploadStateChange}
-            disabled={disabled}
-          />
-        </CardContent>
-      </Card>
-
-      <Card>
-        <CardHeader className="pb-3">
-          <CardTitle className="text-base">Kích thước Logo đầu trang</CardTitle>
-        </CardHeader>
-        <CardContent className="space-y-4">
-          <div className="grid gap-5 sm:grid-cols-2">
-            {(['header_logo_width', 'header_logo_height'] as const).map((name) => (
-              <FormField
-                key={name}
-                control={form.control}
-                name={name}
-                render={({ field }) => (
-                  <FormItem>
-                    <FormLabel className="text-xs font-semibold">
-                      {name === 'header_logo_width' ? 'Chiều rộng' : 'Chiều cao'}: {field.value}px
-                    </FormLabel>
-                    <FormControl>
-                      <input
-                        className="w-full accent-primary"
-                        type="range"
-                        min={name === 'header_logo_width' ? 80 : 24}
-                        max={name === 'header_logo_width' ? 600 : 120}
-                        value={field.value}
-                        onChange={(event) => field.onChange(Number(event.target.value))}
-                      />
-                    </FormControl>
-                    <FormMessage />
-                  </FormItem>
-                )}
-              />
-            ))}
-          </div>
-          <div className="overflow-hidden rounded-md border bg-white p-4">
-            <img
-              src={headerLogoKey ? getMediaUrl(headerLogoKey) : defaultSiteLogo}
-              alt={logoAltVi || 'Xem trước logo'}
-              className="max-w-full object-contain object-left"
-              style={{ width: logoWidth, height: logoHeight }}
-            />
-          </div>
         </CardContent>
       </Card>
 
       <Card>
         <CardHeader className="pb-3">
           <CardTitle className="text-base">Tên đơn vị & Mô tả Logo (Alt Text)</CardTitle>
+          <CardDescription className="text-xs">
+            Tên hiện ở khối Thương hiệu, khối Liên hệ và trang chủ. Mô tả logo dùng cho trình đọc màn
+            hình, không hiện thành chữ.
+          </CardDescription>
         </CardHeader>
         <CardContent className="grid grid-cols-1 gap-4 md:grid-cols-2">
           {(

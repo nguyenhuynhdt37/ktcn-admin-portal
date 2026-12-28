@@ -1,10 +1,12 @@
 import { Field, TextField } from '@/features/settings/builder/BuilderFields'
 import { Button } from '@/shared/components/ui/button'
 import { Input } from '@/shared/components/ui/input'
-import { ChevronDown } from 'lucide-react'
+import { ChevronDown, ExternalLink } from 'lucide-react'
+import { Link, useSearchParams } from 'react-router'
 import { Toggle, UrlField } from './InspectorFields'
 import { NumberInput } from './InspectorTypography'
 import type { RenderedLink } from './preview-protocol'
+import { overridesSiteInfo, siteInfoSection } from './site-info'
 import type { ChromeBlock, ChromeSiteSettings, ChromeSlot } from './types'
 
 const contacts: Record<ChromeBlock['contact_items'][number], string> = {
@@ -21,6 +23,49 @@ const sources: Record<ChromeBlock['source'], string> = {
   external_links: 'Liên kết ngoài',
   faculties: 'Các khoa',
   footer_menu: 'Menu footer',
+}
+
+/** Mở tab mới để không mất phần giao diện đang sửa mà chưa lưu. */
+export function EditMenuLink({ code }: { code: 'header' | 'footer' }) {
+  return (
+    <div className="flex flex-col gap-1">
+      <Button asChild variant="outline" size="sm">
+        <Link to={`/menus?menu=${code}`} target="_blank" rel="noopener">
+          <ExternalLink className="h-3.5 w-3.5" aria-hidden="true" />
+          Sửa các mục trong menu
+        </Link>
+      </Button>
+      <span className="text-xs text-muted-foreground">
+        Mở trang Menu điều hướng ở tab mới. Mục nào có, dẫn đi đâu và thứ tự được sửa ở đó.
+      </span>
+    </div>
+  )
+}
+
+/** Cho biết khối lấy dữ liệu từ Thông tin chung và mở đúng nhóm; đổi tab nên không mất phần đang sửa. */
+export function SiteInfoLink({ block }: { block: ChromeBlock }) {
+  const [, setSearchParams] = useSearchParams()
+  const section = siteInfoSection(block)
+  if (!section) return null
+  return (
+    <div className="flex flex-col gap-1 rounded-md border bg-muted/10 p-2">
+      <span className="text-xs text-muted-foreground">
+        {overridesSiteInfo(block)
+          ? 'Khối đang có nội dung nhập riêng nên phần đó không đổi theo Thông tin chung. Xóa phần nhập riêng để lấy lại từ Thông tin chung.'
+          : section === 'contact' || section === 'links'
+            ? 'Nội dung lấy từ Thông tin chung.'
+            : 'Để trống thì lấy từ Thông tin chung.'}
+      </span>
+      <Button
+        type="button"
+        variant="outline"
+        size="sm"
+        onClick={() => setSearchParams({ tab: 'site-info', section }, { replace: true })}
+      >
+        Mở Thông tin chung
+      </Button>
+    </div>
+  )
 }
 
 export function ContactFields({
@@ -45,8 +90,7 @@ export function ContactFields({
     <fieldset className="flex flex-col gap-2">
       <legend className="mb-2 text-sm font-medium">Thông tin liên hệ (theo thứ tự)</legend>
       <p className="text-xs text-muted-foreground">
-        Giá trị lấy từ mục Liên hệ, Lối tắt & Bản quyền. Bản chỉnh sửa chưa lưu cũng hiển thị tại
-        đây.
+        Giá trị lấy từ Thông tin chung. Bản chỉnh sửa chưa lưu cũng hiển thị tại đây.
       </p>
       {block.contact_items.map((key, index) => (
         <div key={key} className="rounded-md border bg-muted/10 p-2 text-sm">
@@ -186,13 +230,16 @@ export function LinkListFields({
             </select>
           </Field>
           {block.source === 'footer_menu' && (
-            <NumberInput
-              label="Chỉ số cột menu (từ 0)"
-              value={block.menu_index}
-              min={0}
-              max={20}
-              onChange={(v) => onPatch({ menu_index: v ?? 0 })}
-            />
+            <>
+              <NumberInput
+                label="Chỉ số cột menu (từ 0)"
+                value={block.menu_index}
+                min={0}
+                max={20}
+                onChange={(v) => onPatch({ menu_index: v ?? 0 })}
+              />
+              <EditMenuLink code="footer" />
+            </>
           )}
           <NumberInput
             label="Số mục tối đa"

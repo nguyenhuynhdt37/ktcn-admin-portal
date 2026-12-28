@@ -1,5 +1,6 @@
-import { useState, useEffect } from 'react'
+import { useState, useEffect, useMemo } from 'react'
 import { useQuery } from '@tanstack/react-query'
+import { useSearchParams } from 'react-router'
 import { Menu as MenuIcon, Sliders, AlertCircle, RefreshCw } from 'lucide-react'
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/shared/components/ui/card'
 import {
@@ -16,9 +17,14 @@ import { MenuItemConfigPanel } from '../components/MenuItemConfigPanel'
 import { MenuItemCreatePanel } from '../components/MenuItemCreatePanel'
 import { MissingMenusCard } from '../components/MissingMenusCard'
 import { missingDefaultMenus } from '../utils/defaultMenus'
+import { editableMenus, footerMenuInUse } from '../utils/menuDisplay'
+import { chromeService } from '@/features/appearance/service'
 
 export function MenusPage() {
   const [selectedMenuId, setSelectedMenuId] = useState<string | null>(null)
+  // Trang Giao diện & Bố cục mở trang này kèm mã menu cần sửa
+  const [searchParams] = useSearchParams()
+  const requestedCode = searchParams.get('menu')
   const [panelState, setPanelState] = useState<{
     mode: 'create' | 'edit' | null
     id: string | null
@@ -31,7 +37,7 @@ export function MenusPage() {
 
   // 1. Query lấy danh sách Menu (Header, Footer,...)
   const {
-    data: menusList,
+    data: allMenus,
     isLoading: isListLoading,
     isError: isListError,
     refetch: refetchList,
@@ -40,13 +46,27 @@ export function MenusPage() {
     queryFn: menusService.list,
   })
 
+  // Menu chân trang chỉ có tác dụng khi bố cục chân trang dùng nó. Không đọc được bố cục thì vẫn hiện.
+  const { data: footerInUse, isError: isFooterLayoutError } = useQuery({
+    queryKey: ['menus-footer-in-use'],
+    queryFn: async () => {
+      const { draft, published } = await chromeService.get('footer')
+      return footerMenuInUse(draft, published)
+    },
+  })
+  const showFooter = isFooterLayoutError || footerInUse === true || requestedCode === 'footer'
+  const menusList = useMemo(
+    () => allMenus && editableMenus(allMenus, showFooter),
+    [allMenus, showFooter]
+  )
+
   // Tự động chọn menu đầu tiên khi load xong danh sách
   useEffect(() => {
     if (menusList && menusList.length > 0 && !selectedMenuId) {
       // eslint-disable-next-line react-hooks/set-state-in-effect
-      setSelectedMenuId(menusList[0].id)
+      setSelectedMenuId((menusList.find((menu) => menu.code === requestedCode) ?? menusList[0]).id)
     }
-  }, [menusList, selectedMenuId])
+  }, [menusList, selectedMenuId, requestedCode])
 
   // 2. Query lấy cây Menu được chọn
   const {
@@ -66,7 +86,7 @@ export function MenusPage() {
     setPanelState({ mode: null, id: null, parentId: null })
   }
 
-  const missingMenus = missingDefaultMenus(menusList ?? [])
+  const missingMenus = editableMenus(missingDefaultMenus(allMenus ?? []), showFooter)
 
   // Khối giao diện chính
   return (
@@ -79,7 +99,7 @@ export function MenusPage() {
             Quản lý Menu điều hướng
           </h2>
           <p className="text-muted-foreground text-sm">
-            Thiết lập cấu trúc liên kết hiển thị trên giao diện Trang chủ, Sidebar và Footer của Cổng thông tin.
+            Thiết lập các mục và đường dẫn trên thanh menu của website. Vị trí, màu sắc và các liên kết ở chân trang sửa tại Giao diện &amp; Bố cục.
           </p>
         </div>
       </div>
@@ -116,29 +136,33 @@ export function MenusPage() {
               <CardHeader className="pb-4">
                 <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
                   <div>
-                    <CardTitle className="text-lg font-bold">Chọn Menu để chỉnh sửa</CardTitle>
+                    <CardTitle className="text-lg font-bold">{menusList.length > 1 ? 'Chọn Menu để chỉnh sửa' : 'Các mục trên thanh menu'}</CardTitle>
                     <CardDescription className="text-xs">
-                      Chọn vị trí hiển thị menu cần thiết lập cấu trúc.
+                      {menusList.length > 1
+                        ? 'Chọn vị trí hiển thị menu cần thiết lập cấu trúc.'
+                        : 'Đây là menu chính ở đầu website.'}
                     </CardDescription>
                   </div>
-                  {/* Dropdown chọn Menu */}
-                  <div className="w-full sm:w-64">
-                    <Select
-                      value={selectedMenuId || ''}
-                      onValueChange={handleMenuChange}
-                    >
-                      <SelectTrigger className="h-9">
-                        <SelectValue placeholder="Chọn vị trí menu" />
-                      </SelectTrigger>
-                      <SelectContent>
-                        {menusList.map((menu) => (
-                          <SelectItem key={menu.id} value={menu.id}>
-                            {menu.name} ({menu.code})
-                          </SelectItem>
-                        ))}
-                      </SelectContent>
-                    </Select>
-                  </div>
+                  {/* Chỉ cần chọn khi chân trang cũng dùng menu */}
+                  {menusList.length > 1 && (
+                    <div className="w-full sm:w-64">
+                      <Select
+                        value={selectedMenuId || ''}
+                        onValueChange={handleMenuChange}
+                      >
+                        <SelectTrigger className="h-9">
+                          <SelectValue placeholder="Chọn vị trí menu" />
+                        </SelectTrigger>
+                        <SelectContent>
+                          {menusList.map((menu) => (
+                            <SelectItem key={menu.id} value={menu.id}>
+                              {menu.name} ({menu.code})
+                            </SelectItem>
+                          ))}
+                        </SelectContent>
+                      </Select>
+                    </div>
+                  )}
                 </div>
               </CardHeader>
               
