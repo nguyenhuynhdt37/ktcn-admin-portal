@@ -96,7 +96,7 @@ export function TeachersPage() {
   // Custom setters để đồng bộ filter lên URL
   const handleDeptFilterChange = useCallback((val: string) => {
     const params = new URLSearchParams(searchParams)
-    if (val) {
+    if (val && val !== 'all') {
       params.set('department_id', val)
     } else {
       params.delete('department_id')
@@ -185,7 +185,10 @@ export function TeachersPage() {
   })
   const departments = useMemo(() => departmentData?.items || [], [departmentData])
 
-  const activeDeptId = selectedDeptId || departments[0]?.id || ''
+  // API chỉ trả về đơn vị mà tài khoản được quản lý: admin thấy mọi khoa, tài khoản Khoa thấy khoa mình.
+  // Mặc định xem hết phạm vi đó; chỉ có một đơn vị thì chọn luôn để sắp xếp được thứ tự.
+  const onlyDeptId = departments.length === 1 ? departments[0].id : ''
+  const activeDeptId = selectedDeptId || onlyDeptId || 'all'
 
   // 2. Fetch positions to populate Filter Select
   const { data: positionData } = useQuery({
@@ -211,7 +214,7 @@ export function TeachersPage() {
     page: pageIndex + 1,
     page_size: pageSize,
     search: debouncedSearchQuery.trim() || null,
-    department_id: activeDeptId === 'all' || activeDeptId === '' ? null : activeDeptId,
+    department_id: activeDeptId === 'all' ? null : activeDeptId,
     position_id: selectedPosId === 'all' ? null : selectedPosId,
     academic_title_id: selectedTitle === 'all' ? null : selectedTitle,
     degree_id: selectedDegree === 'all' ? null : selectedDegree,
@@ -221,7 +224,7 @@ export function TeachersPage() {
   }), [pageIndex, pageSize, debouncedSearchQuery, activeDeptId, selectedPosId, selectedTitle, selectedDegree, selectedStatus, sortBy, sortDir])
 
   const {
-    data: staffData = { items: [], total_items: 0, total_pages: 1 },
+    data: staffData = { items: [], total: 0, total_pages: 1 },
     isLoading,
     isError,
     refetch,
@@ -229,7 +232,7 @@ export function TeachersPage() {
   } = useQuery({
     queryKey: ['teachers', listParams],
     queryFn: () => teacherService.list(listParams),
-    enabled: departments.length > 0 && activeDeptId !== '',
+    enabled: departments.length > 0,
   })
 
   // 4. Query: Fetch stats from Backend API
@@ -361,7 +364,8 @@ export function TeachersPage() {
 
   // Map list options for SearchableSelect
   const deptOptions = useMemo(() => {
-    return departments.map((d) => ({ value: d.id, label: d.name }))
+    const options = departments.map((d) => ({ value: d.id, label: d.name }))
+    return options.length === 1 ? options : [{ value: 'all', label: 'Tất cả bộ môn' }, ...options]
   }, [departments])
 
   const posOptions = useMemo(() => {
@@ -381,7 +385,6 @@ export function TeachersPage() {
     sortBy === 'sort_order' &&
     sortDir === 'asc' &&
     !debouncedSearchQuery.trim() &&
-    activeDeptId !== '' &&
     activeDeptId !== 'all' &&
     selectedPosId === 'all' &&
     selectedTitle === 'all' &&
@@ -584,7 +587,7 @@ export function TeachersPage() {
             columns={columns}
             data={staffData.items}
             pageSize={pagination.pageSize}
-            totalCount={staffData.total_items}
+            totalCount={staffData.total}
             pageCount={staffData.total_pages}
             pageIndex={pagination.pageIndex}
             onPageChange={(pageIndex) => setPagination((p: { pageIndex: number; pageSize: number }) => ({ ...p, pageIndex }))}

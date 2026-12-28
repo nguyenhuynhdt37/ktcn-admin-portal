@@ -247,7 +247,7 @@ export const getTeacherColumns = ({
           size="icon"
           className="h-6 w-6 cursor-pointer text-muted-foreground hover:text-foreground"
           disabled={!canReorder || isMoving || disabled}
-          title={canReorder ? label : 'Bỏ tìm kiếm, bộ lọc và sắp theo thứ tự hiển thị để đổi vị trí'}
+          title={canReorder ? label : 'Chọn một bộ môn, bỏ tìm kiếm và các bộ lọc khác để đổi vị trí'}
           aria-label={`${label}: ${item.full_name}`}
           onClick={() => onMove(item.id, direction)}
         >
