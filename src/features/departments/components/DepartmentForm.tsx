@@ -1,9 +1,11 @@
+/* eslint-disable @typescript-eslint/no-explicit-any */
 import { useState, useRef, useMemo, useCallback } from 'react'
 import { useForm } from 'react-hook-form'
 import { zodResolver } from '@hookform/resolvers/zod'
 import { z } from 'zod'
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query'
 import { useNavigate } from 'react-router'
+import { isAdminUser, useAuthStore } from '@/stores/authStore'
 import {
   Form,
   FormControl,
@@ -41,19 +43,20 @@ import {
   Settings,
   Eye,
   Target,
-  BookOpen,
   FlaskConical,
   Clock,
 } from 'lucide-react'
+import { departmentPublicUrl } from '@/shared/utils/publicUrl'
 import { cn } from '@/lib/utils'
 import { httpClient } from '@/services/http/client'
 import { toast } from 'sonner'
 import { getMediaUrl } from '@/features/articles/utils/media'
+import { isValidWebsiteUrl, validateImageFile } from '@/shared/utils/security'
 import { CmsEditor } from '@/shared/components/CmsEditor'
 import { ConfirmDialog } from '@/shared/components/ConfirmDialog'
 import { DepartmentSeoAnalysisPanel } from './DepartmentSeoAnalysisPanel'
 import { departmentService } from '../services/departmentService'
-import type { Department, DepartmentUnitType, DepartmentContentStatus } from '../types'
+import type { Department } from '../types'
 
 // ─── Zod Schema ───────────────────────────────────────────────────────────────
 
@@ -90,7 +93,7 @@ const departmentFormSchema = z.object({
     .trim()
     .max(255, { message: 'Đường dẫn website không vượt quá 255 ký tự' })
     .refine(
-      (val) => !val || /^(https?:\/\/)?([a-z0-9.-]+)\.([a-z.]{2,6})([/\w .-]*)*\/?$/i.test(val),
+      (val) => !val || isValidWebsiteUrl(val),
       { message: 'Đường dẫn website không đúng định dạng (Ví dụ: test.univ.edu.vn)' }
     )
     .optional()
@@ -295,6 +298,8 @@ function DepartmentFormInner({
 }: DepartmentFormInnerProps) {
   const queryClient = useQueryClient()
   const navigate = useNavigate()
+  const { user } = useAuthStore()
+  const isAdmin = isAdminUser(user)
   const isEditMode = !!departmentId
 
   // Upload refs
@@ -374,7 +379,6 @@ function DepartmentFormInner({
       queryClient.invalidateQueries({ queryKey: ['departments-stats'] })
       navigate('/departments')
     },
-    // eslint-disable-next-line @typescript-eslint/no-explicit-any
     onError: (err: any) => {
       const errorData = err?.response?.data?.error || err?.response?.data
       const errorCode = errorData?.error_code || errorData?.code
@@ -402,6 +406,16 @@ function DepartmentFormInner({
     const file = e.target.files?.[0]
     if (!file) return
 
+    const fileError = validateImageFile(file, {
+      maxSizeMb: 5,
+      allowSvg: fieldName === 'logo_object_key',
+    })
+    if (fileError) {
+      toast.error(fileError)
+      e.target.value = ''
+      return
+    }
+
     setUploading(true)
     const formData = new FormData()
     formData.append('file', file)
@@ -417,6 +431,7 @@ function DepartmentFormInner({
       toast.error(err?.response?.data?.error?.message || `Tải ${label} thất bại`)
     } finally {
       setUploading(false)
+      e.target.value = ''
     }
   }
 
@@ -619,7 +634,9 @@ function DepartmentFormInner({
           </div>
         </div>
       ) : (
-        <div
+        <button
+          type="button"
+          disabled={isUploading}
           onClick={() => !isUploading && inputRef.current?.click()}
           className={cn(
             "flex w-full cursor-pointer flex-col items-center justify-center rounded-lg border border-dashed transition-all text-muted-foreground",
@@ -641,7 +658,7 @@ function DepartmentFormInner({
               <span className="text-[9px] text-muted-foreground/80 mt-0.5">Hỗ trợ JPG, PNG (tối đa 5MB)</span>
             </>
           )}
-        </div>
+        </button>
       )}
       {form.formState.errors[fieldName] && (
         <p className="text-[10px] font-medium text-destructive mt-1">
@@ -1181,7 +1198,7 @@ function DepartmentFormInner({
                     {' | Trường Kỹ Thuật Và Công Nghệ'}
                   </div>
                   <div className="text-[#006621] text-[12px] leading-[16px] truncate flex items-center gap-1">
-                    {`https://kcnt.vinhuni.edu.vn/portal/departments/${form.watch(`translations.${activeTab}.slug`)?.trim() || '...'}`}
+                    {departmentPublicUrl(form.watch(`translations.${activeTab}.slug`)?.trim() || '...', unitType, activeTab)}
                   </div>
                   <div className="text-[#545454] text-[13px] leading-[18px] line-clamp-2">
                     {form.watch(`translations.${activeTab}.seo_description`)?.trim() || 'Mô tả chi tiết bộ môn...'}
@@ -1385,7 +1402,13 @@ function DepartmentFormInner({
                     <FormItem>
                       <FormLabel className="text-xs font-semibold">Mã đơn vị</FormLabel>
                       <FormControl>
-                        <Input placeholder="Ví dụ: CNTT_001" className="text-xs focus-visible:ring-primary/20 h-9 bg-background font-mono" {...field} value={field.value || ''} />
+                        <Input
+                          placeholder="Ví dụ: CNTT_001"
+                          disabled={!isAdmin}
+                          className="text-xs focus-visible:ring-primary/20 h-9 bg-background font-mono"
+                          {...field}
+                          value={field.value || ''}
+                        />
                       </FormControl>
                       <FormMessage className="text-[10px]" />
                     </FormItem>
@@ -1399,7 +1422,7 @@ function DepartmentFormInner({
                   render={({ field }) => (
                     <FormItem>
                       <FormLabel className="text-xs font-semibold">Loại đơn vị</FormLabel>
-                      <Select onValueChange={field.onChange} value={field.value}>
+                      <Select onValueChange={field.onChange} value={field.value} disabled={!isAdmin}>
                         <FormControl>
                           <SelectTrigger className="text-xs h-9 bg-background cursor-pointer">
                             <SelectValue placeholder="Chọn loại đơn vị..." />
@@ -1430,6 +1453,7 @@ function DepartmentFormInner({
                         <Select
                           onValueChange={field.onChange}
                           value={field.value}
+                          disabled={!isAdmin}
                         >
                           <FormControl>
                             <SelectTrigger className="text-xs h-9 bg-background cursor-pointer">
@@ -1482,57 +1506,61 @@ function DepartmentFormInner({
                   )}
                 />
 
-                <div className="grid grid-cols-2 gap-3">
-                  <FormField
-                    control={form.control}
-                    name="sort_order"
-                    render={({ field }) => (
-                      <FormItem>
-                        <FormLabel className="text-xs font-semibold">Thứ tự sắp xếp</FormLabel>
-                        <FormControl>
-                          <Input type="number" placeholder="0" className="text-xs focus-visible:ring-primary/20 h-9 bg-background" {...field} />
-                        </FormControl>
-                        <FormMessage className="text-[10px]" />
-                      </FormItem>
-                    )}
-                  />
-                  <FormField
-                    control={form.control}
-                    name="display_order"
-                    render={({ field }) => (
-                      <FormItem>
-                        <FormLabel className="text-xs font-semibold">Thứ tự hiển thị</FormLabel>
-                        <FormControl>
-                          <Input type="number" placeholder="0" className="text-xs focus-visible:ring-primary/20 h-9 bg-background" {...field} />
-                        </FormControl>
-                        <FormMessage className="text-[10px]" />
-                      </FormItem>
-                    )}
-                  />
-                </div>
+                {isAdmin && (
+                  <>
+                    <div className="grid grid-cols-2 gap-3">
+                      <FormField
+                        control={form.control}
+                        name="sort_order"
+                        render={({ field }) => (
+                          <FormItem>
+                            <FormLabel className="text-xs font-semibold">Thứ tự sắp xếp</FormLabel>
+                            <FormControl>
+                              <Input type="number" placeholder="0" className="text-xs focus-visible:ring-primary/20 h-9 bg-background" {...field} />
+                            </FormControl>
+                            <FormMessage className="text-[10px]" />
+                          </FormItem>
+                        )}
+                      />
+                      <FormField
+                        control={form.control}
+                        name="display_order"
+                        render={({ field }) => (
+                          <FormItem>
+                            <FormLabel className="text-xs font-semibold">Thứ tự hiển thị</FormLabel>
+                            <FormControl>
+                              <Input type="number" placeholder="0" className="text-xs focus-visible:ring-primary/20 h-9 bg-background" {...field} />
+                            </FormControl>
+                            <FormMessage className="text-[10px]" />
+                          </FormItem>
+                        )}
+                      />
+                    </div>
 
-                {/* Trạng thái */}
-                <FormField
-                  control={form.control}
-                  name="is_active"
-                  render={({ field }) => (
-                    <FormItem className="flex flex-row items-center justify-between rounded-lg border p-3.5 bg-muted/10">
-                      <div className="space-y-0.5">
-                        <FormLabel className="text-xs font-semibold">Đang hoạt động</FormLabel>
-                        <FormDescription className="text-[10px] leading-relaxed text-muted-foreground/80">
-                          Cho phép hiển thị và gán giảng viên vào bộ môn này.
-                        </FormDescription>
-                      </div>
-                      <FormControl>
-                        <Switch
-                          checked={field.value}
-                          onCheckedChange={field.onChange}
-                          className="scale-75 cursor-pointer"
-                        />
-                      </FormControl>
-                    </FormItem>
-                  )}
-                />
+                    {/* Trạng thái */}
+                    <FormField
+                      control={form.control}
+                      name="is_active"
+                      render={({ field }) => (
+                        <FormItem className="flex flex-row items-center justify-between rounded-lg border p-3.5 bg-muted/10">
+                          <div className="space-y-0.5">
+                            <FormLabel className="text-xs font-semibold">Đang hoạt động</FormLabel>
+                            <FormDescription className="text-[10px] leading-relaxed text-muted-foreground/80">
+                              Cho phép hiển thị và gán giảng viên vào bộ môn này.
+                            </FormDescription>
+                          </div>
+                          <FormControl>
+                            <Switch
+                              checked={field.value}
+                              onCheckedChange={field.onChange}
+                              className="scale-75 cursor-pointer"
+                            />
+                          </FormControl>
+                        </FormItem>
+                      )}
+                    />
+                  </>
+                )}
               </CardContent>
             </Card>
           </div>

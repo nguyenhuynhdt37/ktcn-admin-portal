@@ -11,6 +11,7 @@ import {
   SelectValue,
 } from '@/shared/components/ui/select'
 import { AutocompleteSelect, type AutocompleteOption } from './AutocompleteSelect'
+import { isAdminUser, useAuthStore } from '@/stores/authStore'
 import { articleService } from '../services/articleService'
 import type { ArticleListParams } from '../types/articles.types'
 
@@ -21,6 +22,8 @@ interface ArticleFiltersProps {
 }
 
 export function ArticleFilters({ filters, onChange, onReset }: ArticleFiltersProps) {
+  const { user } = useAuthStore()
+  const isAdmin = isAdminUser(user)
   const [showAdvanced, setShowAdvanced] = React.useState(false)
   const [searchVal, setSearchVal] = React.useState(filters.search || '')
 
@@ -52,17 +55,20 @@ export function ArticleFilters({ filters, onChange, onReset }: ArticleFiltersPro
     return () => clearTimeout(timer)
   }, [searchVal, filters.search])
 
-  // Sync state if filters reset externally
-  React.useEffect(() => {
-    setSearchVal(filters.search || '')
-  }, [filters.search])
-
-  const handleFilterChange = (key: keyof ArticleListParams, value: any) => {
+  const handleFilterChange = <K extends keyof ArticleListParams>(
+    key: K,
+    value: ArticleListParams[K]
+  ) => {
     onChange({
       ...filters,
       [key]: value,
       page: 1, // Reset về trang 1 khi lọc thay đổi
     })
+  }
+
+  const handleReset = () => {
+    setSearchVal('')
+    onReset()
   }
 
   // Wrappers for Autocomplete Search functions
@@ -96,8 +102,10 @@ export function ArticleFilters({ filters, onChange, onReset }: ArticleFiltersPro
   }, [])
 
   const hasActiveFilters = React.useMemo(() => {
-    const { page, page_size, sort_by, sort_dir, deleted, ...rest } = filters
-    return Object.values(rest).some((val) => val !== undefined && val !== null && val !== '')
+    const ignoredKeys = new Set(['page', 'page_size', 'sort_by', 'sort_dir', 'deleted'])
+    return Object.entries(filters).some(
+      ([key, val]) => !ignoredKeys.has(key) && val !== undefined && val !== null && val !== ''
+    )
   }, [filters])
 
   return (
@@ -119,7 +127,7 @@ export function ArticleFilters({ filters, onChange, onReset }: ArticleFiltersPro
         </div>
 
         {/* Lọc danh mục */}
-        <div className="md:col-span-3 space-y-1.5">
+        <div className={`${isAdmin ? 'md:col-span-3' : 'md:col-span-5'} space-y-1.5`}>
           <Label className="text-xs font-semibold text-muted-foreground">Danh mục</Label>
           <AutocompleteSelect
             placeholder="Tất cả danh mục"
@@ -130,39 +138,41 @@ export function ArticleFilters({ filters, onChange, onReset }: ArticleFiltersPro
           />
         </div>
 
-        {/* Lọc tác giả */}
-        <div className="md:col-span-3 space-y-1.5">
-          <Label className="text-xs font-semibold text-muted-foreground">Tác giả</Label>
-          <AutocompleteSelect
-            placeholder="Tất cả tác giả"
-            searchPlaceholder="Tìm tác giả..."
-            onSearch={searchAuthors}
-            value={filters.author_id}
-            onChange={(val) => handleFilterChange('author_id', val)}
-            renderOption={(opt) => (
-              <div className="flex items-center gap-2">
-                {opt.avatar_url ? (
-                  <img
-                    src={opt.avatar_url}
-                    alt={opt.label}
-                    className="h-5 w-5 rounded-full object-cover border border-border"
-                  />
-                ) : (
-                  <div className="h-5 w-5 rounded-full bg-muted flex items-center justify-center text-[10px] font-bold">
-                    {opt.label?.charAt(0).toUpperCase()}
+        {/* Lọc tác giả (chỉ Admin) */}
+        {isAdmin && (
+          <div className="md:col-span-3 space-y-1.5">
+            <Label className="text-xs font-semibold text-muted-foreground">Tác giả</Label>
+            <AutocompleteSelect
+              placeholder="Tất cả tác giả"
+              searchPlaceholder="Tìm tác giả..."
+              onSearch={searchAuthors}
+              value={filters.author_id}
+              onChange={(val) => handleFilterChange('author_id', val)}
+              renderOption={(opt) => (
+                <div className="flex items-center gap-2">
+                  {opt.avatar_url ? (
+                    <img
+                      src={opt.avatar_url}
+                      alt={opt.label}
+                      className="h-5 w-5 rounded-full object-cover border border-border"
+                    />
+                  ) : (
+                    <div className="h-5 w-5 rounded-full bg-muted flex items-center justify-center text-[10px] font-bold">
+                      {opt.label?.charAt(0).toUpperCase()}
+                    </div>
+                  )}
+                  <div className="flex flex-col min-w-0">
+                    <span className="text-sm font-medium truncate">{opt.label}</span>
+                    <span className="text-[10px] text-muted-foreground truncate">{opt.username}</span>
                   </div>
-                )}
-                <div className="flex flex-col min-w-0">
-                  <span className="text-sm font-medium truncate">{opt.label}</span>
-                  <span className="text-[10px] text-muted-foreground truncate">{opt.username}</span>
                 </div>
-              </div>
-            )}
-          />
-        </div>
+              )}
+            />
+          </div>
+        )}
 
         {/* Action Buttons */}
-        <div className="md:col-span-2 flex gap-2">
+        <div className={`${isAdmin ? 'md:col-span-2' : 'md:col-span-3'} flex gap-2`}>
           <Button
             type="button"
             variant="outline"
@@ -178,7 +188,7 @@ export function ArticleFilters({ filters, onChange, onReset }: ArticleFiltersPro
               type="button"
               variant="ghost"
               size="icon"
-              onClick={onReset}
+              onClick={handleReset}
               className="h-9 w-9 text-muted-foreground hover:text-foreground cursor-pointer"
               title="Đặt lại bộ lọc"
             >

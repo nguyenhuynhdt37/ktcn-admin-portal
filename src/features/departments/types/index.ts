@@ -146,6 +146,8 @@ export interface DepartmentSeoAnalysisResponse {
   generated_meta_description: string
   focus_keywords: string[]
   internal_links: DepartmentInternalLink[]
+  /** Lý do không có gợi ý từ AI; điểm và lỗi vẫn do hệ thống chấm */
+  ai_error?: string | null
   google_preview?: {
     title: string
     url: string

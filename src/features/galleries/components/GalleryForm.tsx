@@ -1,4 +1,5 @@
-import { useState, useRef, useMemo, useEffect, useCallback } from 'react'
+/* eslint-disable @typescript-eslint/no-explicit-any */
+import { useState, useRef } from 'react'
 import { useForm, useFieldArray } from 'react-hook-form'
 import { zodResolver } from '@hookform/resolvers/zod'
 import { z } from 'zod'
@@ -18,7 +19,6 @@ import {
   ArrowDown,
   LayoutGrid,
   Info,
-  CheckCircle2,
 } from 'lucide-react'
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from '@/shared/components/ui/card'
 import { Button } from '@/shared/components/ui/button'
@@ -36,8 +36,10 @@ import {
 } from '@/shared/components/ui/form'
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/shared/components/ui/select'
 import { cn } from '@/lib/utils'
+import { isFacultyAdmin, useAuthStore } from '@/stores/authStore'
 import { httpClient } from '@/services/http/client'
 import { getMediaUrl } from '@/features/articles/utils/media'
+import { validateImageFile } from '@/shared/utils/security'
 import { departmentService } from '@/features/departments/services/departmentService'
 import { galleryService } from '../services/galleryService'
 import type { Gallery, CreateGalleryPayload } from '../types'
@@ -69,9 +71,15 @@ const galleryFormSchema = z.object({
     z.number().min(0, { message: 'Thứ tự phải lớn hơn hoặc bằng 0' })
   ),
   is_active: z.boolean().default(true),
+  is_pinned: z.boolean().default(false),
   translations: z.object({
     vi: galleryTranslationSchema,
-    en: galleryTranslationSchema,
+    en: galleryTranslationSchema.extend({
+      title: z.string().trim().max(200, { message: 'Tiêu đề không vượt quá 200 ký tự' }),
+    }).refine(({ title, description }) => title || !description, {
+      path: ['title'],
+      message: 'Nhập tiêu đề Tiếng Anh khi đã nhập mô tả Tiếng Anh',
+    }),
   }),
   items: z.array(galleryItemFormSchema).min(1, { message: 'Album phải có ít nhất 1 hình ảnh' }),
 })
@@ -88,6 +96,7 @@ function mapBackendToForm(detail: Gallery): GalleryFormValues {
     cover_object_key: detail.cover_object_key || '',
     sort_order: detail.sort_order ?? 0,
     is_active: detail.is_active ?? true,
+    is_pinned: detail.is_pinned ?? false,
     translations: {
       vi: {
         title: detail.translations?.vi?.title || '',
@@ -100,7 +109,7 @@ function mapBackendToForm(detail: Gallery): GalleryFormValues {
     },
     items: (detail.items || []).map((item) => ({
       media_item_id: item.media_item_id,
-      media_url: item.media_url || (item.media_item_id ? getMediaUrl(item.media_item_id) : ''),
+      media_url: item.thumbnail_key || item.object_key || item.media_url || '',
       caption: item.caption || '',
       alt_text: item.alt_text || '',
       sort_order: item.sort_order ?? 0,
@@ -115,6 +124,7 @@ function getCreateDefaultValues(): GalleryFormValues {
     cover_object_key: '',
     sort_order: 0,
     is_active: true,
+    is_pinned: false,
     translations: {
       vi: { title: '', description: '' },
       en: { title: '', description: '' },
@@ -129,15 +139,18 @@ function mapFormToPayload(values: GalleryFormValues): CreateGalleryPayload {
     cover_object_key: values.cover_object_key,
     sort_order: values.sort_order,
     is_active: values.is_active,
+    is_pinned: values.is_pinned,
     translations: {
       vi: {
         title: values.translations.vi.title.trim(),
         description: values.translations.vi.description?.trim() || '',
       },
-      en: {
-        title: values.translations.en.title.trim(),
-        description: values.translations.en.description?.trim() || '',
-      },
+      ...(values.translations.en.title && {
+        en: {
+          title: values.translations.en.title,
+          description: values.translations.en.description?.trim() || '',
+        },
+      }),
     },
     items: values.items.map((item) => ({
       media_item_id: item.media_item_id,
@@ -157,6 +170,8 @@ interface GalleryFormProps {
 
 export function GalleryForm({ galleryId }: GalleryFormProps) {
   const isEditMode = !!galleryId
+  const user = useAuthStore((s) => s.user)
+  const isFaculty = isFacultyAdmin(user)
 
   // Fetch chi tiết Album
   const { data: galleryDetail, isLoading: isLoadingDetail } = useQuery({
@@ -182,15 +197,23 @@ export function GalleryForm({ galleryId }: GalleryFormProps) {
     )
   }
 
+  const departments = departmentData?.items || []
+  const defaultDepartmentId =
+    isFaculty && user?.department_id && departments.some((d) => d.id === user.department_id)
+      ? user.department_id
+      : isFaculty && departments.length === 1
+        ? departments[0].id
+        : ''
   const initialValues = isEditMode && galleryDetail
     ? mapBackendToForm(galleryDetail)
-    : getCreateDefaultValues()
+    : { ...getCreateDefaultValues(), department_id: defaultDepartmentId }
 
   return (
     <GalleryFormInner
       initialValues={initialValues}
       galleryId={galleryId}
-      departments={departmentData?.items || []}
+      departments={departments}
+      lockDepartment={isFaculty && departments.length === 1}
     />
   )
 }
@@ -201,12 +224,14 @@ interface GalleryFormInnerProps {
   initialValues: GalleryFormValues
   galleryId: string | null
   departments: any[]
+  lockDepartment?: boolean
 }
 
 function GalleryFormInner({
   initialValues,
   galleryId,
   departments,
+  lockDepartment = false,
 }: GalleryFormInnerProps) {
   const queryClient = useQueryClient()
   const navigate = useNavigate()
@@ -296,6 +321,13 @@ function GalleryFormInner({
     const file = e.target.files?.[0]
     if (!file) return
 
+    const fileError = validateImageFile(file, { maxSizeMb: 5 })
+    if (fileError) {
+      toast.error(fileError)
+      e.target.value = ''
+      return
+    }
+
     setIsUploadingCover(true)
     const formData = new FormData()
     formData.append('file', file)
@@ -327,8 +359,15 @@ function GalleryFormInner({
     const files = e.target.files
     if (!files || files.length === 0) return
 
-    setIsUploadingMulti(true)
     const fileList = Array.from(files)
+    const invalidError = fileList.map((f) => validateImageFile(f, { maxSizeMb: 5 })).find(Boolean)
+    if (invalidError) {
+      toast.error(invalidError)
+      e.target.value = ''
+      return
+    }
+
+    setIsUploadingMulti(true)
     const currentLength = items.length
 
     try {
@@ -702,6 +741,7 @@ function GalleryFormInner({
                         onValueChange={field.onChange}
                         defaultValue={field.value}
                         value={field.value}
+                        disabled={lockDepartment}
                       >
                         <FormControl>
                           <SelectTrigger className="text-xs h-9 bg-background focus:ring-primary/20">
@@ -736,6 +776,19 @@ function GalleryFormInner({
                         />
                       </FormControl>
                       <FormMessage className="text-[10px]" />
+                    </FormItem>
+                  )}
+                />
+
+                <FormField
+                  control={form.control}
+                  name="is_pinned"
+                  render={({ field }) => (
+                    <FormItem className="flex items-center justify-between border rounded-lg p-3 bg-muted/10">
+                      <FormLabel className="text-xs font-semibold">Ghim album</FormLabel>
+                      <FormControl>
+                        <Switch checked={field.value} onCheckedChange={field.onChange} />
+                      </FormControl>
                     </FormItem>
                   )}
                 />
@@ -801,7 +854,9 @@ function GalleryFormInner({
                     </div>
                   </div>
                 ) : (
-                  <div
+                  <button
+                    type="button"
+                    disabled={isUploadingCover}
                     onClick={() => !isUploadingCover && coverInputRef.current?.click()}
                     className={cn(
                       "flex w-full cursor-pointer flex-col items-center justify-center rounded-lg border border-dashed transition-all text-muted-foreground aspect-video",
@@ -822,7 +877,7 @@ function GalleryFormInner({
                         <span className="text-[9px] text-muted-foreground/80 mt-0.5">Tỷ lệ 16:9, tối đa 5MB</span>
                       </>
                     )}
-                  </div>
+                  </button>
                 )}
                 {form.formState.errors.cover_object_key && (
                   <p className="text-[10px] font-semibold text-destructive mt-1">

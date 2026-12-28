@@ -1,27 +1,31 @@
-import { useState, useEffect, useRef } from 'react'
+import { useState, useEffect, useRef, useCallback } from 'react'
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query'
 import { useNavigate } from 'react-router'
 import { toast } from 'sonner'
 import dayjs from 'dayjs'
-import { useAuthStore } from '@/stores/authStore'
+import {
+  canManageArticle,
+  isCollaborator,
+  isFacultyAdmin,
+  useAuthStore,
+} from '@/stores/authStore'
+import { departmentService } from '@/features/departments/services/departmentService'
+import { programService } from '@/features/programs/services/programService'
 import { articleService } from '../services/articleService'
-import { SEO_CONFIG } from '../constants'
 import { generateSeoTitle, generateSeoDescription } from '@/shared/utils/seo'
-import type { ArticleCreatePayload } from '../types/articles.types'
+import type { ArticleCreatePayload, TagSearchItem } from '../types/articles.types'
 import { httpClient } from '@/services/http/client'
-
-function generateSlug(text: string): string {
-  return text
-    .toString()
-    .toLowerCase()
-    .normalize('NFD')
-    .replace(/[\u0300-\u036f]/g, '') // Bỏ dấu
-    .replace(/[đĐ]/g, 'd')
-    .replace(/([^0-9a-z-\s])/g, '') // Bỏ ký tự đặc biệt
-    .replace(/(\s+)/g, '-') // Đổi khoảng trắng thành -
-    .replace(/-+/g, '-') // Bỏ - trùng lặp
-    .replace(/^-+|-+$/g, '') // Bỏ - ở đầu/cuối
-}
+import {
+  buildArticlePayload,
+  extractInitialArticleState,
+  generateSlug,
+  hasMeaningfulHtmlContent,
+  isArticleFormDirty,
+  tabWithErrors,
+  validateArticleForm,
+  type ArticleFormErrors,
+  type ArticleFormValues,
+} from '../utils/articleFormHelpers'
 
 interface UseArticleFormProps {
   articleId?: string | null
@@ -33,28 +37,21 @@ export function useArticleForm({ articleId, showDraftsFeature = true }: UseArtic
   const queryClient = useQueryClient()
   const { user } = useAuthStore()
 
-  // State quản lý ID bài viết hiện tại (có thể là bài mới đang lưu nháp)
   const [currentArticleId, setCurrentArticleId] = useState<string | null>(articleId || null)
   const isEditMode = !!currentArticleId
   const [activeTab, setActiveTab] = useState<'vi' | 'en'>('vi')
 
-  // Trạng thái tự động dịch từng trường
   const [isTranslatingTitle, setIsTranslatingTitle] = useState(false)
   const [isTranslatingExcerpt, setIsTranslatingExcerpt] = useState(false)
   const [isTranslatingContent, setIsTranslatingContent] = useState(false)
 
-  // Cờ đánh dấu người dùng đã chỉnh sửa thủ công (Manual Override) - Tiếng Việt
   const [isViSeoTitleOverridden, setIsViSeoTitleOverridden] = useState(false)
   const [isViSeoDescriptionOverridden, setIsViSeoDescriptionOverridden] = useState(false)
-
-  // Cờ đánh dấu người dùng đã chỉnh sửa thủ công (Manual Override) - Tiếng Anh
   const [isEnSeoTitleOverridden, setIsEnSeoTitleOverridden] = useState(false)
   const [isEnSeoDescriptionOverridden, setIsEnSeoDescriptionOverridden] = useState(false)
 
-  // Ref lưu giá trị ban đầu để so sánh sự thay đổi (isDirty)
-  const initialValuesRef = useRef<any>(null)
+  const initialValuesRef = useRef<ArticleFormValues | null>(null)
 
-  // --- STATE ĐA NGÔN NGỮ (VIỆT - ANH) ---
   // Tiếng Việt
   const [viTitle, setViTitle] = useState('')
   const [viSlug, setViSlug] = useState('')
@@ -85,51 +82,12 @@ export function useArticleForm({ articleId, showDraftsFeature = true }: UseArtic
   const [viFocusKeyword, setViFocusKeyword] = useState('')
   const [enFocusKeyword, setEnFocusKeyword] = useState('')
 
-  // --- HANDLER ĐỒNG BỘ CẤU HÌNH SEO EVENT-DRIVEN ---
-  const handleSetViTitle = (val: string) => {
-    setViTitle(val)
-    if (!isViSeoTitleOverridden) {
-      setViSeoTitle(generateSeoTitle(val))
-    }
-  }
-
-  const handleSetEnTitle = (val: string) => {
-    setEnTitle(val)
-    if (!isEnSeoTitleOverridden) {
-      setEnSeoTitle(generateSeoTitle(val))
-    }
-  }
-
-  const handleSetViExcerpt = (val: string) => {
-    setViExcerpt(val)
-    if (!isViSeoDescriptionOverridden) {
-      setViSeoDescription(generateSeoDescription(viContent, val))
-    }
-  }
-
-  const handleSetViContent = (val: string) => {
-    setViContent(val)
-    if (!isViSeoDescriptionOverridden) {
-      setViSeoDescription(generateSeoDescription(val, viExcerpt))
-    }
-  }
-
-  const handleSetEnExcerpt = (val: string) => {
-    setEnExcerpt(val)
-    if (!isEnSeoDescriptionOverridden) {
-      setEnSeoDescription(generateSeoDescription(enContent, val))
-    }
-  }
-
-  const handleSetEnContent = (val: string) => {
-    setEnContent(val)
-    if (!isEnSeoDescriptionOverridden) {
-      setEnSeoDescription(generateSeoDescription(val, enExcerpt))
-    }
-  }
-
-  // --- CẤU HÌNH CHUNG ---
-  const [categoryId, setCategoryId] = useState('')
+  // Cấu hình chung
+  const isCollab = isCollaborator(user)
+  const isFaculty = isFacultyAdmin(user)
+  const [categoryId, setCategoryIdState] = useState('')
+  const [departmentId, setDepartmentId] = useState<string>(() => user?.department_id || '')
+  const [programId, setProgramId] = useState<string | null>(null)
   const [tagIds, setTagIds] = useState<string[]>([])
   const [status, setStatus] = useState<'PUBLISHED' | 'SCHEDULED'>('PUBLISHED')
   const [publishAt, setPublishAt] = useState('')
@@ -138,36 +96,88 @@ export function useArticleForm({ articleId, showDraftsFeature = true }: UseArtic
   const [coverKey, setCoverKey] = useState<string | null>(null)
   const [isPinned, setIsPinned] = useState(false)
 
-  // Drafts Modal state & count query
   const [isDraftsModalOpen, setIsDraftsModalOpen] = useState(false)
+  const [backConfirmMode, setBackConfirmMode] = useState<'discard' | 'draft' | null>(null)
+  const [errors, setErrors] = useState<ArticleFormErrors>({})
+
+  const searchPrograms = useCallback(async (search: string) => {
+    const result = await programService.list({
+      search: search.trim() || undefined,
+      department_id: isFaculty ? undefined : departmentId || undefined,
+    })
+    return result.items.map(({ id, name, code }) => ({ id, label: code ? `${name} (${code})` : name }))
+  }, [departmentId, isFaculty])
+
+  // Event-driven SEO sync handlers
+  const handleSetViTitle = (val: string) => {
+    setViTitle(val)
+    if (!isViSeoTitleOverridden) setViSeoTitle(generateSeoTitle(val))
+    if (val.trim()) setErrors((prev) => ({ ...prev, vi: { ...prev.vi, title: undefined } }))
+  }
+
+  const handleSetEnTitle = (val: string) => {
+    setEnTitle(val)
+    if (!isEnSeoTitleOverridden) setEnSeoTitle(generateSeoTitle(val))
+  }
+
+  const handleSetViExcerpt = (val: string) => {
+    setViExcerpt(val)
+    if (!isViSeoDescriptionOverridden) setViSeoDescription(generateSeoDescription(viContent, val))
+  }
+
+  const handleSetViContent = (val: string) => {
+    setViContent(val)
+    if (!isViSeoDescriptionOverridden) setViSeoDescription(generateSeoDescription(val, viExcerpt))
+    if (hasMeaningfulHtmlContent(val)) {
+      setErrors((prev) => ({ ...prev, vi: { ...prev.vi, content: undefined } }))
+    }
+  }
+
+  const handleSetEnExcerpt = (val: string) => {
+    setEnExcerpt(val)
+    if (!isEnSeoDescriptionOverridden) setEnSeoDescription(generateSeoDescription(enContent, val))
+  }
+
+  const handleSetEnContent = (val: string) => {
+    setEnContent(val)
+    if (!isEnSeoDescriptionOverridden) setEnSeoDescription(generateSeoDescription(val, enExcerpt))
+    if (hasMeaningfulHtmlContent(val)) {
+      setErrors((prev) => ({ ...prev, en: { ...prev.en, content: undefined } }))
+    }
+  }
+
+  const setCategoryId = (val: string) => {
+    setCategoryIdState(val)
+    if (val) setErrors((prev) => ({ ...prev, categoryId: undefined }))
+  }
+
   const { data: draftsCountData } = useQuery({
     queryKey: ['my-drafts-count'],
     queryFn: articleService.countMyDrafts,
   })
   const draftCount = draftsCountData?.count || 0
 
-  // State lưu trữ các lỗi validation
-  const [errors, setErrors] = useState<{
-    vi?: { title?: string; content?: string }
-    en?: { title?: string; content?: string }
-    categoryId?: string
-    publishAt?: string
-    expireAt?: string
-  }>({})
-
-  // Fetch Categories
-  const { data: categories = [], isLoading: isCategoriesLoading } = useQuery({
+  const { data: activeCategories = [], isLoading: isCategoriesLoading } = useQuery({
     queryKey: ['categories'],
     queryFn: articleService.listCategories,
   })
+  const categoryIds = isFaculty ? user?.article_category_ids : null
+  const categories = categoryIds == null
+    ? activeCategories
+    : activeCategories.filter(({ id }) => categoryIds.includes(id))
 
-  // Fetch Tags
   const { data: tags = [], isLoading: isTagsLoading } = useQuery({
     queryKey: ['tags', 'all'],
     queryFn: articleService.listTags,
   })
 
-  // Fetch Article detail in Edit Mode
+  const { data: departmentPage } = useQuery({
+    queryKey: ['departments-for-article-form'],
+    queryFn: () => departmentService.list({ page: 1, page_size: 200, is_active: true }),
+    enabled: !isCollab,
+  })
+  const departments = departmentPage?.items || []
+
   const { data: articleDetail, isLoading: isLoadingDetail } = useQuery({
     queryKey: ['articles', currentArticleId],
     queryFn: () => articleService.getDetail(currentArticleId!),
@@ -176,159 +186,82 @@ export function useArticleForm({ articleId, showDraftsFeature = true }: UseArtic
 
   // Sync state with article detail in Edit Mode
   useEffect(() => {
-    if (isEditMode && articleDetail) {
-      // Bảo mật phía Frontend: Chặn chỉnh sửa nếu user hiện tại không phải tác giả của bài viết và không phải admin
-      const authorId = articleDetail.author_id || articleDetail.author?.id
-      const isAdmin = !!user?.is_admin || user?.roles?.includes('super_admin') || user?.roles?.includes('admin')
-      const canEdit = authorId === user?.id || isAdmin
-      if (user && authorId && !canEdit) {
-        toast.error('Bạn không có quyền chỉnh sửa bài viết của tác giả khác.')
+    if (!isEditMode || !articleDetail) return
+    const syncTimer = setTimeout(() => {
+      const canEdit = canManageArticle(user, articleDetail)
+      if (user && !canEdit) {
+        toast.error('Bạn không có quyền chỉnh sửa bài viết này.')
         navigate('/articles')
         return
       }
 
-      // Tiếng Việt
-      const vi = articleDetail.translations?.vi || {}
-      setViTitle(vi.title || '')
-      setViSlug(vi.slug || '')
-      setViExcerpt(vi.excerpt || '')
-      setViContent(vi.content || '')
-      
-      let rawViSeoTitle = vi.seo_title || ''
-      if (rawViSeoTitle.endsWith(SEO_CONFIG.SUFFIX)) {
-        rawViSeoTitle = rawViSeoTitle.slice(0, -SEO_CONFIG.SUFFIX.length)
-      }
-      setViSeoTitle(rawViSeoTitle)
-      setViSeoDescription(vi.seo_description || '')
-      setViCanonicalUrl(vi.canonical_url || '')
-      setViRobots(vi.robots || 'index, follow')
-      setViOgTitle(vi.og_title || '')
-      setViOgDescription(vi.og_description || '')
+      const extracted = extractInitialArticleState(articleDetail)
+      const v = extracted.values
 
-      // Tiếng Anh
-      const en = articleDetail.translations?.en || {}
-      setEnTitle(en.title || '')
-      setEnSlug(en.slug || '')
-      setEnExcerpt(en.excerpt || '')
-      setEnContent(en.content || '')
+      setViTitle(v.viTitle)
+      setViSlug(v.viSlug)
+      setViExcerpt(v.viExcerpt)
+      setViContent(v.viContent)
+      setViSeoTitle(v.viSeoTitle)
+      setViSeoDescription(v.viSeoDescription)
+      setViCanonicalUrl(v.viCanonicalUrl)
+      setViRobots(v.viRobots)
+      setViOgTitle(v.viOgTitle)
+      setViOgDescription(v.viOgDescription)
 
-      let rawEnSeoTitle = en.seo_title || ''
-      if (rawEnSeoTitle.endsWith(SEO_CONFIG.SUFFIX)) {
-        rawEnSeoTitle = rawEnSeoTitle.slice(0, -SEO_CONFIG.SUFFIX.length)
-      }
-      setEnSeoTitle(rawEnSeoTitle)
-      setEnSeoDescription(en.seo_description || '')
-      setEnCanonicalUrl(en.canonical_url || '')
-      setEnRobots(en.robots || 'index, follow')
-      setEnOgTitle(en.og_title || '')
-      setEnOgDescription(en.og_description || '')
+      setEnTitle(v.enTitle)
+      setEnSlug(v.enSlug)
+      setEnExcerpt(v.enExcerpt)
+      setEnContent(v.enContent)
+      setEnSeoTitle(v.enSeoTitle)
+      setEnSeoDescription(v.enSeoDescription)
+      setEnCanonicalUrl(v.enCanonicalUrl)
+      setEnRobots(v.enRobots)
+      setEnOgTitle(v.enOgTitle)
+      setEnOgDescription(v.enOgDescription)
 
-      // SEO Overridden Check
-      const expectedViSeoTitle = generateSeoTitle(vi.title || '')
-      const expectedViSeoDesc = generateSeoDescription(vi.content || '', vi.excerpt || '')
-      setIsViSeoTitleOverridden(!!rawViSeoTitle && rawViSeoTitle.trim() !== expectedViSeoTitle.trim())
-      setIsViSeoDescriptionOverridden(!!vi.seo_description && vi.seo_description.trim() !== expectedViSeoDesc.trim())
+      setIsViSeoTitleOverridden(extracted.isViSeoTitleOverridden)
+      setIsViSeoDescriptionOverridden(extracted.isViSeoDescriptionOverridden)
+      setIsEnSeoTitleOverridden(extracted.isEnSeoTitleOverridden)
+      setIsEnSeoDescriptionOverridden(extracted.isEnSeoDescriptionOverridden)
 
-      const expectedEnSeoTitle = generateSeoTitle(en.title || '')
-      const expectedEnSeoDesc = generateSeoDescription(en.content || '', en.excerpt || '')
-      setIsEnSeoTitleOverridden(!!rawEnSeoTitle && rawEnSeoTitle.trim() !== expectedEnSeoTitle.trim())
-      setIsEnSeoDescriptionOverridden(!!en.seo_description && en.seo_description.trim() !== expectedEnSeoDesc.trim())
+      setCategoryIdState(v.categoryId)
+      setDepartmentId(v.departmentId || (isFaculty && user?.department_id ? user.department_id : ''))
+      setProgramId(v.programId ?? null)
+      setTagIds(v.tagIds)
+      setStatus(v.status)
+      setPublishAt(v.publishAt)
+      setExpireAt(v.expireAt)
+      setThumbnailKey(v.thumbnailKey)
+      setCoverKey(v.coverKey)
+      setIsPinned(isCollab ? false : v.isPinned)
 
-      // Các trường chung
-      setCategoryId(articleDetail.category_id || articleDetail.category?.id || '')
-      setTagIds(articleDetail.tags?.map((t) => t.id) || [])
-      
-      const dbStatus = articleDetail.status
-      if (dbStatus === 'SCHEDULED') {
-        setStatus('SCHEDULED')
-      } else {
-        setStatus('PUBLISHED')
-      }
-      
-      setPublishAt(
-        articleDetail.publish_at
-          ? dayjs(articleDetail.publish_at).format('YYYY-MM-DDTHH:mm')
-          : ''
-      )
-      setExpireAt(
-        articleDetail.expire_at
-          ? dayjs(articleDetail.expire_at).format('YYYY-MM-DDTHH:mm')
-          : ''
-      )
-      setThumbnailKey(articleDetail.thumbnail_object_key || null)
-      setCoverKey(articleDetail.cover_object_key || null)
-      setIsPinned(articleDetail.is_pinned)
-
-      // Lưu giá trị ban đầu sạch để so sánh độ thay đổi (isDirty)
       initialValuesRef.current = {
-        viTitle: vi.title || '',
-        viSlug: vi.slug || '',
-        viExcerpt: vi.excerpt || '',
-        viContent: vi.content || '',
-        viSeoTitle: rawViSeoTitle,
-        viSeoDescription: vi.seo_description || '',
-        viCanonicalUrl: vi.canonical_url || '',
-        viRobots: vi.robots || 'index, follow',
-        viOgTitle: vi.og_title || '',
-        viOgDescription: vi.og_description || '',
-
-        enTitle: en.title || '',
-        enSlug: en.slug || '',
-        enExcerpt: en.excerpt || '',
-        enContent: en.content || '',
-        enSeoTitle: rawEnSeoTitle,
-        enSeoDescription: en.seo_description || '',
-        enCanonicalUrl: en.canonical_url || '',
-        enRobots: en.robots || 'index, follow',
-        enOgTitle: en.og_title || '',
-        enOgDescription: en.og_description || '',
-
-        categoryId: articleDetail.category_id || articleDetail.category?.id || '',
-        tagIds: articleDetail.tags?.map((t) => t.id) || [],
-        status: dbStatus === 'SCHEDULED' ? 'SCHEDULED' : 'PUBLISHED',
-        publishAt: articleDetail.publish_at ? dayjs(articleDetail.publish_at).format('YYYY-MM-DDTHH:mm') : '',
-        expireAt: articleDetail.expire_at ? dayjs(articleDetail.expire_at).format('YYYY-MM-DDTHH:mm') : '',
-        thumbnailKey: articleDetail.thumbnail_object_key || null,
-        coverKey: articleDetail.cover_object_key || null,
-        isPinned: articleDetail.is_pinned,
+        ...v,
+        departmentId: isCollab ? undefined : v.departmentId || (isFaculty && user?.department_id ? user.department_id : ''),
+        isPinned: isCollab ? false : v.isPinned,
       }
-    }
-  }, [isEditMode, articleDetail])
-
-  // Real-time Clear Errors
-  useEffect(() => {
-    if (viTitle.trim()) {
-      setErrors((prev) => ({ ...prev, vi: { ...prev.vi, title: undefined } }))
-    }
-  }, [viTitle])
-
-  useEffect(() => {
-    if (categoryId) {
-      setErrors((prev) => ({ ...prev, categoryId: undefined }))
-    }
-  }, [categoryId])
-
-  useEffect(() => {
-    const cleanContent = viContent.replace(/<[^>]*>/g, '').trim()
-    if (cleanContent) {
-      setErrors((prev) => ({ ...prev, vi: { ...prev.vi, content: undefined } }))
-    }
-  }, [viContent])
-
-
+    }, 0)
+    return () => clearTimeout(syncTimer)
+  }, [isEditMode, articleDetail, navigate, user, isCollab, isFaculty])
 
   // Debounce check slug - Tiếng Việt
   useEffect(() => {
     const trimmedTitle = viTitle.trim()
     if (!trimmedTitle) {
-      setViSlug('')
-      return
+      const clearTimer = setTimeout(() => setViSlug(''), 0)
+      return () => clearTimeout(clearTimer)
     }
 
     const rawSlug = generateSlug(trimmedTitle)
-    if (isEditMode && articleDetail?.translations?.vi && rawSlug === articleDetail.translations.vi.slug) {
-      setViSlug(articleDetail.translations.vi.slug)
-      return
+    const origVi = articleDetail?.translations?.vi
+    if (
+      isEditMode &&
+      origVi &&
+      (trimmedTitle === (origVi.title || '').trim() || rawSlug === origVi.slug)
+    ) {
+      const resetTimer = setTimeout(() => setViSlug(origVi.slug), 0)
+      return () => clearTimeout(resetTimer)
     }
 
     const timer = setTimeout(async () => {
@@ -351,14 +284,19 @@ export function useArticleForm({ articleId, showDraftsFeature = true }: UseArtic
   useEffect(() => {
     const trimmedTitle = enTitle.trim()
     if (!trimmedTitle) {
-      setEnSlug('')
-      return
+      const clearTimer = setTimeout(() => setEnSlug(''), 0)
+      return () => clearTimeout(clearTimer)
     }
 
     const rawSlug = generateSlug(trimmedTitle)
-    if (isEditMode && articleDetail?.translations?.en && rawSlug === articleDetail.translations.en.slug) {
-      setEnSlug(articleDetail.translations.en.slug)
-      return
+    const origEn = articleDetail?.translations?.en
+    if (
+      isEditMode &&
+      origEn &&
+      (trimmedTitle === (origEn.title || '').trim() || rawSlug === origEn.slug)
+    ) {
+      const resetTimer = setTimeout(() => setEnSlug(origEn.slug), 0)
+      return () => clearTimeout(resetTimer)
     }
 
     const timer = setTimeout(async () => {
@@ -377,115 +315,98 @@ export function useArticleForm({ articleId, showDraftsFeature = true }: UseArtic
     return () => clearTimeout(timer)
   }, [enTitle, isEditMode, articleDetail])
 
-  // 1. Dịch Tiêu đề (viTitle -> enTitle)
+  const translateField = async (options: {
+    endpoint: string
+    body: Record<string, unknown>
+    setLoading: (busy: boolean) => void
+    loadingMsg: string
+    successMsg: string
+    errorMsg: string
+    onApply: (translated: string) => void
+  }) => {
+    options.setLoading(true)
+    const translateToast = toast.loading(options.loadingMsg)
+    try {
+      const res = await httpClient.post<Record<string, string>>(options.endpoint, options.body, {
+        timeout: 60000,
+      })
+      if (res.data?.en) {
+        options.onApply(res.data.en)
+        toast.success(options.successMsg, { id: translateToast })
+      } else {
+        toast.error('Không nhận được bản dịch từ hệ thống.', { id: translateToast })
+      }
+    } catch (err) {
+      console.error(err)
+      toast.error(options.errorMsg, { id: translateToast })
+    } finally {
+      options.setLoading(false)
+    }
+  }
+
   const handleTranslateTitle = async () => {
     if (!viTitle.trim()) {
       toast.error('Vui lòng nhập Tiêu đề bài viết Tiếng Việt trước khi dịch.')
       return
     }
-    setIsTranslatingTitle(true)
-    const translateToast = toast.loading('Đang dịch tiêu đề sang Tiếng Anh...')
-    try {
-      const res = await httpClient.post<Record<string, string>>('/translation', {
-        text: viTitle,
-        target_languages: ['en'],
-        context: 'article_title'
-      }, { timeout: 60000 })
-      if (res.data?.en) {
-        setEnTitle(res.data.en)
-        toast.success('Dịch tiêu đề thành công!', { id: translateToast })
-      } else {
-        toast.error('Không nhận được bản dịch từ hệ thống.', { id: translateToast })
-      }
-    } catch (err) {
-      console.error(err)
-      toast.error('Dịch tiêu đề thất bại.', { id: translateToast })
-    } finally {
-      setIsTranslatingTitle(false)
-    }
+    await translateField({
+      endpoint: '/translation',
+      body: { text: viTitle, target_languages: ['en'], context: 'article_title' },
+      setLoading: setIsTranslatingTitle,
+      loadingMsg: 'Đang dịch tiêu đề sang Tiếng Anh...',
+      successMsg: 'Dịch tiêu đề thành công!',
+      errorMsg: 'Dịch tiêu đề thất bại.',
+      onApply: handleSetEnTitle,
+    })
   }
 
-  // 2. Dịch Tóm tắt ngắn (viExcerpt -> enExcerpt)
   const handleTranslateExcerpt = async () => {
     if (!viExcerpt.trim()) {
       toast.error('Vui lòng nhập Tóm tắt bài viết Tiếng Việt trước khi dịch.')
       return
     }
-    setIsTranslatingExcerpt(true)
-    const translateToast = toast.loading('Đang dịch tóm tắt ngắn sang Tiếng Anh...')
-    try {
-      const res = await httpClient.post<Record<string, string>>('/translation', {
-        text: viExcerpt,
-        target_languages: ['en'],
-        context: 'article_summary'
-      }, { timeout: 60000 })
-      if (res.data?.en) {
-        setEnExcerpt(res.data.en)
-        toast.success('Dịch tóm tắt ngắn thành công!', { id: translateToast })
-      } else {
-        toast.error('Không nhận được bản dịch từ hệ thống.', { id: translateToast })
-      }
-    } catch (err) {
-      console.error(err)
-      toast.error('Dịch tóm tắt ngắn thất bại.', { id: translateToast })
-    } finally {
-      setIsTranslatingExcerpt(false)
-    }
+    await translateField({
+      endpoint: '/translation',
+      body: { text: viExcerpt, target_languages: ['en'], context: 'article_summary' },
+      setLoading: setIsTranslatingExcerpt,
+      loadingMsg: 'Đang dịch tóm tắt ngắn sang Tiếng Anh...',
+      successMsg: 'Dịch tóm tắt ngắn thành công!',
+      errorMsg: 'Dịch tóm tắt ngắn thất bại.',
+      onApply: handleSetEnExcerpt,
+    })
   }
 
-  // 3. Dịch Nội dung (viContent -> enContent)
   const handleTranslateContent = async () => {
-    const cleanViContent = viContent.replace(/<[^>]*>/g, '').trim()
-    if (!cleanViContent) {
+    if (!hasMeaningfulHtmlContent(viContent)) {
       toast.error('Vui lòng nhập Nội dung bài viết Tiếng Việt trước khi dịch.')
       return
     }
-    setIsTranslatingContent(true)
-    const translateToast = toast.loading('Đang dịch nội dung sang Tiếng Anh...')
-    try {
-      const res = await httpClient.post<Record<string, string>>('/translation/html', {
-        html: viContent,
-        target_languages: ['en'],
-        context: 'article_content'
-      }, { timeout: 60000 })
-      if (res.data?.en) {
-        setEnContent(res.data.en)
-        toast.success('Dịch nội dung bài viết thành công!', { id: translateToast })
-      } else {
-        toast.error('Không nhận được bản dịch từ hệ thống.', { id: translateToast })
-      }
-    } catch (err) {
-      console.error(err)
-      toast.error('Dịch nội dung bài viết thất bại.', { id: translateToast })
-    } finally {
-      setIsTranslatingContent(false)
-    }
+    await translateField({
+      endpoint: '/translation/html',
+      body: { html: viContent, target_languages: ['en'], context: 'article_content' },
+      setLoading: setIsTranslatingContent,
+      loadingMsg: 'Đang dịch nội dung sang Tiếng Anh...',
+      successMsg: 'Dịch nội dung bài viết thành công!',
+      errorMsg: 'Dịch nội dung bài viết thất bại.',
+      onApply: handleSetEnContent,
+    })
   }
 
-  // Save Mutation
   const saveMutation = useMutation({
-    mutationFn: async (payload: ArticleCreatePayload) => {
-      if (currentArticleId) {
-        return articleService.update(currentArticleId, payload)
-      } else {
-        return articleService.create(payload)
-      }
-    },
+    mutationFn: async (payload: ArticleCreatePayload) =>
+      currentArticleId ? articleService.update(currentArticleId, payload) : articleService.create(payload),
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ['articles'] })
       queryClient.invalidateQueries({ queryKey: ['article-stats'] })
       queryClient.invalidateQueries({ queryKey: ['my-drafts-count'] })
       queryClient.invalidateQueries({ queryKey: ['my-drafts'] })
     },
-    onError: (err: any) => {
-      toast.error(
-        err?.response?.data?.error?.message ||
-          'Không thể lưu thông tin bài viết'
-      )
+    onError: (err: unknown) => {
+      const errorObj = err as { response?: { data?: { error?: { message?: string } } } }
+      toast.error(errorObj?.response?.data?.error?.message || 'Không thể lưu thông tin bài viết')
     },
   })
 
-  // Tạo nhanh thẻ tag mới khi đang viết bài
   const handleCreateTag = async (name: string) => {
     try {
       const colors = ['#E91E63', '#9C27B0', '#673AB7', '#3F51B5', '#2196F3', '#00BCD4', '#009688', '#4CAF50', '#FF9800', '#FF5722']
@@ -495,15 +416,11 @@ export function useArticleForm({ articleId, showDraftsFeature = true }: UseArtic
         color: randomColor,
         is_active: true,
         translations: {
-          vi: {
-            name,
-            slug: generateSlug(name),
-            description: `Tạo nhanh từ bài viết`
-          }
-        }
+          vi: { name, slug: generateSlug(name), description: 'Tạo nhanh từ bài viết' },
+        },
       })
 
-      queryClient.setQueryData(['tags', 'all'], (oldTags: any) => {
+      queryClient.setQueryData(['tags', 'all'], (oldTags: TagSearchItem[] | undefined) => {
         const list = Array.isArray(oldTags) ? oldTags : []
         return [...list, newTag]
       })
@@ -511,132 +428,63 @@ export function useArticleForm({ articleId, showDraftsFeature = true }: UseArtic
       toast.success(`Đã tạo nhanh thẻ tag "${name}" thành công!`)
       const labelName = newTag.translations?.vi?.name || newTag.name || name
       return { id: newTag.id, label: labelName, color: newTag.color }
-    } catch (err: any) {
-      const msg = err?.response?.data?.error?.message || 'Không thể tạo nhanh thẻ tag mới.'
-      toast.error(msg)
+    } catch (err: unknown) {
+      const errorObj = err as { response?: { data?: { error?: { message?: string } } } }
+      toast.error(errorObj?.response?.data?.error?.message || 'Không thể tạo nhanh thẻ tag mới.')
       throw err
     }
   }
 
-  // Chọn bản nháp để edit tiếp
   const handleSelectDraft = (draftId: string) => {
     setIsDraftsModalOpen(false)
     setCurrentArticleId(draftId)
   }
 
-  // Check form is dirty
-  const isFormDirty = () => {
-    if (!isEditMode) {
-      return viTitle.trim().length > 0
-    }
-    if (!initialValuesRef.current) return false
-    const init = initialValuesRef.current
-
-    const isTagsChanged =
-      init.tagIds.length !== tagIds.length ||
-      !tagIds.every((id) => init.tagIds.includes(id))
-
-    return (
-      init.viTitle !== viTitle ||
-      init.viSlug !== viSlug ||
-      init.viExcerpt !== viExcerpt ||
-      init.viContent !== viContent ||
-      init.viSeoTitle !== viSeoTitle ||
-      init.viSeoDescription !== viSeoDescription ||
-      init.viCanonicalUrl !== viCanonicalUrl ||
-      init.viRobots !== viRobots ||
-      init.viOgTitle !== viOgTitle ||
-      init.viOgDescription !== viOgDescription ||
-      
-      init.enTitle !== enTitle ||
-      init.enSlug !== enSlug ||
-      init.enExcerpt !== enExcerpt ||
-      init.enContent !== enContent ||
-      init.enSeoTitle !== enSeoTitle ||
-      init.enSeoDescription !== enSeoDescription ||
-      init.enCanonicalUrl !== enCanonicalUrl ||
-      init.enRobots !== enRobots ||
-      init.enOgTitle !== enOgTitle ||
-      init.enOgDescription !== enOgDescription ||
-
-      init.categoryId !== categoryId ||
-      isTagsChanged ||
-      init.status !== status ||
-      init.publishAt !== publishAt ||
-      init.expireAt !== expireAt ||
-      init.thumbnailKey !== thumbnailKey ||
-      init.coverKey !== coverKey ||
-      init.isPinned !== isPinned
-    )
+  const currentValues: ArticleFormValues = {
+    viTitle,
+    viSlug,
+    viExcerpt,
+    viContent,
+    viSeoTitle,
+    viSeoDescription,
+    viCanonicalUrl,
+    viRobots,
+    viOgTitle,
+    viOgDescription,
+    enTitle,
+    enSlug,
+    enExcerpt,
+    enContent,
+    enSeoTitle,
+    enSeoDescription,
+    enCanonicalUrl,
+    enRobots,
+    enOgTitle,
+    enOgDescription,
+    categoryId,
+    departmentId: isCollab ? undefined : departmentId || null,
+    programId,
+    tagIds,
+    status,
+    publishAt,
+    expireAt,
+    thumbnailKey,
+    coverKey,
+    isPinned: isCollab ? false : isPinned,
   }
 
-  // Validate form
+  const isFormDirty = () => isArticleFormDirty(isEditMode, initialValuesRef.current, currentValues)
+
   const validateForm = (showToast = false): boolean => {
-    const newErrors: any = {}
-    
-    if (!viTitle.trim()) {
-      newErrors.vi = { ...newErrors.vi, title: 'Tiêu đề tiếng Việt không được để trống' }
-      if (showToast) toast.error('Tiêu đề bài viết Tiếng Việt không được để trống')
+    const { errors: nextErrors, messages } = validateArticleForm(currentValues)
+    if (showToast) {
+      messages.forEach((msg) => toast.error(msg))
     }
-    
-    if (!categoryId) {
-      newErrors.categoryId = 'Vui lòng chọn danh mục cho bài viết trước khi xuất bản'
-      if (showToast) toast.error(newErrors.categoryId)
-    }
-
-    const cleanContent = viContent.replace(/<[^>]*>/g, '').trim()
-    if (!cleanContent) {
-      newErrors.vi = { ...newErrors.vi, content: 'Nội dung bài viết Tiếng Việt chưa được soạn thảo' }
-      if (showToast) toast.error('Nội dung bài viết Tiếng Việt chưa được soạn thảo')
-    }
-
-    // Tiếng Anh (English validation)
-    if (!enTitle.trim()) {
-      newErrors.en = { ...newErrors.en, title: 'Tiêu đề tiếng Anh không được để trống' }
-      if (showToast) toast.error('Tiêu đề bài viết Tiếng Anh không được để trống')
-    }
-
-    const cleanEnContent = enContent.replace(/<[^>]*>/g, '').trim()
-    if (!cleanEnContent) {
-      newErrors.en = { ...newErrors.en, content: 'Nội dung bài viết Tiếng Anh chưa được soạn thảo' }
-      if (showToast) toast.error('Nội dung bài viết Tiếng Anh chưa được soạn thảo')
-    }
-
-    // Lên lịch xuất bản
-    if (status === 'SCHEDULED') {
-      if (!publishAt) {
-        newErrors.publishAt = 'Vui lòng chọn thời gian lên lịch xuất bản'
-        if (showToast) toast.error(newErrors.publishAt)
-      } else {
-        const selectedPublishTime = dayjs(publishAt)
-        if (!selectedPublishTime.isAfter(dayjs())) {
-          newErrors.publishAt = 'Thời gian lên lịch xuất bản phải lớn hơn thời gian hiện tại'
-          if (showToast) toast.error(newErrors.publishAt)
-        }
-      }
-    }
-
-    // Expire Date
-    if (expireAt) {
-      const selectedExpireTime = dayjs(expireAt)
-      if (status === 'SCHEDULED' && publishAt) {
-        const selectedPublishTime = dayjs(publishAt)
-        if (!selectedExpireTime.isAfter(selectedPublishTime)) {
-          newErrors.expireAt = 'Thời gian hết hạn phải lớn hơn thời gian xuất bản dự kiến'
-          if (showToast) toast.error(newErrors.expireAt)
-        }
-      }
-      if (!selectedExpireTime.isAfter(dayjs())) {
-        newErrors.expireAt = 'Thời gian hết hạn phải lớn hơn thời gian hiện tại'
-        if (showToast) toast.error(newErrors.expireAt)
-      }
-    }
-
-    setErrors(newErrors)
-    return Object.keys(newErrors).length === 0
+    setErrors(nextErrors)
+    setActiveTab((tab) => tabWithErrors(nextErrors, tab))
+    return Object.keys(nextErrors).length === 0
   }
 
-  // Lưu bản nháp (DRAFT)
   const handleSaveDraft = (callback?: () => void) => {
     if (!viTitle.trim()) {
       toast.error('Tiêu đề bài viết Tiếng Việt không được để trống khi lưu nháp')
@@ -667,144 +515,64 @@ export function useArticleForm({ articleId, showDraftsFeature = true }: UseArtic
       formattedExpireAt = selectedExpireTime.toISOString()
     }
 
-    const payload: ArticleCreatePayload = {
-      category_id: categoryId || null,
-      tag_ids: tagIds.length > 0 ? tagIds : [],
-      status: status,
-      is_draft: true,
-      publish_at: formattedPublishAt,
-      expire_at: formattedExpireAt,
-      thumbnail_object_key: thumbnailKey,
-      cover_object_key: coverKey,
-      is_pinned: isPinned,
-      translations: {
-        vi: {
-          title: viTitle.trim(),
-          slug: viSlug.trim() || null,
-          excerpt: viExcerpt.trim() || null,
-          content: viContent.trim() || null,
-          seo_title: viSeoTitle.trim() || null,
-          seo_description: viSeoDescription.trim() || null,
-          canonical_url: viCanonicalUrl.trim() || null,
-          robots: viRobots || 'index, follow',
-          og_title: viOgTitle.trim() || null,
-          og_description: viOgDescription.trim() || null,
-          og_image: thumbnailKey,
-        },
-        en: enTitle.trim() ? {
-          title: enTitle.trim(),
-          slug: enSlug.trim() || null,
-          excerpt: enExcerpt.trim() || null,
-          content: enContent.trim() || null,
-          seo_title: enSeoTitle.trim() || null,
-          seo_description: enSeoDescription.trim() || null,
-          canonical_url: enCanonicalUrl.trim() || null,
-          robots: enRobots || 'index, follow',
-          og_title: enOgTitle.trim() || null,
-          og_description: enOgDescription.trim() || null,
-          og_image: thumbnailKey,
-        } : null
-      }
-    }
+    const payload = buildArticlePayload(currentValues, {
+      isDraft: true,
+      canPin: !isCollab,
+      formattedPublishAt,
+      formattedExpireAt,
+    })
 
     saveMutation.mutate(payload, {
-      onSuccess: (data: any) => {
+      onSuccess: (data) => {
         toast.success('Đã lưu bản nháp thành công!')
-        if (!isEditMode && data?.id) {
-          setCurrentArticleId(data.id)
-        }
+        if (!isEditMode && data?.id) setCurrentArticleId(data.id)
         if (callback) callback()
-      }
+      },
     })
   }
 
-  // Back with Draft check
   const handleBackWithDraft = () => {
     if (!showDraftsFeature) {
-      if (window.confirm('Bạn có chắc chắn muốn hủy bỏ và quay lại danh sách bài viết? Mọi thay đổi chưa lưu sẽ bị mất.')) {
-        navigate('/articles')
-      }
+      setBackConfirmMode('discard')
       return
     }
-
     if (!viTitle.trim()) {
       navigate('/articles')
       return
     }
+    setBackConfirmMode('draft')
+  }
 
-    if (window.confirm('Bạn có muốn lưu bài viết này thành Bản nháp trước khi quay lại không?\n\n- Bấm OK để lưu nháp và quay lại.\n- Bấm Cancel để quay lại mà không lưu.')) {
-      handleSaveDraft(() => navigate('/articles'))
-    } else {
-      navigate('/articles')
-    }
+  const confirmBackDiscard = () => {
+    setBackConfirmMode(null)
+    navigate('/articles')
+  }
+
+  const confirmBackSaveDraft = () => {
+    setBackConfirmMode(null)
+    handleSaveDraft(() => navigate('/articles'))
   }
 
   const handleSubmit = (e: React.FormEvent) => {
     e.preventDefault()
+    if (!validateForm(true)) return
 
-    if (!validateForm(true)) {
-      return
-    }
-
-    let formattedPublishAt: string | null = null
-    if (status === 'SCHEDULED') {
-      formattedPublishAt = dayjs(publishAt).toISOString()
-    }
-
-    let formattedExpireAt: string | null = null
-    if (expireAt) {
-      formattedExpireAt = dayjs(expireAt).toISOString()
-    }
-
-    const payload: ArticleCreatePayload = {
-      category_id: categoryId || null,
-      tag_ids: tagIds.length > 0 ? tagIds : [],
-      status: status,
-      is_draft: false,
-      publish_at: formattedPublishAt,
-      expire_at: formattedExpireAt,
-      thumbnail_object_key: thumbnailKey,
-      cover_object_key: coverKey,
-      is_pinned: isPinned,
-      translations: {
-        vi: {
-          title: viTitle.trim(),
-          slug: viSlug.trim() || null,
-          excerpt: viExcerpt.trim() || null,
-          content: viContent.trim() || null,
-          seo_title: viSeoTitle.trim() || null,
-          seo_description: viSeoDescription.trim() || null,
-          canonical_url: viCanonicalUrl.trim() || null,
-          robots: viRobots || 'index, follow',
-          og_title: viOgTitle.trim() || null,
-          og_description: viOgDescription.trim() || null,
-          og_image: thumbnailKey,
-        },
-        en: enTitle.trim() ? {
-          title: enTitle.trim(),
-          slug: enSlug.trim() || null,
-          excerpt: enExcerpt.trim() || null,
-          content: enContent.trim() || null,
-          seo_title: enSeoTitle.trim() || null,
-          seo_description: enSeoDescription.trim() || null,
-          canonical_url: enCanonicalUrl.trim() || null,
-          robots: enRobots || 'index, follow',
-          og_title: enOgTitle.trim() || null,
-          og_description: enOgDescription.trim() || null,
-          og_image: thumbnailKey,
-        } : null
-      }
-    }
+    const payload = buildArticlePayload(currentValues, {
+      isDraft: false,
+      canPin: !isCollab,
+      formattedPublishAt: status === 'SCHEDULED' ? dayjs(publishAt).toISOString() : null,
+      formattedExpireAt: expireAt ? dayjs(expireAt).toISOString() : null,
+    })
 
     saveMutation.mutate(payload, {
       onSuccess: () => {
         toast.success(
-          (isEditMode && !articleDetail?.is_draft)
+          isEditMode && !articleDetail?.is_draft
             ? 'Cập nhật bài viết thành công!'
             : 'Xuất bản bài viết thành công!'
         )
         navigate('/articles')
-      }
+      },
     })
   }
 
@@ -827,12 +595,10 @@ export function useArticleForm({ articleId, showDraftsFeature = true }: UseArtic
     setIsEnSeoTitleOverridden,
     isEnSeoDescriptionOverridden,
     setIsEnSeoDescriptionOverridden,
-
     viFocusKeyword,
     setViFocusKeyword,
     enFocusKeyword,
     setEnFocusKeyword,
-
     viTitle,
     setViTitle: handleSetViTitle,
     viSlug,
@@ -854,7 +620,6 @@ export function useArticleForm({ articleId, showDraftsFeature = true }: UseArtic
     viOgDescription,
     setViOgDescription,
     isCheckingViSlug,
-
     enTitle,
     setEnTitle: handleSetEnTitle,
     enSlug,
@@ -876,9 +641,17 @@ export function useArticleForm({ articleId, showDraftsFeature = true }: UseArtic
     enOgDescription,
     setEnOgDescription,
     isCheckingEnSlug,
-
     categoryId,
     setCategoryId,
+    departmentId,
+    setDepartmentId,
+    programId,
+    setProgramId,
+    searchPrograms,
+    departments,
+    lockDepartment: isFaculty && departments.length <= 1,
+    hideDepartment: isCollab,
+    canPin: !isCollab,
     tagIds,
     setTagIds,
     status,
@@ -893,7 +666,6 @@ export function useArticleForm({ articleId, showDraftsFeature = true }: UseArtic
     setCoverKey,
     isPinned,
     setIsPinned,
-
     isDraftsModalOpen,
     setIsDraftsModalOpen,
     draftCount,
@@ -904,7 +676,6 @@ export function useArticleForm({ articleId, showDraftsFeature = true }: UseArtic
     isTagsLoading,
     articleDetail,
     isLoadingDetail,
-
     handleTranslateTitle,
     handleTranslateExcerpt,
     handleTranslateContent,
@@ -915,6 +686,10 @@ export function useArticleForm({ articleId, showDraftsFeature = true }: UseArtic
     validateForm,
     handleSaveDraft,
     handleBackWithDraft,
+    backConfirmMode,
+    setBackConfirmMode,
+    confirmBackDiscard,
+    confirmBackSaveDraft,
     handleSubmit,
     isFormDisabled,
   }

@@ -59,11 +59,16 @@ export function useDepartmentSeoAnalysis({
         lang,
       })
       setAnalysis(response)
-      toast.success('Phân tích SEO thành công!', { id: toastId })
-    } catch (err: any) {
+      if (response.ai_error) {
+        toast.warning(`Đã chấm điểm SEO nhưng chưa có gợi ý từ AI: ${response.ai_error}`, { id: toastId })
+      } else {
+        toast.success('Phân tích SEO thành công!', { id: toastId })
+      }
+    } catch (err: unknown) {
       console.error(err)
+      const errorObj = err as { response?: { data?: { error?: { message?: string } } } }
       toast.error(
-        err?.response?.data?.error?.message || 'Phân tích SEO thất bại. Vui lòng thử lại.',
+        errorObj?.response?.data?.error?.message || 'Phân tích SEO thất bại. Vui lòng thử lại.',
         { id: toastId }
       )
     } finally {

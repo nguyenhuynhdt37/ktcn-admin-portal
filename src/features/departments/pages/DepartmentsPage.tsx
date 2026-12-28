@@ -20,10 +20,13 @@ import { getDepartmentColumns } from '../components/departmentColumns'
 import { departmentService } from '../services/departmentService'
 import { toast } from 'sonner'
 import { getMediaUrl } from '@/features/articles/utils/media'
+import { isAdminUser, useAuthStore } from '@/stores/authStore'
 
 export function DepartmentsPage() {
   const queryClient = useQueryClient()
   const navigate = useNavigate()
+  const { user } = useAuthStore()
+  const isAdmin = isAdminUser(user)
   
   // UI states
   const [deleteTarget, setDeleteTarget] = useState<{
@@ -65,7 +68,7 @@ export function DepartmentsPage() {
     desc: sortDir === 'desc',
   }], [sortBy, sortDir])
 
-  const setPagination = useCallback((value: any) => {
+  const setPagination = useCallback((value: PaginationState | ((old: PaginationState) => PaginationState)) => {
     const params = new URLSearchParams(searchParams)
     if (typeof value === 'function') {
       const next = value({ pageIndex, pageSize })
@@ -75,10 +78,11 @@ export function DepartmentsPage() {
       params.set('page', String(value.pageIndex + 1))
       params.set('page_size', String(value.pageSize))
     }
+    setRowSelection({})
     setSearchParams(params)
   }, [pageIndex, pageSize, searchParams, setSearchParams])
 
-  const setSorting = useCallback((value: any) => {
+  const setSorting = useCallback((value: SortingState | ((old: SortingState) => SortingState)) => {
     const params = new URLSearchParams(searchParams)
     const nextSorting = typeof value === 'function' ? value(sorting) : value
     if (nextSorting.length > 0) {
@@ -86,6 +90,7 @@ export function DepartmentsPage() {
       params.set('sort_dir', nextSorting[0].desc ? 'desc' : 'asc')
       params.set('page', '1')
     }
+    setRowSelection({})
     setSearchParams(params)
   }, [sorting, searchParams, setSearchParams])
 
@@ -241,11 +246,16 @@ export function DepartmentsPage() {
   }
 
   // Columns definition using memo
-  const columns = useMemo(() => getDepartmentColumns({
-    onEdit: handleEditClick,
-    onDelete: handleDelete,
-    onToggleStatus: handleToggleStatus,
-  }), [handleEditClick, handleDelete, handleToggleStatus])
+  const columns = useMemo(
+    () =>
+      getDepartmentColumns({
+        onEdit: handleEditClick,
+        onDelete: handleDelete,
+        onToggleStatus: handleToggleStatus,
+        canManageStructure: isAdmin,
+      }),
+    [handleEditClick, handleDelete, handleToggleStatus, isAdmin]
+  )
 
   return (
     <div className="space-y-6">
@@ -254,18 +264,22 @@ export function DepartmentsPage() {
         <div>
           <h2 className="text-2xl font-bold tracking-tight text-foreground flex items-center gap-2">
             <Building2 className="h-6 w-6 text-primary" />
-            Quản lý bộ môn
+            {isAdmin ? 'Quản lý Khoa & Bộ môn' : 'Thông tin Khoa & Bộ môn'}
           </h2>
           <p className="text-muted-foreground text-sm mt-1">
-            Danh sách các bộ môn đào tạo thuộc Trường Kỹ thuật và Công nghệ.
+            {isAdmin
+              ? 'Danh sách các Khoa và Bộ môn đào tạo thuộc Trường Kỹ thuật và Công nghệ.'
+              : 'Cập nhật thông tin giới thiệu, sứ mệnh, tầm nhìn, nghiên cứu và liên hệ của Khoa.'}
           </p>
         </div>
-        <Button
-          onClick={handleAddClick}
-          className="cursor-pointer shadow-sm bg-primary text-primary-foreground hover:bg-primary/95 flex items-center gap-1.5 self-start sm:self-auto text-xs h-9 font-semibold"
-        >
-          Thêm bộ môn mới
-        </Button>
+        {isAdmin && (
+          <Button
+            onClick={handleAddClick}
+            className="cursor-pointer shadow-sm bg-primary text-primary-foreground hover:bg-primary/95 flex items-center gap-1.5 self-start sm:self-auto text-xs h-9 font-semibold"
+          >
+            Thêm bộ môn mới
+          </Button>
+        )}
       </div>
 
       {/* Stats Cards Section */}
@@ -349,7 +363,7 @@ export function DepartmentsPage() {
       )}
 
       {/* Floating Bulk Actions Toolbar (Notion & Vercel Style) */}
-      {selectedIds.length > 0 && (
+      {isAdmin && selectedIds.length > 0 && (
         <div className="fixed bottom-6 left-1/2 -translate-x-1/2 z-50 bg-foreground text-background px-6 py-3 rounded-full shadow-2xl flex items-center gap-6 animate-in slide-in-from-bottom duration-300">
           <div className="flex items-center gap-2 border-r border-background/20 pr-4">
             <Sparkles className="h-4.5 w-4.5 text-amber-400" />

@@ -1,5 +1,11 @@
 import { createContext, useContext, useEffect, useState } from 'react'
-import { useAuthStore } from '@/stores/authStore'
+import {
+  FACULTY_PERMISSIONS,
+  canAccessCmsModule,
+  cmsMenuModules,
+  isAdminUser,
+  useAuthStore,
+} from '@/stores/authStore'
 import { httpClient } from '@/services/http/client'
 import axios from 'axios'
 import { env } from '@/app/config/env'
@@ -66,12 +72,13 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
       }
     }
 
-    setTimeout(() => {
-      runInit()
+    const timer = window.setTimeout(() => {
+      void runInit()
     }, 0)
 
     return () => {
       active = false
+      window.clearTimeout(timer)
     }
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [])
@@ -101,13 +108,40 @@ export function useAuth() {
   }
 
   const { user } = useAuthStore()
+  const isAdmin = isAdminUser(user)
 
   const hasPermission = (permission: string): boolean => {
-    return true
+    if (!user) return false
+    if (isAdmin) return true
+    const module = (['program', ...FACULTY_PERMISSIONS] as const).find((key) =>
+      permission.startsWith(`${key}.`)
+    )
+    if (module && !canAccessCmsModule(user, module)) return false
+    if (Array.isArray(user.permissions)) {
+      return user.permissions.includes(permission)
+    }
+    const adminOnlyPrefixes = [
+      'audit.',
+      'user.',
+      'role.',
+      'settings.',
+      'menu.',
+      'banner.',
+      'category.',
+      'position.',
+      'language.',
+    ]
+    if (adminOnlyPrefixes.some((prefix) => permission.startsWith(prefix))) {
+      return false
+    }
+    return Boolean(module) || permission.startsWith('media.')
   }
 
   const hasMenu = (menuCode: string): boolean => {
-    return true
+    if (!user) return false
+    if (isAdmin) return true
+    const module = cmsMenuModules[menuCode]
+    return module ? canAccessCmsModule(user, module) : false
   }
 
   return {

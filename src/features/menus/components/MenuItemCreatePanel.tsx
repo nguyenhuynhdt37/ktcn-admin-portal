@@ -47,7 +47,6 @@ export function MenuItemCreatePanel({
   // State đa ngôn ngữ và tab
   const [activeTab, setActiveTab] = useState<'vi' | 'en'>('vi')
   const [isTranslating, setIsTranslating] = useState(false)
-  const [lastTranslatedVi, setLastTranslatedVi] = useState('')
 
   // State form
   const [translations, setTranslations] = useState({
@@ -320,7 +319,10 @@ export function MenuItemCreatePanel({
             onValueChange={(val) => {
               setTargetType(val)
               setTargetId('')
-              setExternalUrl('')
+              setTranslations((prev) => ({
+                vi: { ...prev.vi, external_url: '' },
+                en: { ...prev.en, external_url: '' },
+              }))
             }}
           >
             <SelectTrigger id="create-targetType" className="h-9 text-sm">

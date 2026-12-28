@@ -15,6 +15,8 @@ import {
   Trash2,
 } from 'lucide-react'
 import { toast } from 'sonner'
+import { departmentService } from '@/features/departments/services/departmentService'
+import { isFacultyAdmin, useAuthStore } from '@/stores/authStore'
 import { programService } from '../services/programService'
 import type {
   Program,
@@ -30,6 +32,7 @@ import { Input } from '@/shared/components/ui/input'
 import { Label } from '@/shared/components/ui/label'
 import { Switch } from '@/shared/components/ui/switch'
 import { Textarea } from '@/shared/components/ui/textarea'
+import { ConfirmDialog } from '@/shared/components/ConfirmDialog'
 import { cn } from '@/lib/utils'
 
 type EditorSection = 'overview' | 'documents' | 'outcomes' | 'courses'
@@ -217,7 +220,17 @@ function LanguageTextarea({
   )
 }
 
-function GeneralEditor({ program, onChange }: { program: Program; onChange: (value: Program) => void }) {
+function GeneralEditor({
+  program,
+  onChange,
+  departments,
+  lockDepartment,
+}: {
+  program: Program
+  onChange: (value: Program) => void
+  departments: { id: string; name: string }[]
+  lockDepartment: boolean
+}) {
   const updateTranslation = (
     locale: 'vi' | 'en',
     field: keyof ProgramTranslation,
@@ -242,7 +255,21 @@ function GeneralEditor({ program, onChange }: { program: Program; onChange: (val
         </p>
       </div>
 
-      <div className="grid gap-4 md:grid-cols-2 lg:grid-cols-4">
+      <div className="grid gap-4 md:grid-cols-2 lg:grid-cols-5">
+        <Field label="Khoa / Đơn vị quản lý">
+          <select
+            value={program.department_id}
+            disabled={lockDepartment}
+            onChange={(e) => onChange({ ...program, department_id: e.target.value })}
+            className="h-9 w-full rounded-md border bg-background px-3 text-sm disabled:opacity-70"
+          >
+            {departments.map((dept) => (
+              <option key={dept.id} value={dept.id}>
+                {dept.name}
+              </option>
+            ))}
+          </select>
+        </Field>
         <Field label="Mã ngành">
           <Input value={program.code ?? ''} onChange={(e) => onChange({ ...program, code: e.target.value })} />
         </Field>
@@ -341,6 +368,7 @@ function AcademicEditor({
   const [selectedIndex, setSelectedIndex] = useState(0)
   const [section, setSection] = useState<EditorSection>('overview')
   const [courseSearch, setCourseSearch] = useState('')
+  const [confirmRemoveVersion, setConfirmRemoveVersion] = useState(false)
   const activeIndex = Math.min(selectedIndex, Math.max(0, profile.versions.length - 1))
   const version = profile.versions[activeIndex]
 
@@ -358,9 +386,14 @@ function AcademicEditor({
   }
 
   const removeVersion = () => {
-    if (!version || !window.confirm(`Xóa phiên bản ${version.version_year}?`)) return
+    if (!version) return
+    setConfirmRemoveVersion(true)
+  }
+
+  const handleConfirmRemoveVersion = () => {
     onChange({ versions: profile.versions.filter((_, index) => index !== activeIndex) })
     setSelectedIndex(Math.max(0, activeIndex - 1))
+    setConfirmRemoveVersion(false)
   }
 
   if (!version) {
@@ -615,6 +648,16 @@ function AcademicEditor({
           </div>
         )}
       </div>
+
+      <ConfirmDialog
+        open={confirmRemoveVersion}
+        onOpenChange={setConfirmRemoveVersion}
+        title="Xác nhận xóa phiên bản"
+        description={version ? `Xóa phiên bản ${version.version_year}?` : ''}
+        confirmText="Xóa"
+        variant="destructive"
+        onConfirm={handleConfirmRemoveVersion}
+      />
     </div>
   )
 }
@@ -623,10 +666,14 @@ function ProgramEditWorkspace({
   id,
   initialProgram,
   initialProfile,
+  departments,
+  lockDepartment,
 }: {
   id: string
   initialProgram: Program
   initialProfile: ProgramAcademicProfileInput
+  departments: { id: string; name: string }[]
+  lockDepartment: boolean
 }) {
   const queryClient = useQueryClient()
   const [mainSection, setMainSection] = useState<MainSection>('academic')
@@ -643,6 +690,7 @@ function ProgramEditWorkspace({
           .map(([locale, value]) => [locale, { ...value, name: value.name.trim(), slug: optionalText(value.slug), short_description: optionalText(value.short_description), description: optionalText(value.description), career_opportunities: optionalText(value.career_opportunities), admissions_info: optionalText(value.admissions_info) }]),
       )
       await programService.update(id, {
+        department_id: programDraft.department_id,
         code: optionalText(programDraft.code),
         degree_level: programDraft.degree_level,
         duration_years: programDraft.duration_years,
@@ -690,7 +738,16 @@ function ProgramEditWorkspace({
         <button type="button" onClick={() => setMainSection('academic')} className={cn('flex h-11 items-center gap-2 border-b-2 px-4 text-sm font-medium', mainSection === 'academic' ? 'border-primary text-primary' : 'border-transparent text-muted-foreground')}><BookOpen className="size-4" />Hồ sơ học thuật</button>
       </div>
 
-      {mainSection === 'general' ? <GeneralEditor program={programDraft} onChange={setProgramDraft} /> : <AcademicEditor profile={profileDraft} onChange={setProfileDraft} />}
+      {mainSection === 'general' ? (
+        <GeneralEditor
+          program={programDraft}
+          onChange={setProgramDraft}
+          departments={departments}
+          lockDepartment={lockDepartment}
+        />
+      ) : (
+        <AcademicEditor profile={profileDraft} onChange={setProfileDraft} />
+      )}
 
       <div className="sticky bottom-0 z-10 flex items-center justify-between border-t bg-background/95 py-3 backdrop-blur">
         <span className="hidden items-center gap-2 text-xs text-muted-foreground sm:flex"><Check className="size-4 text-emerald-600" />Lưu sẽ cập nhật dữ liệu hiển thị trên website.</span>
@@ -703,6 +760,8 @@ function ProgramEditWorkspace({
 export function ProgramEditPage() {
   const { id = '' } = useParams()
   const navigate = useNavigate()
+  const user = useAuthStore((s) => s.user)
+  const isFaculty = isFacultyAdmin(user)
   const programQuery = useQuery({
     queryKey: ['program', id],
     queryFn: () => programService.get(id),
@@ -713,8 +772,12 @@ export function ProgramEditPage() {
     queryFn: () => programService.getAcademicProfile(id),
     enabled: Boolean(id),
   })
+  const departmentsQuery = useQuery({
+    queryKey: ['departments-for-program-edit'],
+    queryFn: () => departmentService.list({ page: 1, page_size: 200 }),
+  })
 
-  if (programQuery.isLoading || profileQuery.isLoading) {
+  if (programQuery.isLoading || profileQuery.isLoading || departmentsQuery.isLoading) {
     return (
       <div className="py-24 text-center text-sm text-muted-foreground">
         Đang tải hồ sơ chương trình...
@@ -732,11 +795,24 @@ export function ProgramEditPage() {
     )
   }
 
+  const departments = (departmentsQuery.data?.items || []).map((d) => ({
+    id: d.id,
+    name: d.name,
+  }))
+  if (
+    programQuery.data.department_id &&
+    !departments.some((d) => d.id === programQuery.data.department_id)
+  ) {
+    departments.push({ id: programQuery.data.department_id, name: 'Đơn vị quản lý' })
+  }
+
   return (
     <ProgramEditWorkspace
       id={id}
       initialProgram={programQuery.data}
       initialProfile={profileQuery.data}
+      departments={departments}
+      lockDepartment={isFaculty && departments.length <= 1}
     />
   )
 }

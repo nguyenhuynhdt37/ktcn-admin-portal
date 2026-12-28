@@ -21,9 +21,12 @@ import type {
   ArticleSummaryResponse
 } from '../types/articles.types'
 
+// Backend chờ nhà cung cấp AI tối đa 120 giây; chờ lâu hơn một chút để nhận được lý do lỗi.
+const SEO_TIMEOUT = 130000
+
 export const articleService = {
   list: async (params: ArticleListParams): Promise<ArticleListResponse> => {
-    const cleanedParams: Record<string, any> = {}
+    const cleanedParams: Record<string, unknown> = {}
     
     Object.entries(params).forEach(([key, value]) => {
       if (value !== undefined && value !== null && value !== '') {
@@ -45,7 +48,7 @@ export const articleService = {
   },
 
   searchAuthors: async (search: string): Promise<AuthorSearchItem[]> => {
-    const { data } = await httpClient.get<{ items: AuthorSearchItem[] }>('/users', {
+    const { data } = await httpClient.get<{ items: AuthorSearchItem[] } | AuthorSearchItem[]>('/users', {
       params: {
         page: 1,
         page_size: 10,
@@ -56,7 +59,7 @@ export const articleService = {
     if (Array.isArray(data)) {
       return data
     }
-    return (data as any)?.items || []
+    return data?.items || []
   },
 
   searchTags: async (search: string): Promise<TagSearchItem[]> => {
@@ -71,7 +74,7 @@ export const articleService = {
     if (Array.isArray(data)) {
       return data
     }
-    return (data as any)?.items || []
+    return data?.items || []
   },
 
   delete: async (id: string): Promise<{ success: boolean }> => {
@@ -84,13 +87,13 @@ export const articleService = {
     return data
   },
 
-  archive: async (id: string): Promise<any> => {
-    const { data } = await httpClient.patch<any>(`/admin/articles/${id}/archive`)
+  archive: async (id: string): Promise<Article> => {
+    const { data } = await httpClient.patch<Article>(`/admin/articles/${id}/archive`)
     return data
   },
 
-  publish: async (id: string): Promise<any> => {
-    const { data } = await httpClient.patch<any>(`/admin/articles/${id}/publish`)
+  publish: async (id: string): Promise<Article> => {
+    const { data } = await httpClient.patch<Article>(`/admin/articles/${id}/publish`)
     return data
   },
 
@@ -123,7 +126,7 @@ export const articleService = {
     if (Array.isArray(data)) {
       return data
     }
-    return (data as any)?.items || []
+    return data?.items || []
   },
 
   create: async (payload: ArticleCreatePayload): Promise<Article> => {
@@ -184,28 +187,28 @@ export const articleService = {
 
   analyzeSeo: async (articleId: string, payload: SeoAnalyzePayload): Promise<SeoAnalysisResponse> => {
     const { data } = await httpClient.post<SeoAnalysisResponse>(`/admin/articles/${articleId}/seo/analyze`, payload, {
-      timeout: 30000 // Tăng timeout lên 30 giây cho phân tích SEO
+      timeout: SEO_TIMEOUT
     })
     return data
   },
 
   seoRewrite: async (articleId: string, payload: ArticleSEORewriteRequest): Promise<ArticleSEORewriteResponse> => {
     const { data } = await httpClient.post<ArticleSEORewriteResponse>(`/admin/articles/${articleId}/seo/rewrite`, payload, {
-      timeout: 60000 // Tăng timeout lên 60 giây cho viết lại nội dung bằng AI
+      timeout: SEO_TIMEOUT
     })
     return data
   },
 
   generateByIdea: async (payload: ArticleGenerateByIdeaRequest): Promise<ArticleGenerateByIdeaResponse> => {
     const { data } = await httpClient.post<ArticleGenerateByIdeaResponse>('/admin/articles/seo/generate-by-idea', payload, {
-      timeout: 60000 // Tăng timeout lên 60 giây cho sinh bài viết bằng AI
+      timeout: SEO_TIMEOUT
     })
     return data
   },
 
   seoSummarize: async (articleId: string, payload: ArticleSummaryRequest): Promise<ArticleSummaryResponse> => {
     const { data } = await httpClient.post<ArticleSummaryResponse>(`/admin/articles/${articleId}/seo/summarize`, payload, {
-      timeout: 30000 // Tăng timeout lên 30 giây cho tóm tắt bài viết bằng AI
+      timeout: SEO_TIMEOUT
     })
     return data
   },

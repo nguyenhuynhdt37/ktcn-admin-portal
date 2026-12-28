@@ -4,16 +4,51 @@ import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query'
 import { toast } from 'sonner'
 import { Loader2, ArrowLeft } from 'lucide-react'
 import { Button } from '@/shared/components/ui/button'
-import { useAuthStore } from '@/stores/authStore'
+import {
+  FACULTY_PERMISSIONS,
+  getUserRole,
+  isAdminUser,
+  isSuperAdmin,
+  useAuthStore,
+  type FacultyPermission,
+} from '@/stores/authStore'
+import { departmentService } from '@/features/departments/services/departmentService'
 import { usersService } from '../services/usersService'
+import type { UserRoleCode } from '../types/users.types'
 import { AvatarSection } from './form/AvatarSection'
 import { AccountDetailsSection } from './form/AccountDetailsSection'
 import { BioSection } from './form/BioSection'
 import { StatusSection } from './form/StatusSection'
+import { FacultyPermissionsSection } from './form/FacultyPermissionsSection'
 import { getMediaUrl } from '@/features/articles/utils/media'
+import { MIN_PASSWORD_LENGTH } from '@/shared/utils/security'
+
+const USERNAME_PATTERN = /^[a-zA-Z0-9_.-]{3,30}$/
 
 interface UserFormProps {
   userId?: string | null
+}
+
+function resolveDetailRole(detail: {
+  role?: string
+  username?: string
+  is_admin?: boolean
+  roles?: ({ code?: string } | string)[]
+} | null | undefined): UserRoleCode {
+  if (!detail) return 'collaborator'
+  if (
+    detail.role === 'super_admin' ||
+    detail.role === 'admin' ||
+    detail.role === 'faculty_admin' ||
+    detail.role === 'collaborator'
+  ) {
+    return detail.role
+  }
+  const roleCodes = (detail.roles || []).map((r) => (typeof r === 'string' ? r : r.code || ''))
+  if (detail.username === 'superadmin' || roleCodes.includes('super_admin')) return 'super_admin'
+  if (detail.is_admin || roleCodes.includes('admin')) return 'admin'
+  if (roleCodes.includes('faculty_admin')) return 'faculty_admin'
+  return 'collaborator'
 }
 
 export function UserForm({ userId }: UserFormProps) {
@@ -22,147 +57,188 @@ export function UserForm({ userId }: UserFormProps) {
   const { user: currentUser } = useAuthStore()
 
   const isEditMode = !!userId
-  const isAdmin = !!currentUser?.is_admin || !!currentUser?.roles?.includes('super_admin')
+  const isAdmin = isAdminUser(currentUser)
+  const isCallerSuper = isSuperAdmin(currentUser)
   const isAuthorized = isAdmin || (isEditMode && userId === currentUser?.id)
   const canSave = isAuthorized
 
-  // Form States
-  const [username, setUsername] = useState('')
-  const [email, setEmail] = useState('')
-  const [password, setPassword] = useState('')
-  const [confirmPassword, setConfirmPassword] = useState('')
-  const [fullName, setFullName] = useState('')
-  const [phone, setPhone] = useState('')
-  const [bio, setBio] = useState('')
-  const [avatarId, setAvatarId] = useState<string | null>(null)
-  const [avatarUrl, setAvatarUrl] = useState<string | null>(null)
-  const [isActive, setIsActive] = useState(true)
-  const [isUploading, setIsUploading] = useState(false)
-
-  // Real-time Email Duplicate Check with 500ms Debounce
-  const [emailError, setEmailError] = useState<string | null>(null)
-  const [isCheckingEmail, setIsCheckingEmail] = useState(false)
-
-  // Real-time Username Duplicate Check with 500ms Debounce
-  const [usernameError, setUsernameError] = useState<string | null>(null)
-  const [isCheckingUsername, setIsCheckingUsername] = useState(false)
-
-  // Fetch user detail in Edit Mode
   const { data: userDetail, isLoading: isLoadingDetail } = useQuery({
     queryKey: ['users', userId],
     queryFn: () => usersService.getDetail(userId!),
     enabled: isEditMode,
   })
 
-  // Sync state with user detail
-  useEffect(() => {
-    if (isEditMode && userDetail) {
-      setUsername(userDetail.username)
-      setEmail(userDetail.email)
-      setFullName(userDetail.full_name)
-      setPhone(userDetail.phone || '')
-      setBio(userDetail.bio || '')
-      setAvatarId(userDetail.avatar_id)
-      setIsActive(userDetail.is_active)
-      setAvatarUrl(userDetail.avatar_url ? getMediaUrl(userDetail.avatar_url) : null)
-    }
-  }, [isEditMode, userDetail])
+  const { data: departmentPage } = useQuery({
+    queryKey: ['departments-for-user-form'],
+    queryFn: () => departmentService.list({ page: 1, page_size: 200, is_active: true }),
+    enabled: isAuthorized,
+  })
 
-  // Username check effect
-  useEffect(() => {
-    if (isEditMode || !username.trim()) {
+  const [usernameState, setUsernameState] = useState<string | null>(null)
+  const [emailState, setEmailState] = useState<string | null>(null)
+  const [password, setPassword] = useState('')
+  const [confirmPassword, setConfirmPassword] = useState('')
+  const [fullNameState, setFullName] = useState<string | null>(null)
+  const [phoneState, setPhone] = useState<string | null>(null)
+  const [bioState, setBio] = useState<string | null>(null)
+  const [roleState, setRoleState] = useState<UserRoleCode | null>(null)
+  const [departmentIdState, setDepartmentIdState] = useState<string | null>(null)
+  const [manageProgramsState, setManagePrograms] = useState<boolean>()
+  const [articleCategoryState, setArticleCategories] = useState<string[] | null>()
+  const [facultyPermissionState, setFacultyPermissions] = useState<FacultyPermission[]>()
+  const [avatarIdState, setAvatarId] = useState<string | null | undefined>(undefined)
+  const [avatarUrlState, setAvatarUrl] = useState<string | null | undefined>(undefined)
+  const [isActiveState, setIsActive] = useState<boolean | null>(null)
+  const [isUploading, setIsUploading] = useState(false)
+
+  const username = usernameState ?? (isEditMode && userDetail ? userDetail.username : '')
+  const email = emailState ?? (isEditMode && userDetail ? userDetail.email : '')
+  const fullName = fullNameState ?? (isEditMode && userDetail ? userDetail.full_name : '')
+  const phone = phoneState ?? (isEditMode && userDetail ? userDetail.phone || '' : '')
+  const bio = bioState ?? (isEditMode && userDetail ? userDetail.bio || '' : '')
+  const role: UserRoleCode =
+    roleState ?? (isEditMode && userDetail ? resolveDetailRole(userDetail) : 'collaborator')
+  const departmentId =
+    departmentIdState ?? (isEditMode && userDetail ? userDetail.department_id || '' : '')
+  const avatarId =
+    avatarIdState !== undefined
+      ? avatarIdState
+      : isEditMode && userDetail
+        ? userDetail.avatar_id
+        : null
+  const avatarUrl =
+    avatarUrlState !== undefined
+      ? avatarUrlState
+      : isEditMode && userDetail?.avatar_url
+        ? getMediaUrl(userDetail.avatar_url)
+        : null
+  const isActive = isActiveState ?? (isEditMode && userDetail ? userDetail.is_active : true)
+
+  const targetIsSuperAdmin =
+    isEditMode && userDetail ? resolveDetailRole(userDetail) === 'super_admin' : false
+  const wasFaculty = resolveDetailRole(userDetail) === 'faculty_admin'
+  const canManagePrograms =
+    manageProgramsState ?? (wasFaculty && userDetail?.can_manage_programs !== false)
+  const initialArticleCategories = wasFaculty ? userDetail?.article_category_ids ?? null : []
+  const articleCategoryIds =
+    articleCategoryState === undefined ? initialArticleCategories : articleCategoryState
+  const facultyPermissions = facultyPermissionState ??
+    (wasFaculty ? userDetail?.faculty_permissions ?? FACULTY_PERMISSIONS : [])
+  const canEditRole =
+    isAdmin &&
+    (!targetIsSuperAdmin || isCallerSuper) &&
+    !(isEditMode && userDetail?.username === 'superadmin')
+
+  const [emailError, setEmailError] = useState<string | null>(null)
+  const [isCheckingEmail, setIsCheckingEmail] = useState(false)
+  const [usernameError, setUsernameError] = useState<string | null>(null)
+  const [isCheckingUsername, setIsCheckingUsername] = useState(false)
+
+  const setUsername = (val: string) => {
+    setUsernameState(val)
+    if (!USERNAME_PATTERN.test(val)) {
       setUsernameError(null)
-      return
     }
+  }
 
-    const usernameRegex = /^[a-zA-Z0-9_-]{3,30}$/
-    if (!usernameRegex.test(username)) {
-      setUsernameError(null)
-      return
+  const setEmail = (val: string) => {
+    setEmailState(val)
+    if (!val.trim() || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(val)) {
+      setEmailError(null)
     }
+  }
 
+  useEffect(() => {
+    if (isEditMode || !username.trim()) return
+    if (!USERNAME_PATTERN.test(username)) return
     const timer = setTimeout(async () => {
       setIsCheckingUsername(true)
       try {
         const res = await usersService.checkUsername(username)
-        if (res.exists) {
-          setUsernameError('Tên đăng nhập này đã được sử dụng')
-        } else {
-          setUsernameError(null)
-        }
+        setUsernameError(res.exists ? 'Tên đăng nhập này đã được sử dụng' : null)
       } catch (err) {
         console.error('Failed to validate username duplicate', err)
       } finally {
         setIsCheckingUsername(false)
       }
     }, 500)
-
     return () => clearTimeout(timer)
   }, [username, isEditMode])
 
-  // Email check effect
   useEffect(() => {
-    if (isEditMode || !email.trim()) {
-      setEmailError(null)
-      return
-    }
-
-    const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/
-    if (!emailRegex.test(email)) {
-      setEmailError(null)
-      return
-    }
-
+    if (isEditMode || !email.trim()) return
+    if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) return
     const timer = setTimeout(async () => {
       setIsCheckingEmail(true)
       try {
         const res = await usersService.checkEmail(email)
-        if (res.exists) {
-          setEmailError('Địa chỉ email này đã được sử dụng bởi thành viên khác')
-        } else {
-          setEmailError(null)
-        }
+        setEmailError(res.exists ? 'Địa chỉ email này đã được sử dụng bởi thành viên khác' : null)
       } catch (err) {
         console.error('Failed to validate email duplicate', err)
       } finally {
         setIsCheckingEmail(false)
       }
     }, 500)
-
     return () => clearTimeout(timer)
   }, [email, isEditMode])
 
-  // Mutation Create / Update
   const saveMutation = useMutation({
     mutationFn: async () => {
-      const payload: any = {
-        full_name: fullName,
-        phone: phone || null,
+      const normalizedDepartmentId =
+        role === 'faculty_admin' || role === 'collaborator' ? departmentId || null : null
+
+      const permissionsPayload = canEditRole && role === 'faculty_admin'
+        ? {
+            can_manage_programs: !wasFaculty || manageProgramsState !== undefined
+              ? canManagePrograms
+              : undefined,
+            article_category_ids: !wasFaculty || articleCategoryState !== undefined
+              ? articleCategoryIds
+              : undefined,
+            faculty_permissions: !wasFaculty || facultyPermissionState !== undefined
+              ? [...facultyPermissions]
+              : undefined,
+          }
+        : {}
+      const basePayload = {
+        full_name: fullName.trim(),
+        phone: phone.trim() || null,
         bio: bio || null,
         avatar_id: avatarId,
         is_active: isActive,
+        ...(isAdmin ? { role, department_id: normalizedDepartmentId } : {}),
+        ...permissionsPayload,
       }
 
       if (isEditMode) {
-        if (password) {
-          payload.password = password
-        }
-        return usersService.update(userId!, payload)
-      } else {
-        payload.username = username
-        payload.email = email
-        payload.password = password
-        return usersService.create(payload)
+        return usersService.update(userId!, {
+          ...basePayload,
+          ...(password ? { password } : {}),
+        })
       }
+      return usersService.create({
+        ...basePayload,
+        role,
+        department_id: normalizedDepartmentId,
+        username: username.trim(),
+        email: email.trim(),
+        password,
+      })
     },
     onSuccess: () => {
-      toast.success(isEditMode ? 'Cập nhật thành viên thành công!' : 'Thêm thành viên mới thành công!')
+      toast.success(
+        isEditMode ? 'Cập nhật thành viên thành công!' : 'Thêm thành viên mới thành công!'
+      )
       queryClient.invalidateQueries({ queryKey: ['users'] })
-      navigate('/users')
+      navigate(isAdmin ? '/users' : '/profile')
     },
-    onError: (err: any) => {
-      const errorData = err?.response?.data?.error
+    onError: (err: unknown) => {
+      const errorObj = err as {
+        response?: { data?: { error?: { code?: string; message?: string }; detail?: { msg?: string }[] } }
+      }
+      const errorData = errorObj?.response?.data?.error
       const code = errorData?.code
+      const validationMsg = errorObj?.response?.data?.detail?.[0]?.msg
 
       if (code === 'USERNAME_DUPLICATE') {
         toast.error('Tên đăng nhập đã tồn tại trên hệ thống.')
@@ -171,7 +247,7 @@ export function UserForm({ userId }: UserFormProps) {
       } else if (code === 'AVATAR_NOT_FOUND') {
         toast.error('Lỗi: Ảnh đại diện không tồn tại trong hệ thống media.')
       } else {
-        toast.error(errorData?.message || 'Không thể lưu thông tin thành viên')
+        toast.error(errorData?.message || validationMsg || 'Không thể lưu thông tin thành viên')
       }
     },
   })
@@ -184,27 +260,28 @@ export function UserForm({ userId }: UserFormProps) {
       return
     }
 
-    // 1. Full name validation
     if (fullName.trim().length < 2 || fullName.trim().length > 50) {
       toast.error('Họ và tên phải từ 2 đến 50 ký tự')
       return
     }
 
+    if (role === 'faculty_admin' && !departmentId) {
+      toast.error('Tài khoản Khoa bắt buộc phải chọn Khoa/Đơn vị trực thuộc')
+      return
+    }
+
     if (!isEditMode) {
-      // 2. Username validation
-      const usernameRegex = /^[a-zA-Z0-9_-]{3,30}$/
-      if (!usernameRegex.test(username)) {
-        toast.error('Tên đăng nhập phải từ 3-30 ký tự, chỉ chứa chữ cái, số, gạch dưới (_) hoặc gạch ngang (-)')
+      if (!USERNAME_PATTERN.test(username)) {
+        toast.error(
+          'Tên đăng nhập phải từ 3–30 ký tự, chỉ gồm chữ cái, chữ số, dấu chấm (.), gạch dưới (_) và gạch ngang (-)'
+        )
         return
       }
       if (usernameError) {
         toast.error('Tên đăng nhập đã được sử dụng, vui lòng chọn tên khác')
         return
       }
-
-      // 3. Email validation
-      const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/
-      if (!emailRegex.test(email)) {
+      if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) {
         toast.error('Địa chỉ email không đúng định dạng')
         return
       }
@@ -212,14 +289,10 @@ export function UserForm({ userId }: UserFormProps) {
         toast.error('Email đã được sử dụng, vui lòng chọn email khác')
         return
       }
-
-      // 4. Password validation
-      if (!password || password.length < 6) {
-        toast.error('Mật khẩu phải chứa ít nhất 6 ký tự')
+      if (!password || password.length < MIN_PASSWORD_LENGTH) {
+        toast.error(`Mật khẩu phải chứa ít nhất ${MIN_PASSWORD_LENGTH} ký tự`)
         return
       }
-
-      // 5. Password confirmation validation
       if (password !== confirmPassword) {
         toast.error('Mật khẩu xác nhận không trùng khớp')
         return
@@ -227,20 +300,16 @@ export function UserForm({ userId }: UserFormProps) {
     }
 
     if (isEditMode && password) {
-      // 4b. Password validation for edit mode reset
-      if (password.length < 6) {
-        toast.error('Mật khẩu cấp lại phải chứa ít nhất 6 ký tự')
+      if (password.length < MIN_PASSWORD_LENGTH) {
+        toast.error(`Mật khẩu cấp lại phải chứa ít nhất ${MIN_PASSWORD_LENGTH} ký tự`)
         return
       }
-
-      // 5b. Password confirmation validation for edit mode reset
       if (password !== confirmPassword) {
         toast.error('Mật khẩu xác nhận cấp lại không trùng khớp')
         return
       }
     }
 
-    // 6. Phone validation (if provided)
     if (phone && !/^[0-9+]{9,15}$/.test(phone)) {
       toast.error('Số điện thoại không hợp lệ (phải từ 9-15 số)')
       return
@@ -254,7 +323,9 @@ export function UserForm({ userId }: UserFormProps) {
       <div className="flex h-[50vh] items-center justify-center">
         <div className="flex flex-col items-center gap-2">
           <Loader2 className="h-8 w-8 animate-spin text-primary" />
-          <p className="text-sm text-muted-foreground animate-pulse">Đang tải thông tin thành viên...</p>
+          <p className="text-sm text-muted-foreground animate-pulse">
+            Đang tải thông tin thành viên...
+          </p>
         </div>
       </div>
     )
@@ -264,14 +335,32 @@ export function UserForm({ userId }: UserFormProps) {
     return (
       <div className="flex h-[50vh] flex-col items-center justify-center space-y-2">
         <h3 className="text-xl font-semibold text-destructive">Truy cập bị từ chối</h3>
-        <p className="text-muted-foreground">Bạn không có quyền quản trị hoặc chỉnh sửa tài khoản này.</p>
+        <p className="text-muted-foreground">
+          Bạn không có quyền quản trị hoặc chỉnh sửa tài khoản này (vai trò hiện tại: {getUserRole(currentUser)}).
+        </p>
       </div>
     )
   }
 
+  const departments = (departmentPage?.items || []).map((d) => ({
+    id: d.id,
+    name: d.name,
+    unit_type: d.unit_type,
+  }))
+  if (
+    isEditMode &&
+    userDetail?.department_id &&
+    !departments.some((d) => d.id === userDetail.department_id)
+  ) {
+    departments.push({
+      id: userDetail.department_id,
+      name: userDetail.department_name || 'Đơn vị trực thuộc',
+      unit_type: 'faculty',
+    })
+  }
+
   return (
     <div className="space-y-6">
-      {/* Header */}
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
         <div className="flex items-center gap-3">
           <Button
@@ -292,14 +381,14 @@ export function UserForm({ userId }: UserFormProps) {
             {isEditMode ? 'Cập nhật thành viên' : 'Thêm thành viên mới'}
           </h2>
           <p className="text-sm text-muted-foreground mt-0.5">
-            {isEditMode ? 'Chỉnh sửa thông tin tài khoản thành viên' : 'Tạo mới một tài khoản quản trị CMS'}
+            {isEditMode
+              ? 'Chỉnh sửa thông tin tài khoản và phân quyền đơn vị'
+              : 'Tạo tài khoản Quản trị viên, Tài khoản Khoa hoặc Cộng tác viên'}
           </p>
         </div>
       </div>
 
-      {/* Main Grid Layout */}
       <form onSubmit={handleSubmit} className="grid grid-cols-1 lg:grid-cols-12 gap-6">
-        {/* Left Column (col-span-8) - Account Info & Bio */}
         <div className="lg:col-span-8 space-y-6">
           <AccountDetailsSection
             isEditMode={isEditMode}
@@ -311,6 +400,13 @@ export function UserForm({ userId }: UserFormProps) {
             setFullName={setFullName}
             phone={phone}
             setPhone={setPhone}
+            role={role}
+            setRole={setRoleState}
+            departmentId={departmentId}
+            setDepartmentId={setDepartmentIdState}
+            departments={departments}
+            canEditRole={canEditRole}
+            allowSuperAdminRole={isCallerSuper}
             password={password}
             setPassword={setPassword}
             confirmPassword={confirmPassword}
@@ -322,6 +418,17 @@ export function UserForm({ userId }: UserFormProps) {
             disabled={!canSave}
           />
 
+          {canEditRole && role === 'faculty_admin' && (
+            <FacultyPermissionsSection
+              canManagePrograms={canManagePrograms}
+              setCanManagePrograms={setManagePrograms}
+              categoryIds={articleCategoryIds}
+              setCategoryIds={setArticleCategories}
+              permissions={facultyPermissions}
+              setPermissions={setFacultyPermissions}
+            />
+          )}
+
           <BioSection
             key={userId || 'new'}
             bio={bio}
@@ -330,7 +437,6 @@ export function UserForm({ userId }: UserFormProps) {
           />
         </div>
 
-        {/* Right Column (col-span-4) - Sidebar Actions (sticky) */}
         <div className="lg:col-span-4">
           <div className="lg:sticky lg:top-4 space-y-6">
             <AvatarSection
@@ -350,7 +456,6 @@ export function UserForm({ userId }: UserFormProps) {
           </div>
         </div>
 
-        {/* Footer actions */}
         <div className="lg:col-span-12 flex justify-end gap-3 pt-4 border-t">
           <Button
             type="button"

@@ -1,10 +1,11 @@
 import { useState, useMemo } from 'react'
 import { useQuery } from '@tanstack/react-query'
 import { useParams } from 'react-router'
-import { useAuthStore } from '@/stores/authStore'
+import { canManageArticle, useAuthStore } from '@/stores/authStore'
 import { articleService } from '../services/articleService'
 import { getMediaUrl } from '../utils/media'
 import { SEO_CONFIG } from '../constants'
+import { articlePublicUrl } from '@/shared/utils/publicUrl'
 
 export type PreviewLang = 'vi' | 'en'
 
@@ -49,10 +50,9 @@ export function useArticlePreview() {
     enabled: !!id,
   })
 
-  // Xác định xem người dùng hiện tại có phải tác giả hay không
+  // Xác định quyền chỉnh sửa bài viết (tác giả, quản trị Khoa sở hữu bài viết hoặc Admin)
   const isAuthor = useMemo(() => {
-    if (!article || !user) return false
-    return user.id === article.author_id || user.id === article.author?.id
+    return canManageArticle(user, article)
   }, [article, user])
 
   // Dữ liệu hiển thị theo ngôn ngữ
@@ -83,7 +83,6 @@ export function useArticlePreview() {
   const seoAnalysis = useMemo<SeoAnalysis | null>(() => {
     if (!displayData) return null
 
-    const maxTitleLen = SEO_CONFIG.MAX_TOTAL_TITLE_LENGTH
     const cleanTitle = displayData.seo_title || ''
     const baseFallback = displayData.title || ''
     const finalTitle = cleanTitle.trim() || baseFallback
@@ -111,14 +110,14 @@ export function useArticlePreview() {
       robots: displayData.robots,
       canonicalUrl:
         displayData.canonical_url ||
-        (displayData.slug ? `https://kcnt.vinhuni.edu.vn/articles/${displayData.slug}` : ''),
+        (displayData.slug ? articlePublicUrl(displayData.slug, activeTab) : ''),
       ogTitle: displayData.og_title || displayData.title || '',
       ogDescription:
         displayData.og_description ||
         displayData.excerpt ||
-        'Đọc chi tiết bài viết trên website Trường Kỹ thuật và Công nghệ - Đại học Vinh.',
+        'Đọc chi tiết bài viết trên website Trường Kỹ thuật và Công nghệ - Trường Đại Học Vinh.',
     }
-  }, [displayData])
+  }, [displayData, activeTab])
 
   return {
     id,

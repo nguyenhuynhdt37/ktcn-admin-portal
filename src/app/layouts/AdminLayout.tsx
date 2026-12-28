@@ -1,6 +1,15 @@
-import { useState } from 'react'
+import { useEffect, useState } from 'react'
 import { Link, NavLink, Outlet, useNavigate } from 'react-router'
-import { useAuthStore, type User as AuthUser } from '@/stores/authStore'
+import {
+  ROLE_LABELS,
+  canAccessCmsModule,
+  cmsMenuModules,
+  getUserRole,
+  isAdminUser,
+  isFacultyAdmin,
+  useAuthStore,
+  type User as AuthUser,
+} from '@/stores/authStore'
 import { useTheme } from '@/app/providers/ThemeProvider'
 import { httpClient } from '@/services/http/client'
 import { Button } from '@/shared/components/ui/button'
@@ -13,7 +22,7 @@ import {
   DropdownMenuShortcut,
   DropdownMenuTrigger,
 } from '@/shared/components/ui/dropdown-menu'
-import { Drawer, DrawerContent, DrawerTrigger } from '@/shared/components/ui/drawer'
+import { Drawer, DrawerContent, DrawerTitle, DrawerTrigger } from '@/shared/components/ui/drawer'
 import {
   LayoutDashboard,
   Users,
@@ -26,12 +35,10 @@ import {
   Settings,
   FileText,
   FolderOpen,
-  Layers,
   FileSpreadsheet,
   Search,
   HelpCircle,
   Building,
-  Award,
   Briefcase,
   GraduationCap,
   Image,
@@ -42,10 +49,13 @@ import {
   Tag,
   MessageSquareText,
   BookOpen,
+  Palette,
+  PanelLeftClose,
+  PanelLeftOpen,
 } from 'lucide-react'
 
 import { cn } from '@/lib/utils'
-import logoDhVinh from '@/assets/logo-dhvinh.png'
+import logoKtcn from '@/assets/logo-ktcn.png'
 import { getMediaUrl } from '@/features/articles/utils/media'
 
 // Imports cho phím tắt và Command Palette
@@ -81,29 +91,33 @@ interface NavGroupHeader {
 interface SidebarNavItemProps {
   item: NavItem
   onClose?: () => void
+  collapsed?: boolean
 }
 
-function SidebarNavItem({ item, onClose }: SidebarNavItemProps) {
+function SidebarNavItem({ item, onClose, collapsed = false }: SidebarNavItemProps) {
   const [isOpen, setIsOpen] = useState(false)
   const hasChildren = item.children && item.children.length > 0
 
-  if (!hasChildren) {
+  if (!hasChildren || collapsed) {
     return (
       <NavLink
-        to={item.href!}
+        to={item.href ?? item.children?.[0]?.href ?? '/'}
         end
         onClick={onClose}
+        title={collapsed ? item.label : undefined}
+        aria-label={collapsed ? item.label : undefined}
         className={({ isActive }) =>
           cn(
-            'flex items-center gap-3 rounded-lg px-3 py-2.5 text-sm font-medium transition-all hover:bg-accent hover:text-accent-foreground',
+            'flex items-center gap-3 rounded-lg py-2.5 text-sm font-medium transition-all hover:bg-accent hover:text-accent-foreground',
+            collapsed ? 'justify-center px-0' : 'px-3',
             isActive
               ? 'bg-primary text-primary-foreground hover:bg-primary/95 hover:text-primary-foreground shadow-sm'
               : 'text-muted-foreground'
           )
         }
       >
-        <item.icon className="h-4.5 w-4.5" />
-        {item.label}
+        <item.icon className="h-4.5 w-4.5 shrink-0" />
+        {!collapsed && item.label}
       </NavLink>
     )
   }
@@ -171,74 +185,76 @@ function SidebarNavItem({ item, onClose }: SidebarNavItemProps) {
 interface SidebarContentProps {
   user: AuthUser | null
   onClose?: () => void
+  collapsed?: boolean
 }
 
-function SidebarContent({ user, onClose }: SidebarContentProps) {
-  const isAdmin = !!user?.is_admin || user?.roles?.includes('super_admin') || user?.roles?.includes('admin')
+function SidebarContent({ user, onClose, collapsed = false }: SidebarContentProps) {
+  const isAdmin = isAdminUser(user)
+  const isFaculty = isFacultyAdmin(user)
+  const userRole = getUserRole(user)
 
-  // Flat list of navigation items with separator flags and group headers
-  const navItems: (NavItem | NavSeparator | NavGroupHeader)[] = [
-    { label: 'Dashboard', href: '/dashboard', icon: LayoutDashboard, permission: 'menu.dashboard' },
-    
-    { type: 'group', label: 'Quản lý nội dung' },
-    { label: 'Bài viết', href: '/articles', icon: FileText, permission: 'menu.article' },
-    { label: 'Tư vấn tuyển sinh', href: '/consultations', icon: MessageSquareText, permission: null },
-    { label: 'Danh mục', href: '/categories', icon: FolderOpen, permission: 'menu.category' },
-    { label: 'Thẻ (Tag)', href: '/tags', icon: Tag, permission: null },
-    { label: 'Banner quảng cáo', href: '/banners', icon: Image, permission: null },
-    { label: 'Album ảnh', href: '/galleries', icon: Images, permission: null },
-    { label: 'Menu điều hướng', href: '/menus', icon: Menu, permission: 'menu.menu' },
-    
-    { type: 'group', label: 'Quản lý đào tạo' },
-    { label: 'Chương trình đào tạo', href: '/programs', icon: BookOpen, permission: null },
-    { label: 'Bộ môn', href: '/departments', icon: Building, permission: null },
-    { label: 'Chức vụ', href: '/positions', icon: Briefcase, permission: null },
-    { label: 'Giảng viên', href: '/teachers', icon: GraduationCap, permission: null },
-    
-    { type: 'group', label: 'Hệ thống & AI' },
-    { label: 'AI Management Hub', href: '/languages/ai-hub', icon: BrainCircuit, permission: null },
-    { label: 'Cấu hình Embedding', href: '/languages/embedding', icon: Fingerprint, permission: null },
-    { label: 'Ngôn ngữ', href: '/languages', icon: Languages, permission: null },
-    { label: 'Thành viên', href: '/users', icon: Users, permission: null },
-    { label: 'Tính năng hệ thống', href: '/features', icon: Layers, permission: null },
-    { label: 'Nhật ký hoạt động', href: '/audit-logs', icon: FileSpreadsheet, permission: 'menu.audit' },
-  ]
+  let finalNavItems: (NavItem | NavSeparator | NavGroupHeader)[]
 
-  // Filter items based on admin privileges
-  const filteredNavItems = navItems.filter((item) => {
-    if ('type' in item) {
-      if (item.type === 'separator' || item.type === 'group') return true
-    }
-    const navItem = item as NavItem
-    if (navItem.label === 'Dashboard' || navItem.label === 'Thành viên' || navItem.label === 'Nhật ký hoạt động') {
-      return isAdmin
-    }
-    return true
-  })
+  if (isAdmin) {
+    finalNavItems = [
+      { label: 'Dashboard', href: '/dashboard', icon: LayoutDashboard, permission: 'menu.dashboard' },
 
-  // Clean up duplicate or trailing/leading separators/groups
-  const finalNavItems: (NavItem | NavSeparator | NavGroupHeader)[] = []
-  filteredNavItems.forEach((item) => {
-    if ('type' in item && item.type === 'separator') {
-      if (finalNavItems.length === 0) return // Skip leading separator
-      if ('type' in finalNavItems[finalNavItems.length - 1] && finalNavItems[finalNavItems.length - 1].type === 'separator') return // Skip consecutive separators
-      finalNavItems.push(item)
-    } else {
-      finalNavItems.push(item)
-    }
-  })
-  if (finalNavItems.length > 0 && 'type' in finalNavItems[finalNavItems.length - 1] && finalNavItems[finalNavItems.length - 1].type === 'separator') {
-    finalNavItems.pop() // Skip trailing separator
+      { type: 'group', label: 'Quản lý nội dung' },
+      { label: 'Bài viết', href: '/articles', icon: FileText, permission: 'menu.article' },
+      { label: 'Tư vấn tuyển sinh', href: '/consultations', icon: MessageSquareText, permission: null },
+      { label: 'Danh mục', href: '/categories', icon: FolderOpen, permission: 'menu.category' },
+      { label: 'Thẻ (Tag)', href: '/tags', icon: Tag, permission: null },
+      { label: 'Banner quảng cáo', href: '/banners', icon: Image, permission: null },
+      { label: 'Văn bản & Tài liệu', href: '/documents', icon: FileText, permission: null },
+      { label: 'Album ảnh', href: '/galleries', icon: Images, permission: null },
+      { label: 'Menu điều hướng', href: '/menus', icon: Menu, permission: 'menu.menu' },
+
+      { type: 'group', label: 'Quản lý đào tạo' },
+      { label: 'Chương trình đào tạo', href: '/programs', icon: BookOpen, permission: null },
+      { label: 'Khoa / Bộ môn', href: '/departments', icon: Building, permission: null },
+      { label: 'Chức vụ', href: '/positions', icon: Briefcase, permission: null },
+      { label: 'Giảng viên', href: '/teachers', icon: GraduationCap, permission: null },
+
+      { type: 'group', label: 'Giao diện' },
+      { label: 'Giao diện & Bố cục', href: '/appearance', icon: Palette, permission: null },
+
+      { type: 'group', label: 'Hệ thống & AI' },
+      { label: 'AI Management Hub', href: '/languages/ai-hub', icon: BrainCircuit, permission: null },
+      { label: 'Cấu hình Embedding', href: '/languages/embedding', icon: Fingerprint, permission: null },
+      { label: 'Ngôn ngữ', href: '/languages', icon: Languages, permission: null },
+      { label: 'Thành viên', href: '/users', icon: Users, permission: null },
+      { label: 'Nhật ký hoạt động', href: '/audit-logs', icon: FileSpreadsheet, permission: 'menu.audit' },
+    ]
+  } else if (isFaculty) {
+    finalNavItems = [
+      { type: 'group', label: 'Nội dung Khoa' },
+      { label: 'Bài viết', href: '/articles', icon: FileText, permission: 'menu.article' },
+      { label: 'Album ảnh', href: '/galleries', icon: Images, permission: 'menu.gallery' },
+
+      { type: 'group', label: 'Thông tin & Đào tạo Khoa' },
+      { label: 'Thông tin Khoa / Bộ môn', href: '/departments', icon: Building, permission: 'menu.department' },
+      { label: 'Chương trình đào tạo', href: '/programs', icon: BookOpen, permission: 'menu.program' },
+      { label: 'Giảng viên', href: '/teachers', icon: GraduationCap, permission: 'menu.teacher' },
+      { label: 'Hồ sơ cá nhân', href: '/profile', icon: User },
+    ]
+  } else {
+    finalNavItems = [
+      { type: 'group', label: 'Nội dung' },
+      { label: 'Bài viết', href: '/articles', icon: FileText, permission: 'menu.article' },
+      { label: 'Hồ sơ cá nhân', href: '/profile', icon: User },
+    ]
   }
 
   return (
     <div className="flex h-full flex-col border-r bg-card text-card-foreground">
-      <div className="flex h-16 items-center border-b px-4">
-        <Link to="/" className="flex items-center gap-2.5 font-semibold">
-          <img src={logoDhVinh} alt="Đại học Vinh Logo" className="h-9 w-9 object-contain" />
-          <div className="flex flex-col text-left">
+      <div className={cn('flex h-16 items-center border-b', collapsed ? 'justify-center px-2' : 'px-4')}>
+        <Link to="/" className="flex items-center gap-2.5 font-semibold" title="Trường Kỹ thuật và Công nghệ">
+          <img src={logoKtcn} alt="Logo Trường Kỹ thuật và Công nghệ" className="h-9 w-9 object-contain" />
+          <div className={cn('flex flex-col text-left', collapsed && 'hidden')}>
             <span className="text-[13px] font-bold tracking-tight text-foreground leading-tight">
-              ĐẠI HỌC VINH
+              TRƯỜNG KỸ THUẬT
+              <br />
+              VÀ CÔNG NGHỆ
             </span>
             <span className="text-[9px] text-muted-foreground font-mono mt-0.5 leading-none">
               CMS Portal
@@ -247,13 +263,15 @@ function SidebarContent({ user, onClose }: SidebarContentProps) {
         </Link>
       </div>
 
-      <nav className="flex-1 overflow-y-auto px-4 py-4 space-y-1.5">
+      <nav className={cn('flex-1 overflow-y-auto py-4 space-y-1.5', collapsed ? 'px-2' : 'px-4')}>
         {finalNavItems.map((item, idx) => {
           if ('type' in item) {
             if (item.type === 'separator') {
               return <div key={idx} className="my-2 border-t border-border/40 mx-2" />
             }
             if (item.type === 'group') {
+              if (collapsed)
+                return <div key={idx} className="mx-2 my-3 border-t border-border/50" aria-hidden />
               return (
                 <div
                   key={idx}
@@ -265,12 +283,19 @@ function SidebarContent({ user, onClose }: SidebarContentProps) {
             }
           }
           const navItem = item as NavItem
-          return <SidebarNavItem key={navItem.label} item={navItem} onClose={onClose} />
+          const module = typeof navItem.permission === 'string' ? cmsMenuModules[navItem.permission] : undefined
+          if (module && !canAccessCmsModule(user, module)) return null
+          return (
+            <SidebarNavItem key={navItem.label} item={navItem} onClose={onClose} collapsed={collapsed} />
+          )
         })}
       </nav>
 
-      <div className="border-t p-4">
-        <div className="flex items-center gap-3 px-2 py-1">
+      <div className={cn('border-t', collapsed ? 'p-2' : 'p-4')}>
+        <div
+          className={cn('flex items-center gap-3 py-1', collapsed ? 'justify-center' : 'px-2')}
+          title={collapsed ? user?.full_name || user?.username || undefined : undefined}
+        >
           <div className="flex h-9 w-9 items-center justify-center rounded-full bg-muted border overflow-hidden shrink-0">
             {user?.avatar_url ? (
               <img src={getMediaUrl(user.avatar_url)} alt={user.full_name} className="h-full w-full object-cover" />
@@ -278,9 +303,14 @@ function SidebarContent({ user, onClose }: SidebarContentProps) {
               <User className="h-4 w-4 text-muted-foreground" />
             )}
           </div>
-          <div className="flex-1 overflow-hidden text-left">
-            <p className="truncate text-sm font-medium text-foreground">{user?.full_name || user?.username || 'Administrator'}</p>
-            <p className="truncate text-xs text-muted-foreground">{user?.email || 'admin@example.com'}</p>
+          <div className={cn('flex-1 overflow-hidden text-left', collapsed && 'hidden')}>
+            <p className="truncate text-sm font-medium text-foreground">
+              {user?.full_name || user?.username || 'Administrator'}
+            </p>
+            <p className="truncate text-[11px] text-muted-foreground">
+              {ROLE_LABELS[userRole]}
+              {user?.department_name ? ` · ${user.department_name}` : ''}
+            </p>
           </div>
         </div>
       </div>
@@ -288,8 +318,11 @@ function SidebarContent({ user, onClose }: SidebarContentProps) {
   )
 }
 
+const SIDEBAR_COLLAPSED_KEY = 'ktcn-admin-sidebar-collapsed'
+
 export function AdminLayout() {
   const { user, logout } = useAuthStore()
+  const isAdmin = isAdminUser(user)
   const { theme, setTheme } = useTheme()
   const navigate = useNavigate()
   const [mobileOpen, setMobileOpen] = useState(false)
@@ -297,7 +330,21 @@ export function AdminLayout() {
   // State điều khiển các phím tắt & thanh lệnh nhanh
   const [isCommandPaletteOpen, setIsCommandPaletteOpen] = useState(false)
   const [isHelpOpen, setIsHelpOpen] = useState(false)
-  const [isSidebarCollapsed, setIsSidebarCollapsed] = useState(false)
+  // Thu gọn sidebar thành cột icon để trang rộng hơn; nhớ lựa chọn trên trình duyệt này.
+  const [isSidebarCollapsed, setIsSidebarCollapsed] = useState(() => {
+    try {
+      return localStorage.getItem(SIDEBAR_COLLAPSED_KEY) === '1'
+    } catch {
+      return false
+    }
+  })
+  useEffect(() => {
+    try {
+      localStorage.setItem(SIDEBAR_COLLAPSED_KEY, isSidebarCollapsed ? '1' : '0')
+    } catch {
+      /* storage may be disabled */
+    }
+  }, [isSidebarCollapsed])
 
   const handleLogout = async () => {
     try {
@@ -327,10 +374,10 @@ export function AdminLayout() {
   // 4. Phím tắt chuyển đổi Theme (Alt+T)
   useHotkeys('alt+t', () => setTheme(theme === 'light' ? 'dark' : 'light'))
 
-  // 5. Phím tắt điều hướng nhanh (Alt+D, Alt+U, Alt+R, Alt+L)
-  useHotkeys('alt+d', () => navigate('/dashboard'))
-  useHotkeys('alt+u', () => navigate('/users'))
-  useHotkeys('alt+l', () => navigate('/audit-logs'))
+  // 5. Phím tắt điều hướng nhanh (Alt+D, Alt+U, Alt+L - chỉ dành cho Admin)
+  useHotkeys('alt+d', () => navigate('/dashboard'), { enabled: isAdmin })
+  useHotkeys('alt+u', () => navigate('/users'), { enabled: isAdmin })
+  useHotkeys('alt+l', () => navigate('/audit-logs'), { enabled: isAdmin })
 
   return (
     <div className="flex h-screen w-full overflow-hidden bg-background text-foreground">
@@ -338,11 +385,11 @@ export function AdminLayout() {
       <aside
         className={cn(
           'hidden md:block flex-shrink-0 overflow-hidden transition-all duration-300 ease-in-out border-r bg-card',
-          isSidebarCollapsed ? 'w-0 border-r-0' : 'w-64'
+          isSidebarCollapsed ? 'w-16' : 'w-64'
         )}
       >
-        <div className="w-64 h-full">
-          <SidebarContent user={user} />
+        <div className={cn('h-full', isSidebarCollapsed ? 'w-16' : 'w-64')}>
+          <SidebarContent user={user} collapsed={isSidebarCollapsed} />
         </div>
       </aside>
 
@@ -357,9 +404,26 @@ export function AdminLayout() {
                 </Button>
               </DrawerTrigger>
               <DrawerContent className="p-0 w-64 h-full">
+                <DrawerTitle className="sr-only">Menu điều hướng</DrawerTitle>
                 <SidebarContent user={user} onClose={() => setMobileOpen(false)} />
               </DrawerContent>
             </Drawer>
+
+            <Button
+              variant="ghost"
+              size="icon"
+              className="hidden md:inline-flex"
+              onClick={() => setIsSidebarCollapsed((prev) => !prev)}
+              title={`${isSidebarCollapsed ? 'Mở rộng' : 'Thu gọn'} menu (${modKey}B)`}
+              aria-label={isSidebarCollapsed ? 'Mở rộng menu' : 'Thu gọn menu'}
+              aria-expanded={!isSidebarCollapsed}
+            >
+              {isSidebarCollapsed ? (
+                <PanelLeftOpen className="h-5 w-5" />
+              ) : (
+                <PanelLeftClose className="h-5 w-5" />
+              )}
+            </Button>
 
             <h1 className="text-sm font-medium text-muted-foreground hidden lg:block">
               Hệ thống Quản trị Nội dung (CMS)
@@ -417,10 +481,10 @@ export function AdminLayout() {
                   <User className="mr-2 h-4 w-4" />
                   <span>Hồ sơ cá nhân</span>
                 </DropdownMenuItem>
-                <DropdownMenuItem onClick={() => navigate('/settings')}>
+                {isAdminUser(user) && <DropdownMenuItem onClick={() => navigate('/appearance')}>
                   <Settings className="mr-2 h-4 w-4" />
-                  <span>Cấu hình hệ thống</span>
-                </DropdownMenuItem>
+                  <span>Giao diện & Bố cục</span>
+                </DropdownMenuItem>}
                 <DropdownMenuItem onClick={() => setIsHelpOpen(true)}>
                   <HelpCircle className="mr-2 h-4 w-4" />
                   <span>Trợ giúp phím tắt</span>
@@ -430,7 +494,6 @@ export function AdminLayout() {
                 <DropdownMenuItem onClick={handleLogout} className="text-destructive focus:bg-destructive/10">
                   <LogOut className="mr-2 h-4 w-4" />
                   <span>Đăng xuất</span>
-                  <DropdownMenuShortcut>{altKey}L</DropdownMenuShortcut>
                 </DropdownMenuItem>
               </DropdownMenuContent>
             </DropdownMenu>

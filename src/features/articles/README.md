@@ -59,7 +59,7 @@ Dưới đây là chi tiết cụ thể về các hàm, components, interfaces v
 #### 📄 [constants.ts](file:///Users/huynh/codes/KTCN/v2/src/features/articles/constants.ts)
 *   **Mục đích:** Lưu trữ các giá trị cấu hình cố định được sử dụng xuyên suốt feature.
 *   **Nội dung bên trong:**
-    *   `SEO_CONFIG`: Khai báo hằng số `SUFFIX` (ví dụ: ` - Khoa Công nghệ & Công nghệ - Đại học Vinh` để tự động nối vào cuối tiêu đề SEO khi hiển thị) và cấu hình `LIMITS` (độ dài tối đa của Title là 60 ký tự, Description là 160 ký tự) phục vụ đếm số từ và thanh progress đo lường chuẩn SEO.
+    *   `SEO_CONFIG`: Khai báo hằng số `SUFFIX` (ví dụ: ` - Khoa Công nghệ & Công nghệ - TRƯỜNG Đại học Vinh` để tự động nối vào cuối tiêu đề SEO khi hiển thị) và cấu hình `LIMITS` (độ dài tối đa của Title là 60 ký tự, Description là 160 ký tự) phục vụ đếm số từ và thanh progress đo lường chuẩn SEO.
 
 #### 📄 [types/articles.types.ts](file:///Users/huynh/codes/KTCN/v2/src/features/articles/types/articles.types.ts)
 *   **Mục đích:** Khai báo toàn bộ các TypeScript interface để đảm bảo tính chặt chẽ về kiểu dữ liệu (Type-Safety) trong toàn feature.
@@ -94,10 +94,10 @@ Dưới đây là chi tiết cụ thể về các hàm, components, interfaces v
     *   **Hỗ trợ truyền thông:**
         *   `uploadMedia(file)`: Gửi file lên server để nhận về `object_key` lưu vào DB (sử dụng Header `multipart/form-data`).
     *   **Tích hợp AI Engine:**
-        *   `analyzeSeo(articleId, payload)`: Gửi bài viết đi phân tích điểm SEO (timeout: 30s).
-        *   `seoRewrite(articleId, payload)`: Yêu cầu AI viết lại nội dung tối ưu theo từ khóa chính (timeout: 60s).
-        *   `generateByIdea(payload)`: Yêu cầu AI sinh bài viết hoàn chỉnh từ dàn ý thô (timeout: 60s).
-        *   `seoSummarize(articleId, payload)`: Yêu cầu AI tóm tắt nội dung bài viết để làm tóm tắt ngắn (timeout: 30s).
+        *   `analyzeSeo(articleId, payload)`: Gửi bài viết đi phân tích điểm SEO (timeout: 130s).
+        *   `seoRewrite(articleId, payload)`: Yêu cầu AI viết lại nội dung tối ưu theo từ khóa chính (timeout: 130s).
+        *   `generateByIdea(payload)`: Yêu cầu AI sinh bài viết hoàn chỉnh từ dàn ý thô (timeout: 130s).
+        *   `seoSummarize(articleId, payload)`: Yêu cầu AI tóm tắt nội dung bài viết để làm tóm tắt ngắn (timeout: 130s).
 
 ---
 

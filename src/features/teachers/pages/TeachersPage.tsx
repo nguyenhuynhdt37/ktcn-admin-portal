@@ -9,7 +9,6 @@ import {
   AlertCircle,
   RefreshCw,
   CheckCircle2,
-  Users,
   Sparkles,
   Trash2,
   X,
@@ -32,6 +31,7 @@ import { DataTable } from '@/shared/components/DataTable'
 import { toast } from 'sonner'
 import { teacherService } from '../services/teacherService'
 import { getTeacherColumns } from '../components/teacherColumns'
+import type { StaffMoveDirection } from '../types'
 import { departmentService } from '@/features/departments/services/departmentService'
 import { positionService } from '@/features/positions/services/positionService'
 
@@ -81,15 +81,17 @@ export function TeachersPage() {
 
   // Đồng bộ search term từ ô input lên URL sau khi debounced
   useEffect(() => {
+    const trimmed = debouncedSearchQuery.trim()
+    if (trimmed === urlSearch) return
     const params = new URLSearchParams(searchParams)
-    if (debouncedSearchQuery.trim()) {
-      params.set('search', debouncedSearchQuery.trim())
+    if (trimmed) {
+      params.set('search', trimmed)
     } else {
       params.delete('search')
     }
     params.set('page', '1') // reset trang khi tìm kiếm
     setSearchParams(params)
-  }, [debouncedSearchQuery])
+  }, [debouncedSearchQuery, urlSearch, searchParams, setSearchParams])
 
   // Custom setters để đồng bộ filter lên URL
   const handleDeptFilterChange = useCallback((val: string) => {
@@ -100,6 +102,7 @@ export function TeachersPage() {
       params.delete('department_id')
     }
     params.set('page', '1')
+    setRowSelection({})
     setSearchParams(params)
   }, [searchParams, setSearchParams])
 
@@ -111,6 +114,7 @@ export function TeachersPage() {
       params.delete('position_id')
     }
     params.set('page', '1')
+    setRowSelection({})
     setSearchParams(params)
   }, [searchParams, setSearchParams])
 
@@ -122,6 +126,7 @@ export function TeachersPage() {
       params.delete('academic_title_id')
     }
     params.set('page', '1')
+    setRowSelection({})
     setSearchParams(params)
   }, [searchParams, setSearchParams])
 
@@ -133,19 +138,7 @@ export function TeachersPage() {
       params.delete('degree_id')
     }
     params.set('page', '1')
-    setSearchParams(params)
-  }, [searchParams, setSearchParams])
-
-  const handleStatusFilterChange = useCallback((val: string) => {
-    const params = new URLSearchParams(searchParams)
-    if (val === 'active') {
-      params.set('is_active', 'true')
-    } else if (val === 'inactive') {
-      params.set('is_active', 'false')
-    } else {
-      params.delete('is_active')
-    }
-    params.set('page', '1')
+    setRowSelection({})
     setSearchParams(params)
   }, [searchParams, setSearchParams])
 
@@ -159,7 +152,7 @@ export function TeachersPage() {
     desc: sortDir === 'desc',
   }], [sortBy, sortDir])
 
-  const setPagination = useCallback((value: any) => {
+  const setPagination = useCallback((value: PaginationState | ((old: PaginationState) => PaginationState)) => {
     const params = new URLSearchParams(searchParams)
     if (typeof value === 'function') {
       const next = value({ pageIndex, pageSize })
@@ -169,10 +162,11 @@ export function TeachersPage() {
       params.set('page', String(value.pageIndex + 1))
       params.set('page_size', String(value.pageSize))
     }
+    setRowSelection({})
     setSearchParams(params)
   }, [pageIndex, pageSize, searchParams, setSearchParams])
 
-  const setSorting = useCallback((value: any) => {
+  const setSorting = useCallback((value: SortingState | ((old: SortingState) => SortingState)) => {
     const params = new URLSearchParams(searchParams)
     const nextSorting = typeof value === 'function' ? value(sorting) : value
     if (nextSorting.length > 0) {
@@ -180,6 +174,7 @@ export function TeachersPage() {
       params.set('sort_dir', nextSorting[0].desc ? 'desc' : 'asc')
       params.set('page', '1')
     }
+    setRowSelection({})
     setSearchParams(params)
   }, [sorting, searchParams, setSearchParams])
 
@@ -247,7 +242,7 @@ export function TeachersPage() {
   const toggleStatusMutation = useMutation({
     mutationFn: ({ id, is_active }: { id: string; is_active: boolean }) =>
       teacherService.updateStatus(id, { is_active }),
-    onSuccess: (data) => {
+    onSuccess: () => {
       toast.success(`Đã cập nhật trạng thái hồ sơ của giảng viên`)
       queryClient.invalidateQueries({ queryKey: ['teachers'] })
       queryClient.invalidateQueries({ queryKey: ['teachers-stats'] })
@@ -255,6 +250,21 @@ export function TeachersPage() {
     // eslint-disable-next-line @typescript-eslint/no-explicit-any
     onError: (err: any) => {
       const msg = err?.response?.data?.error?.message || 'Không thể cập nhật trạng thái giảng viên.'
+      toast.error(msg)
+    },
+  })
+
+  // 5b. Mutation: Đổi vị trí hiển thị trong đơn vị
+  const moveMutation = useMutation({
+    mutationFn: ({ id, direction }: { id: string; direction: StaffMoveDirection }) =>
+      teacherService.move(id, direction),
+    onSuccess: () => {
+      toast.success('Đã cập nhật vị trí hiển thị')
+      queryClient.invalidateQueries({ queryKey: ['teachers'] })
+    },
+    // eslint-disable-next-line @typescript-eslint/no-explicit-any
+    onError: (err: any) => {
+      const msg = err?.response?.data?.error?.message || 'Không thể đổi vị trí hiển thị. Vui lòng thử lại.'
       toast.error(msg)
     },
   })
@@ -311,12 +321,13 @@ export function TeachersPage() {
 
   // Handlers
   const handleEditClick = useCallback((id: string) => {
-    navigate(`/teachers/${id}/edit`)
-  }, [navigate])
+    // Gửi kèm bộ lọc đang xem để form quay về đúng danh sách này sau khi lưu
+    navigate(`/teachers/${id}/edit`, { state: { listSearch: searchParams.toString() } })
+  }, [navigate, searchParams])
 
   const handleAddClick = useCallback(() => {
-    navigate('/teachers/create')
-  }, [navigate])
+    navigate('/teachers/create', { state: { listSearch: searchParams.toString() } })
+  }, [navigate, searchParams])
 
   const handleViewClick = useCallback((slug: string) => {
     navigate(`/teachers/${slug}`)
@@ -360,13 +371,36 @@ export function TeachersPage() {
     ]
   }, [positions])
 
+  const { mutate: moveStaff, isPending: isMoving } = moveMutation
+  const handleMove = useCallback((id: string, direction: StaffMoveDirection) => {
+    moveStaff({ id, direction })
+  }, [moveStaff])
+
+  // Lên/xuống chỉ có nghĩa khi bảng đang hiện đầy đủ một đơn vị theo đúng thứ tự hiển thị
+  const canReorder =
+    sortBy === 'sort_order' &&
+    sortDir === 'asc' &&
+    !debouncedSearchQuery.trim() &&
+    activeDeptId !== '' &&
+    activeDeptId !== 'all' &&
+    selectedPosId === 'all' &&
+    selectedTitle === 'all' &&
+    selectedDegree === 'all' &&
+    selectedStatus === 'all'
+
   // Columns definition
   const columns = useMemo(() => getTeacherColumns({
     onEdit: handleEditClick,
     onDelete: handleDelete,
     onToggleStatus: handleToggleStatus,
     onView: handleViewClick,
-  }), [handleEditClick, handleDelete, handleToggleStatus, handleViewClick])
+    onMove: handleMove,
+    canReorder,
+    isMoving,
+    isFirstPage: pageIndex === 0,
+    isLastPage: pageIndex + 1 >= (staffData.total_pages || 1),
+    rowCount: staffData.items.length,
+  }), [handleEditClick, handleDelete, handleToggleStatus, handleViewClick, handleMove, canReorder, isMoving, pageIndex, staffData.total_pages, staffData.items.length])
 
   return (
     <div className="space-y-6">

@@ -36,6 +36,7 @@ interface DataTableProps<TData, TValue> {
   onSortingChange?: (sorting: SortingState) => void
   rowSelection?: RowSelectionState
   onRowSelectionChange?: OnChangeFn<RowSelectionState>
+  canSelectRow?: (row: TData) => boolean
   onPageSizeChange?: (pageSize: number) => void
 }
 
@@ -53,6 +54,7 @@ export function DataTable<TData, TValue>({
   onSortingChange,
   rowSelection,
   onRowSelectionChange,
+  canSelectRow,
   onPageSizeChange,
 }: DataTableProps<TData, TValue>) {
   const [internalSorting, setInternalSorting] = useState<SortingState>([])
@@ -62,17 +64,24 @@ export function DataTable<TData, TValue>({
   const isServerSort = sorting !== undefined && onSortingChange !== undefined
 
   const currentSorting = isServerSort ? sorting : internalSorting
-  const handleSortingChange = isServerSort ? onSortingChange : setInternalSorting
+  const handleSortingChange: OnChangeFn<SortingState> = (updaterOrValue) => {
+    if (isServerSort) {
+      const next = typeof updaterOrValue === 'function' ? updaterOrValue(currentSorting) : updaterOrValue
+      onSortingChange(next)
+    } else {
+      setInternalSorting(updaterOrValue)
+    }
+  }
 
   const table = useReactTable({
     data,
     columns,
     getCoreRowModel: getCoreRowModel(),
     getPaginationRowModel: isServerSide ? undefined : getPaginationRowModel(),
-    onSortingChange: handleSortingChange as any,
+    onSortingChange: handleSortingChange,
     getSortedRowModel: isServerSort ? undefined : getSortedRowModel(),
     onRowSelectionChange,
-    enableRowSelection: true,
+    enableRowSelection: canSelectRow ? (row) => canSelectRow(row.original) : true,
     state: {
       sorting: currentSorting,
       ...(rowSelection !== undefined && { rowSelection }),

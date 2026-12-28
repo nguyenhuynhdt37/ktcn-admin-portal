@@ -8,6 +8,7 @@ import {
   Plus,
   ArrowUpDown,
   User,
+  Building2,
 } from 'lucide-react'
 import type { ColumnDef } from '@tanstack/react-table'
 
@@ -30,37 +31,84 @@ import {
   SelectValue,
 } from '@/shared/components/ui/select'
 import { DataTable } from '@/shared/components/DataTable'
+import { ConfirmDialog } from '@/shared/components/ConfirmDialog'
 
-import { useAuthStore } from '@/stores/authStore'
+import {
+  ROLE_LABELS,
+  isAdminUser,
+  isSuperAdmin,
+  useAuthStore,
+  type UserRole,
+} from '@/stores/authStore'
 import { usersService } from '../services/usersService'
-import type { UserData, RoleData } from '../types/users.types'
+import { getMediaUrl } from '@/features/articles/utils/media'
+import type { UserData } from '../types/users.types'
+
+function resolveRowRole(user: UserData): UserRole {
+  if (
+    user.role === 'super_admin' ||
+    user.role === 'admin' ||
+    user.role === 'faculty_admin' ||
+    user.role === 'collaborator'
+  ) {
+    return user.role
+  }
+  const roleCodes = (user.roles || []).map((r) => (typeof r === 'string' ? r : r.code))
+  if (user.username === 'superadmin' || roleCodes.includes('super_admin')) return 'super_admin'
+  if (user.is_admin || roleCodes.includes('admin')) return 'admin'
+  if (roleCodes.includes('faculty_admin')) return 'faculty_admin'
+  return 'collaborator'
+}
+
+function getRoleBadgeClass(role: UserRole): string {
+  switch (role) {
+    case 'super_admin':
+      return 'bg-purple-500/15 text-purple-700 border-purple-500/30 dark:text-purple-300'
+    case 'admin':
+      return 'bg-primary/10 text-primary border-primary/25'
+    case 'faculty_admin':
+      return 'bg-sky-500/15 text-sky-700 border-sky-500/30 dark:text-sky-300'
+    default:
+      return 'bg-muted text-muted-foreground border-border'
+  }
+}
 
 export function UsersPage() {
   const navigate = useNavigate()
   const queryClient = useQueryClient()
   const { user: currentUser } = useAuthStore()
   const [searchParams, setSearchParams] = useSearchParams()
+  const [confirmUserAction, setConfirmUserAction] = useState<{
+    type: 'delete' | 'restore'
+    id: string
+    fullName: string
+  } | null>(null)
 
-  const isAdmin = !!currentUser?.is_admin || !!currentUser?.roles?.includes('super_admin')
-  const isCallerSuperAdmin = currentUser?.roles?.includes('super_admin') || false
+  const isAdmin = isAdminUser(currentUser)
+  const isCallerSuperAdmin = isSuperAdmin(currentUser)
 
-  // Permissions check
   const canView = isAdmin
   const canCreate = isAdmin
   const canUpdate = isAdmin
   const canDelete = isAdmin
 
-  // Query Params from URL
-  const page = Math.max(0, parseInt(searchParams.get('page') || '1') - 1)
+  const parsedPage = Number.parseInt(searchParams.get('page') || '1', 10)
+  const page = Number.isFinite(parsedPage) && parsedPage > 0 ? parsedPage - 1 : 0
   const pageSize = 10
-  const roleFilter = searchParams.get('role_code') || 'all'
+  const roleFilter = searchParams.get('role') || searchParams.get('role_code') || 'all'
   const isDeletedFilter = searchParams.get('is_deleted') === 'true'
-  const statusFilter = isDeletedFilter ? 'deleted' : (searchParams.get('is_active') === 'true' ? 'active' : (searchParams.get('is_active') === 'false' ? 'inactive' : 'all'))
+  const statusFilter = isDeletedFilter
+    ? 'deleted'
+    : searchParams.get('is_active') === 'true'
+      ? 'active'
+      : searchParams.get('is_active') === 'false'
+        ? 'inactive'
+        : 'all'
 
-  const [search, setSearch] = useState(searchParams.get('search') || '')
+  const urlSearch = searchParams.get('search') || ''
+  const [search, setSearch] = useState(urlSearch)
   const [debouncedSearch, setDebouncedSearch] = useState(search)
 
-  // Debounce search input
   useEffect(() => {
     const timer = setTimeout(() => {
       setDebouncedSearch(search)
@@ -68,24 +116,26 @@ export function UsersPage() {
     return () => clearTimeout(timer)
   }, [search])
 
-  // Sync search input with URL search params
   useEffect(() => {
+    const trimmed = debouncedSearch.trim()
+    if (trimmed === urlSearch) return
     const params = new URLSearchParams(searchParams)
-    if (debouncedSearch.trim()) {
-      params.set('search', debouncedSearch.trim())
+    if (trimmed) {
+      params.set('search', trimmed)
     } else {
       params.delete('search')
     }
-    params.set('page', '1') // reset trang khi tìm kiếm
+    params.set('page', '1')
     setSearchParams(params)
-  }, [debouncedSearch])
+  }, [debouncedSearch, urlSearch, searchParams, setSearchParams])
 
   const handleRoleFilterChange = (val: string) => {
     const params = new URLSearchParams(searchParams)
+    params.delete('role_code')
     if (val !== 'all') {
-      params.set('role_code', val)
+      params.set('role', val)
     } else {
-      params.delete('role_code')
+      params.delete('role')
     }
     params.set('page', '1')
     setSearchParams(params)
@@ -120,11 +170,11 @@ export function UsersPage() {
     queryKey: ['users', debouncedSearch, roleFilter, statusFilter, page, isDeletedFilter],
     queryFn: async () => {
       const params: Record<string, string> = {
-        page: String(page + 1), // API expects 1-indexed page
+        page: String(page + 1),
         page_size: String(pageSize),
       }
       if (debouncedSearch) params.search = debouncedSearch
-      if (roleFilter !== 'all') params.role_code = roleFilter
+      if (roleFilter !== 'all') params.role = roleFilter
       if (isDeletedFilter) {
         params.is_deleted = 'true'
       } else if (statusFilter !== 'all') {
@@ -136,35 +186,41 @@ export function UsersPage() {
     enabled: canView,
   })
 
-  // Delete User Mutation
   const deleteMutation = useMutation({
     mutationFn: usersService.delete,
     onSuccess: () => {
-      toast.success('Tài khoản đã được xóa mềm. Bạn có thể chuyển sang bộ lọc "Đã xóa" để khôi phục.')
+      toast.success(
+        'Tài khoản đã được xóa mềm. Bạn có thể chuyển sang bộ lọc "Đã xóa" để khôi phục.'
+      )
       queryClient.invalidateQueries({ queryKey: ['users'] })
     },
-    onError: (err: any) => {
-      const errorData = err?.response?.data?.error
+    onError: (err: unknown) => {
+      const errorObj = err as { response?: { data?: { error?: { code?: string; message?: string } } } }
+      const errorData = errorObj?.response?.data?.error
       const code = errorData?.code
       if (code === 'SELF_DELETION_DENIED') {
-        toast.error('Không thể thực hiện: Bạn không thể tự xóa chính tài khoản đang đăng nhập của mình.')
+        toast.error(
+          'Không thể thực hiện: Bạn không thể tự xóa chính tài khoản đang đăng nhập của mình.'
+        )
       } else if (code === 'SUPERADMIN_DELETION_DENIED') {
-        toast.error('Lỗi bảo mật: Không thể xóa tài khoản của người quản trị tối cao (Super Admin).')
+        toast.error(
+          'Lỗi bảo mật: Không thể xóa tài khoản của người quản trị tối cao (Super Admin).'
+        )
       } else {
         toast.error(errorData?.message || 'Không thể xóa thành viên')
       }
     },
   })
 
-  // Restore User Mutation
   const restoreMutation = useMutation({
     mutationFn: usersService.restore,
     onSuccess: () => {
       toast.success('Khôi phục tài khoản thành công!')
       queryClient.invalidateQueries({ queryKey: ['users'] })
     },
-    onError: (err: any) => {
-      const errorData = err?.response?.data?.error
+    onError: (err: unknown) => {
+      const errorObj = err as { response?: { data?: { error?: { message?: string } } } }
+      const errorData = errorObj?.response?.data?.error
       toast.error(errorData?.message || 'Không thể khôi phục tài khoản')
     },
   })
@@ -173,7 +229,9 @@ export function UsersPage() {
     return (
       <div className="flex h-[50vh] flex-col items-center justify-center space-y-2">
         <h3 className="text-xl font-semibold text-destructive">Truy cập bị từ chối</h3>
-        <p className="text-muted-foreground">Bạn không có quyền truy cập chức năng Quản lý thành viên.</p>
+        <p className="text-muted-foreground">
+          Bạn không có quyền truy cập chức năng Quản lý thành viên.
+        </p>
       </div>
     )
   }
@@ -182,22 +240,20 @@ export function UsersPage() {
     {
       accessorKey: 'username',
       header: 'Tên đăng nhập',
-      cell: ({ row }) => <span className="font-medium">{row.getValue('username')}</span>
+      cell: ({ row }) => <span className="font-medium">{row.getValue('username')}</span>,
     },
     {
       accessorKey: 'full_name',
-      header: ({ column }) => {
-        return (
-          <Button
-            variant="ghost"
-            onClick={() => column.toggleSorting(column.getIsSorted() === 'asc')}
-            className="-ml-4 cursor-pointer"
-          >
-            Họ tên
-            <ArrowUpDown className="ml-2 h-4 w-4" />
-          </Button>
-        )
-      },
+      header: ({ column }) => (
+        <Button
+          variant="ghost"
+          onClick={() => column.toggleSorting(column.getIsSorted() === 'asc')}
+          className="-ml-4 cursor-pointer"
+        >
+          Họ tên
+          <ArrowUpDown className="ml-2 h-4 w-4" />
+        </Button>
+      ),
       cell: ({ row }) => {
         const user = row.original
         return (
@@ -205,7 +261,7 @@ export function UsersPage() {
             <div className="relative flex h-8 w-8 shrink-0 overflow-hidden rounded-full border bg-muted items-center justify-center">
               {user.avatar_url ? (
                 <img
-                  src={user.avatar_url}
+                  src={getMediaUrl(user.avatar_url)}
                   alt={user.full_name}
                   className="aspect-square h-full w-full object-cover"
                 />
@@ -216,24 +272,31 @@ export function UsersPage() {
             <span className="font-medium text-foreground">{user.full_name}</span>
           </div>
         )
-      }
+      },
     },
     {
       accessorKey: 'email',
       header: 'Email',
     },
     {
-      accessorKey: 'roles',
-      header: 'Vai trò',
+      id: 'role_and_department',
+      header: 'Vai trò & Đơn vị',
       cell: ({ row }) => {
-        const roles = (row.getValue('roles') || []) as RoleData[]
+        const user = row.original
+        const role = resolveRowRole(user)
         return (
-          <div className="flex flex-wrap gap-1">
-            {roles.map((role) => (
-              <Badge key={role.id} variant="secondary" className="text-xs font-normal">
-                {role.name}
-              </Badge>
-            ))}
+          <div className="flex flex-col items-start gap-1">
+            <Badge variant="outline" className={`text-xs font-medium ${getRoleBadgeClass(role)}`}>
+              {ROLE_LABELS[role]}
+            </Badge>
+            {user.department_name && (
+              <span className="inline-flex items-center gap-1 text-[11px] text-muted-foreground max-w-[220px] truncate">
+                <Building2 className="h-3 w-3 shrink-0 text-primary/70" />
+                <span className="truncate" title={user.department_name}>
+                  {user.department_name}
+                </span>
+              </span>
+            )}
           </div>
         )
       },
@@ -245,7 +308,10 @@ export function UsersPage() {
         const isActive = row.getValue('is_active') as boolean
         if (isDeletedFilter) {
           return (
-            <Badge variant="outline" className="bg-red-50 text-red-700 border-red-200 dark:bg-red-950/20 dark:text-red-400 dark:border-red-900/30 font-medium">
+            <Badge
+              variant="outline"
+              className="bg-red-50 text-red-700 border-red-200 dark:bg-red-950/20 dark:text-red-400 dark:border-red-900/30 font-medium"
+            >
               Đã xóa
             </Badge>
           )
@@ -260,16 +326,13 @@ export function UsersPage() {
     {
       accessorKey: 'created_at',
       header: 'Ngày tạo',
-      cell: ({ row }) => {
-        return dayjs(row.getValue('created_at')).format('DD/MM/YYYY')
-      },
+      cell: ({ row }) => dayjs(row.getValue('created_at')).format('DD/MM/YYYY'),
     },
     {
       id: 'actions',
       cell: ({ row }) => {
         const user = row.original
-
-        const isTargetSuperAdmin = user.roles?.some((r) => r.code === 'super_admin') || false
+        const isTargetSuperAdmin = resolveRowRole(user) === 'super_admin'
         const canModify = !isTargetSuperAdmin || isCallerSuperAdmin
 
         return (
@@ -282,27 +345,35 @@ export function UsersPage() {
             </DropdownMenuTrigger>
             <DropdownMenuContent align="end">
               <DropdownMenuLabel>Hành động</DropdownMenuLabel>
-              <DropdownMenuItem className="cursor-pointer" onClick={() => navigator.clipboard.writeText(user.id)}>
+              <DropdownMenuItem
+                className="cursor-pointer"
+                onClick={() => navigator.clipboard.writeText(user.id)}
+              >
                 Sao chép ID
               </DropdownMenuItem>
-              {isDeletedFilter ? (
+              {isDeletedFilter ? canModify && (
                 <>
                   <DropdownMenuSeparator />
                   <DropdownMenuItem
                     className="cursor-pointer text-emerald-600 focus:text-emerald-700 focus:bg-emerald-50 dark:focus:bg-emerald-950/20"
-                    onClick={() => {
-                      if (confirm(`Bạn có chắc chắn muốn khôi phục thành viên "${user.full_name}"?`)) {
-                        restoreMutation.mutate(user.id)
-                      }
-                    }}
+                    onClick={() =>
+                      setConfirmUserAction({
+                        type: 'restore',
+                        id: user.id,
+                        fullName: user.full_name,
+                      })
+                    }
                   >
                     Khôi phục tài khoản
                   </DropdownMenuItem>
                 </>
               ) : (
                 <>
-                  {(isAdmin || user.id === currentUser?.id) && (
-                    <DropdownMenuItem className="cursor-pointer" onClick={() => navigate(`/users/${user.id}/activity`)}>
+                  {canModify && (isAdmin || user.id === currentUser?.id) && (
+                    <DropdownMenuItem
+                      className="cursor-pointer"
+                      onClick={() => navigate(`/users/${user.id}/activity`)}
+                    >
                       Xem hoạt động
                     </DropdownMenuItem>
                   )}
@@ -319,11 +390,13 @@ export function UsersPage() {
                       <DropdownMenuSeparator />
                       <DropdownMenuItem
                         className="cursor-pointer text-destructive focus:bg-destructive/10"
-                        onClick={() => {
-                          if (confirm(`Bạn có chắc chắn muốn xóa thành viên "${user.full_name}"?`)) {
-                            deleteMutation.mutate(user.id)
-                          }
-                        }}
+                        onClick={() =>
+                          setConfirmUserAction({
+                            type: 'delete',
+                            id: user.id,
+                            fullName: user.full_name,
+                          })
+                        }
                       >
                         Xóa thành viên
                       </DropdownMenuItem>
@@ -343,13 +416,12 @@ export function UsersPage() {
       <div className="flex flex-col md:flex-row md:items-center justify-between gap-4">
         <div>
           <h2 className="text-3xl font-bold tracking-tight">Thành viên</h2>
-          <p className="text-muted-foreground">Quản lý danh sách thành viên trong hệ thống.</p>
+          <p className="text-muted-foreground">
+            Quản lý tài khoản Quản trị viên, Tài khoản Khoa và Cộng tác viên.
+          </p>
         </div>
         {canCreate && (
-          <Button
-            className="cursor-pointer gap-1.5"
-            onClick={() => navigate('/users/create')}
-          >
+          <Button className="cursor-pointer gap-1.5" onClick={() => navigate('/users/create')}>
             <Plus className="h-4 w-4" />
             Thêm thành viên
           </Button>
@@ -364,25 +436,19 @@ export function UsersPage() {
             onChange={(e) => setSearch(e.target.value)}
             className="max-w-xs"
           />
-          <Select
-            value={roleFilter}
-            onValueChange={handleRoleFilterChange}
-          >
-            <SelectTrigger className="w-[180px]">
+          <Select value={roleFilter} onValueChange={handleRoleFilterChange}>
+            <SelectTrigger className="w-[200px]">
               <SelectValue placeholder="Chọn vai trò" />
             </SelectTrigger>
             <SelectContent>
               <SelectItem value="all">Tất cả vai trò</SelectItem>
               <SelectItem value="super_admin">Super Admin</SelectItem>
-              <SelectItem value="admin">Quản trị viên (Admin)</SelectItem>
-              <SelectItem value="editor">Biên tập viên (Editor)</SelectItem>
-              <SelectItem value="author">Tác giả (Author)</SelectItem>
+              <SelectItem value="admin">Quản trị viên</SelectItem>
+              <SelectItem value="faculty_admin">Tài khoản Khoa</SelectItem>
+              <SelectItem value="collaborator">Cộng tác viên</SelectItem>
             </SelectContent>
           </Select>
-          <Select
-            value={statusFilter}
-            onValueChange={handleStatusFilterChange}
-          >
+          <Select value={statusFilter} onValueChange={handleStatusFilterChange}>
             <SelectTrigger className="w-[180px]">
               <SelectValue placeholder="Trạng thái" />
             </SelectTrigger>
@@ -399,7 +465,9 @@ export function UsersPage() {
       {isLoading ? (
         <div className="flex h-[35vh] flex-col items-center justify-center space-y-4">
           <div className="h-8 w-8 animate-spin rounded-full border-4 border-primary border-t-transparent" />
-          <p className="text-sm text-muted-foreground animate-pulse">Đang tải danh sách thành viên...</p>
+          <p className="text-sm text-muted-foreground animate-pulse">
+            Đang tải danh sách thành viên...
+          </p>
         </div>
       ) : (
         <DataTable
@@ -412,6 +480,35 @@ export function UsersPage() {
           onPageChange={handlePageChange}
         />
       )}
+
+      <ConfirmDialog
+        open={!!confirmUserAction}
+        onOpenChange={(open) => !open && setConfirmUserAction(null)}
+        title={
+          confirmUserAction?.type === 'delete'
+            ? 'Xác nhận xóa thành viên'
+            : 'Xác nhận khôi phục thành viên'
+        }
+        description={
+          confirmUserAction
+            ? confirmUserAction.type === 'delete'
+              ? `Bạn có chắc chắn muốn xóa thành viên "${confirmUserAction.fullName}"?`
+              : `Bạn có chắc chắn muốn khôi phục thành viên "${confirmUserAction.fullName}"?`
+            : ''
+        }
+        confirmText={confirmUserAction?.type === 'delete' ? 'Xóa' : 'Khôi phục'}
+        variant={confirmUserAction?.type === 'delete' ? 'destructive' : 'default'}
+        onConfirm={() => {
+          if (confirmUserAction) {
+            if (confirmUserAction.type === 'delete') {
+              deleteMutation.mutate(confirmUserAction.id)
+            } else {
+              restoreMutation.mutate(confirmUserAction.id)
+            }
+            setConfirmUserAction(null)
+          }
+        }}
+      />
     </div>
   )
 }

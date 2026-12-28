@@ -1,9 +1,10 @@
-import { useState, useRef, useMemo } from 'react'
+/* eslint-disable @typescript-eslint/no-explicit-any */
+import { useState, useRef, useMemo, useEffect } from 'react'
 import { useForm } from 'react-hook-form'
 import { zodResolver } from '@hookform/resolvers/zod'
 import { z } from 'zod'
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query'
-import { useNavigate } from 'react-router'
+import { useLocation, useNavigate } from 'react-router'
 import {
   Form,
   FormControl,
@@ -32,8 +33,10 @@ import { teacherService } from '../services/teacherService'
 import { departmentService } from '@/features/departments/services/departmentService'
 import { positionService } from '@/features/positions/services/positionService'
 import { getMediaUrl } from '@/features/articles/utils/media'
+import { isValidWebsiteUrl, validateImageFile } from '@/shared/utils/security'
 import { httpClient } from '@/services/http/client'
 import { ConfirmDialog } from '@/shared/components/ConfirmDialog'
+import { isFacultyAdmin, useAuthStore } from '@/stores/authStore'
 import { cn } from '@/lib/utils'
 
 // 1. Zod Schema
@@ -51,9 +54,9 @@ const teacherFormSchema = z.object({
     .trim()
     .min(1, { message: 'Họ và tên là bắt buộc' })
     .max(150, { message: 'Họ và tên không vượt quá 150 ký tự' }),
+  // Không bắt buộc: hồ sơ nhập hàng loạt chưa có tên tiếng Anh vẫn phải sửa và lưu được.
   english_name: z.string()
     .trim()
-    .min(1, { message: 'Tên tiếng Anh là bắt buộc' })
     .max(150, { message: 'Tên tiếng Anh không vượt quá 150 ký tự' }),
   avatar_object_key: z.string().min(1, { message: 'Vui lòng tải lên ảnh đại diện' }),
   email: z.string()
@@ -73,7 +76,7 @@ const teacherFormSchema = z.object({
     .trim()
     .max(255, { message: 'Địa chỉ website cá nhân không vượt quá 255 ký tự' })
     .refine(
-      (val) => !val || /^(https?:\/\/)?([\da-z.-]+)\.([a-z.]{2,6})([/\w .-]*)*\/?$/.test(val),
+      (val) => !val || isValidWebsiteUrl(val),
       { message: 'Đường dẫn website không đúng định dạng' }
     )
     .nullable()
@@ -85,9 +88,10 @@ const teacherFormSchema = z.object({
     .nullable()
     .optional()
     .or(z.literal('')),
+  // Trên form là vị trí tính từ 1 (1 = đứng đầu đơn vị); backend lưu từ 0.
   sort_order: z.preprocess(
-    (val) => (val === '' ? 0 : Number(val)),
-    z.number().min(0, { message: 'Thứ tự sắp xếp phải lớn hơn hoặc bằng 0' })
+    (val) => (val === '' ? 1 : Number(val)),
+    z.number().int({ message: 'Vị trí hiển thị phải là số nguyên' }).min(1, { message: 'Vị trí hiển thị phải từ 1 trở lên' })
   ),
   is_active: z.boolean().default(true),
   translations: z.object({
@@ -118,7 +122,7 @@ function mapBackendToForm(detail: any): TeacherFormValues {
     phone: detail.phone || '',
     website: detail.website || '',
     office: detail.office || '',
-    sort_order: detail.sort_order || 0,
+    sort_order: (detail.sort_order || 0) + 1,
     is_active: detail.is_active !== undefined ? detail.is_active : true,
     translations: {
       vi: {
@@ -147,7 +151,7 @@ function getCreateDefaultValues(): TeacherFormValues {
     phone: '',
     website: '',
     office: '',
-    sort_order: 0,
+    sort_order: 1,
     is_active: true,
     translations: {
       vi: { biography: '', research_interests: '' },
@@ -159,12 +163,20 @@ function getCreateDefaultValues(): TeacherFormValues {
 // Component Container: Load dependencies, load detail, mapping dữ liệu và quản lý trạng thái loading chung
 export function TeacherForm({ teacherId }: TeacherFormProps) {
   const isEditMode = !!teacherId
+  const user = useAuthStore((s) => s.user)
+  const isFaculty = isFacultyAdmin(user)
 
   // 1. Fetch chi tiết giảng viên nếu ở chế độ Edit
-  const { data: teacherDetail, isLoading: isLoadingDetail } = useQuery({
+  // Form chỉ nạp giá trị một lần lúc mở, nên phải chờ dữ liệu mới nhất: vị trí hiển thị
+  // của người này có thể đã đổi khi người khác trong đơn vị được sắp xếp lại.
+  const { data: teacherDetail, isFetching: isLoadingDetail } = useQuery({
     queryKey: ['teachers', teacherId],
     queryFn: () => teacherService.getDetail(teacherId!),
     enabled: isEditMode,
+    staleTime: 0,
+    gcTime: 0,
+    refetchOnWindowFocus: false,
+    refetchOnReconnect: false,
   })
 
   // 2. Fetch danh sách bộ môn
@@ -279,14 +291,21 @@ export function TeacherForm({ teacherId }: TeacherFormProps) {
   }
 
   // Thực hiện mapping tập trung Backend -> Form
+  const defaultDepartmentId =
+    isFaculty && user?.department_id && departments.some((d) => d.id === user.department_id)
+      ? user.department_id
+      : isFaculty && departments.length === 1
+        ? departments[0].id
+        : ''
   const initialValues = isEditMode && teacherDetail
     ? mapBackendToForm(teacherDetail)
-    : getCreateDefaultValues()
+    : { ...getCreateDefaultValues(), department_id: defaultDepartmentId }
 
   return (
     <TeacherFormInner
       initialValues={initialValues}
       departments={departments}
+      lockDepartment={isFaculty && departments.length === 1}
       positions={positions}
       academicTitles={academicTitles}
       degrees={degrees}
@@ -298,6 +317,7 @@ export function TeacherForm({ teacherId }: TeacherFormProps) {
 interface TeacherFormInnerProps {
   initialValues: TeacherFormValues
   departments: any[]
+  lockDepartment?: boolean
   positions: any[]
   academicTitles: any[]
   degrees: any[]
@@ -312,13 +332,13 @@ function mapFormToPayload(values: TeacherFormValues) {
     academic_title_id: values.academic_title_id || null,
     degree_id: values.degree_id || null,
     full_name: values.full_name.trim(),
-    english_name: values.english_name.trim(),
+    english_name: values.english_name.trim() || null,
     avatar_object_key: values.avatar_object_key,
     email: values.email ? values.email.trim() : null,
     phone: values.phone ? values.phone.trim() : null,
     website: values.website ? values.website.trim() : null,
     office: values.office ? values.office.trim() : null,
-    sort_order: values.sort_order,
+    sort_order: values.sort_order - 1,
     is_active: values.is_active,
     translations: {
       vi: {
@@ -337,6 +357,7 @@ function mapFormToPayload(values: TeacherFormValues) {
 function TeacherFormInner({
   initialValues,
   departments,
+  lockDepartment = false,
   positions,
   academicTitles,
   degrees,
@@ -344,10 +365,32 @@ function TeacherFormInner({
 }: TeacherFormInnerProps) {
   const queryClient = useQueryClient()
   const navigate = useNavigate()
+  const location = useLocation()
+
+  // Quay về đúng danh sách đang xem trước đó (giữ bộ lọc, trang, sắp xếp). Nếu mở form
+  // bằng đường dẫn trực tiếp thì về danh sách của đơn vị mà hồ sơ này thuộc về.
+  const backToList = (departmentId?: string | null) => {
+    const listSearch = (location.state as { listSearch?: string } | null)?.listSearch
+    if (listSearch) {
+      navigate(`/teachers?${listSearch}`)
+    } else if (departmentId) {
+      navigate(`/teachers?department_id=${encodeURIComponent(departmentId)}`)
+    } else {
+      navigate('/teachers')
+    }
+  }
+
   const fileInputRef = useRef<HTMLInputElement>(null)
   
   const [avatarUploading, setAvatarUploading] = useState(false)
   const [localAvatarUrl, setLocalAvatarUrl] = useState<string | null>(null)
+  const localAvatarUrlRef = useRef<string | null>(null)
+
+  useEffect(() => {
+    return () => {
+      if (localAvatarUrlRef.current) URL.revokeObjectURL(localAvatarUrlRef.current)
+    }
+  }, [])
   const [activeTab, setActiveTab] = useState<'vi' | 'en'>('vi')
   
   // Trạng thái loading cho các nút dịch tự động riêng lẻ
@@ -492,13 +535,12 @@ function TeacherFormInner({
         return teacherService.create(payload)
       }
     },
-    onSuccess: () => {
+    onSuccess: (saved) => {
       toast.success(isEditMode ? 'Cập nhật hồ sơ giảng viên thành công!' : 'Thêm hồ sơ giảng viên mới thành công!')
       queryClient.invalidateQueries({ queryKey: ['teachers'] })
       queryClient.invalidateQueries({ queryKey: ['teachers-stats'] })
-      navigate('/teachers')
+      backToList(saved?.department_id)
     },
-    // eslint-disable-next-line @typescript-eslint/no-explicit-any
     onError: (err: any) => {
       const errorData = err?.response?.data?.error || err?.response?.data
       toast.error(errorData?.message || 'Không thể lưu hồ sơ giảng viên. Vui lòng thử lại.')
@@ -509,8 +551,17 @@ function TeacherFormInner({
     const file = e.target.files?.[0]
     if (!file) return
 
+    const fileError = validateImageFile(file, { maxSizeMb: 5 })
+    if (fileError) {
+      toast.error(fileError)
+      e.target.value = ''
+      return
+    }
+
     setAvatarUploading(true)
+    if (localAvatarUrlRef.current) URL.revokeObjectURL(localAvatarUrlRef.current)
     const localUrl = URL.createObjectURL(file)
+    localAvatarUrlRef.current = localUrl
     setLocalAvatarUrl(localUrl)
 
     try {
@@ -520,14 +571,21 @@ function TeacherFormInner({
       toast.success('Tải ảnh đại diện lên thành công!')
     } catch (err: any) {
       toast.error(err?.response?.data?.error?.message || 'Không thể tải ảnh lên.')
+      URL.revokeObjectURL(localUrl)
+      if (localAvatarUrlRef.current === localUrl) localAvatarUrlRef.current = null
       setLocalAvatarUrl(null)
     } finally {
       setAvatarUploading(false)
+      e.target.value = ''
     }
   }
 
   const handleRemoveAvatar = () => {
     form.setValue('avatar_object_key', '')
+    if (localAvatarUrlRef.current) {
+      URL.revokeObjectURL(localAvatarUrlRef.current)
+      localAvatarUrlRef.current = null
+    }
     setLocalAvatarUrl(null)
     if (fileInputRef.current) fileInputRef.current.value = ''
   }
@@ -536,13 +594,28 @@ function TeacherFormInner({
     saveMutation.mutate(data)
   }
 
+  // Lỗi có thể nằm ở phần form đang khuất màn hình, nên phải báo rõ là chưa lưu và vì sao.
+  const onInvalid = (errors: unknown) => {
+    const firstMessage = (node: unknown): string | null => {
+      if (!node || typeof node !== 'object') return null
+      const message = (node as { message?: unknown }).message
+      if (typeof message === 'string' && message) return message
+      for (const child of Object.values(node)) {
+        const found = firstMessage(child)
+        if (found) return found
+      }
+      return null
+    }
+    toast.error(`Chưa lưu được hồ sơ: ${firstMessage(errors) || 'vui lòng kiểm tra lại các trường báo đỏ.'}`)
+  }
+
   return (
     <div className="space-y-6 max-w-6xl mx-auto text-left">
       {/* Action Header */}
       <div className="flex items-center justify-between border-b pb-4">
         <div className="flex items-center gap-2">
           <Button
-            onClick={() => navigate('/teachers')}
+            onClick={() => backToList(initialValues.department_id)}
             variant="ghost"
             size="icon"
             className="h-9 w-9 rounded-full cursor-pointer hover:bg-muted"
@@ -560,7 +633,7 @@ function TeacherFormInner({
           </div>
         </div>
         <Button
-          onClick={form.handleSubmit(onSubmit)}
+          onClick={form.handleSubmit(onSubmit, onInvalid)}
           disabled={saveMutation.isPending}
           className="cursor-pointer text-xs h-9 font-semibold gap-1.5 shadow-sm"
         >
@@ -574,7 +647,7 @@ function TeacherFormInner({
       </div>
 
       <Form {...form}>
-        <form onSubmit={form.handleSubmit(onSubmit)} className="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
+        <form onSubmit={form.handleSubmit(onSubmit, onInvalid)} className="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
           
           {/* Left Column: Basic & i18n details (8/12) */}
           <div className="lg:col-span-8 space-y-6">
@@ -609,7 +682,7 @@ function TeacherFormInner({
                     render={({ field }) => (
                       <FormItem>
                         <div className="flex items-center justify-between">
-                          <FormLabel className="text-xs font-semibold">Tên tiếng Anh (Không dấu) <span className="text-destructive">*</span></FormLabel>
+                          <FormLabel className="text-xs font-semibold">Tên tiếng Anh (Không dấu)</FormLabel>
                           <Button
                             type="button"
                             variant="ghost"
@@ -638,7 +711,7 @@ function TeacherFormInner({
                     render={({ field }) => (
                       <FormItem>
                         <FormLabel className="text-xs font-semibold">Bộ môn <span className="text-destructive">*</span></FormLabel>
-                        <Select onValueChange={field.onChange} value={field.value}>
+                        <Select onValueChange={field.onChange} value={field.value} disabled={lockDepartment}>
                           <FormControl>
                             <SelectTrigger className="text-xs h-9 bg-background focus:ring-primary/20">
                               <SelectValue placeholder="Chọn bộ môn sinh hoạt" />
@@ -900,7 +973,7 @@ function TeacherFormInner({
             <FormField
               control={form.control}
               name="avatar_object_key"
-              render={({ field, fieldState }) => (
+              render={({ fieldState }) => (
                 <Card className={cn("border shadow-xs text-center", fieldState.invalid && "border-destructive/50")}>
                   <CardHeader className="pb-3">
                     <CardTitle className="text-sm font-bold uppercase tracking-wider text-slate-800 flex items-center justify-center gap-1">
@@ -1052,10 +1125,13 @@ function TeacherFormInner({
                   name="sort_order"
                   render={({ field }) => (
                     <FormItem>
-                      <FormLabel className="text-xs font-semibold">Thứ tự hiển thị</FormLabel>
+                      <FormLabel className="text-xs font-semibold">Vị trí hiển thị</FormLabel>
                       <FormControl>
-                        <Input type="number" placeholder="0" className="text-xs focus-visible:ring-primary/20 h-9 bg-background" {...field} />
+                        <Input type="number" min={1} step={1} placeholder="1" className="text-xs focus-visible:ring-primary/20 h-9 bg-background" {...field} />
                       </FormControl>
+                      <FormDescription className="text-[10px] leading-relaxed text-muted-foreground/80">
+                        Vị trí trong đơn vị, 1 là đứng đầu. Những người phía sau tự động lùi xuống.
+                      </FormDescription>
                       <FormMessage className="text-[10px]" />
                     </FormItem>
                   )}

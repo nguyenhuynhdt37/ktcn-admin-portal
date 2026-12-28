@@ -1,11 +1,13 @@
-import { useState, useEffect, useRef, useCallback } from 'react'
+import { useState, useEffect, useRef } from 'react'
 import { useNavigate } from 'react-router'
 import {
   Dialog,
   DialogContent,
+  DialogTitle,
 } from '@/shared/components/ui/dialog'
 import { Input } from '@/shared/components/ui/input'
-import { getModifierKey, getAltKey } from '@/shared/utils/os'
+import { canAccessCmsModule, isAdminUser, useAuthStore, type CmsModule } from '@/stores/authStore'
+import { getAltKey } from '@/shared/utils/os'
 import {
   Search,
   LayoutDashboard,
@@ -14,9 +16,11 @@ import {
   FolderTree,
   Tags,
   Image,
+  Images,
   GraduationCap,
   Building2,
   Briefcase,
+  BookOpen,
   Menu as MenuIcon,
   Languages,
   Bot,
@@ -29,10 +33,11 @@ import {
   ChevronRight,
   Loader2,
   FileEdit,
+  Palette,
 } from 'lucide-react'
 import { cn } from '@/lib/utils'
 import { httpClient } from '@/services/http/client'
-import logoDhVinh from '@/assets/logo-dhvinh.png'
+import logoKtcn from '@/assets/logo-ktcn.png'
 
 interface CommandPaletteProps {
   isOpen: boolean
@@ -50,6 +55,8 @@ interface CommandItem {
   category: 'search-articles' | 'search-users' | 'search-categories' | 'search-tags' | 'search-staff' | 'pages' | 'actions'
   action: () => void
   shortcut?: string[]
+  minScope?: 'all' | 'admin'
+  module?: CmsModule
 }
 
 // Kết quả tìm kiếm từ API
@@ -69,6 +76,8 @@ export function CommandPalette({
   onOpenHelp,
 }: CommandPaletteProps) {
   const navigate = useNavigate()
+  const { user } = useAuthStore()
+  const isAdmin = isAdminUser(user)
   const [search, setSearch] = useState('')
   const [selectedIndex, setSelectedIndex] = useState(0)
   const [searchResults, setSearchResults] = useState<SearchResults | null>(null)
@@ -76,98 +85,134 @@ export function CommandPalette({
   const listRef = useRef<HTMLDivElement>(null)
   const inputRef = useRef<HTMLInputElement>(null)
   const debounceRef = useRef<ReturnType<typeof setTimeout> | null>(null)
+  const focusTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null)
+  const abortControllerRef = useRef<AbortController | null>(null)
 
-  const modKey = getModifierKey()
   const altKey = getAltKey()
 
   // Helper để navigate và đóng palette
-  const go = useCallback((path: string) => {
-    navigate(path)
+  const handleClose = () => {
+    setSearch('')
+    setSelectedIndex(0)
+    setSearchResults(null)
+    setIsSearching(false)
     onClose()
-  }, [navigate, onClose])
+  }
+
+  const go = (path: string) => {
+    navigate(path)
+    handleClose()
+  }
+
+  const openKeyboardHelp = () => {
+    handleClose()
+    window.setTimeout(() => onOpenHelp(), 100)
+  }
 
   // Danh sách tất cả trang trong hệ thống
-  const pageCommands: CommandItem[] = [
+  const allPageCommands: CommandItem[] = [
     {
       id: 'dashboard', title: 'Tổng quan (Dashboard)', subtitle: 'Biểu đồ và báo cáo hệ thống',
-      icon: LayoutDashboard, category: 'pages', action: () => go('/dashboard'), shortcut: [altKey, 'D'],
+      icon: LayoutDashboard, category: 'pages', action: () => go('/dashboard'), shortcut: [altKey, 'D'], minScope: 'admin',
     },
     {
       id: 'articles', title: 'Quản lý bài viết', subtitle: 'Danh sách bài viết tin tức',
-      icon: FileText, category: 'pages', action: () => go('/articles'),
+      icon: FileText, category: 'pages', action: () => go('/articles'), module: 'article',
     },
     {
       id: 'drafts', title: 'Bản nháp bài viết', subtitle: 'Bài viết đang soạn thảo',
-      icon: FileEdit, category: 'pages', action: () => go('/articles/drafts'),
+      icon: FileEdit, category: 'pages', action: () => go('/articles/drafts'), module: 'article',
+    },
+    {
+      id: 'galleries', title: 'Album ảnh', subtitle: 'Thư viện ảnh hoạt động',
+      icon: Images, category: 'pages', action: () => go('/galleries'), module: 'gallery',
+    },
+    {
+      id: 'programs', title: 'Chương trình đào tạo', subtitle: 'Hồ sơ và khung học phần',
+      icon: BookOpen, category: 'pages', action: () => go('/programs'), module: 'program',
+    },
+    {
+      id: 'departments', title: 'Khoa & Bộ môn', subtitle: 'Thông tin chính thống đơn vị',
+      icon: Building2, category: 'pages', action: () => go('/departments'), module: 'department',
+    },
+    {
+      id: 'teachers', title: 'Quản lý giảng viên', subtitle: 'Giảng viên và cán bộ',
+      icon: GraduationCap, category: 'pages', action: () => go('/teachers'), module: 'staff',
     },
     {
       id: 'categories', title: 'Quản lý danh mục', subtitle: 'Phân loại bài viết',
-      icon: FolderTree, category: 'pages', action: () => go('/categories'),
+      icon: FolderTree, category: 'pages', action: () => go('/categories'), minScope: 'admin',
     },
     {
       id: 'tags', title: 'Quản lý thẻ (Tags)', subtitle: 'Gán nhãn cho bài viết',
-      icon: Tags, category: 'pages', action: () => go('/tags'),
+      icon: Tags, category: 'pages', action: () => go('/tags'), minScope: 'admin',
+    },
+    {
+      id: 'documents', title: 'Văn bản & Tài liệu', subtitle: 'Biểu mẫu, bài giảng, giáo trình',
+      icon: FileText, category: 'pages', action: () => go('/documents'), minScope: 'admin',
     },
     {
       id: 'banners', title: 'Quản lý Banner', subtitle: 'Hình ảnh quảng cáo, slider',
-      icon: Image, category: 'pages', action: () => go('/banners'),
-    },
-    {
-      id: 'teachers', title: 'Quản lý nhân sự', subtitle: 'Giảng viên và cán bộ',
-      icon: GraduationCap, category: 'pages', action: () => go('/teachers'),
-    },
-    {
-      id: 'departments', title: 'Quản lý phòng ban', subtitle: 'Cơ cấu tổ chức',
-      icon: Building2, category: 'pages', action: () => go('/departments'),
+      icon: Image, category: 'pages', action: () => go('/banners'), minScope: 'admin',
     },
     {
       id: 'positions', title: 'Quản lý chức vụ', subtitle: 'Danh sách chức vụ',
-      icon: Briefcase, category: 'pages', action: () => go('/positions'),
+      icon: Briefcase, category: 'pages', action: () => go('/positions'), minScope: 'admin',
     },
     {
       id: 'users', title: 'Quản lý thành viên', subtitle: 'Tài khoản và phân quyền',
-      icon: Users, category: 'pages', action: () => go('/users'), shortcut: [altKey, 'U'],
+      icon: Users, category: 'pages', action: () => go('/users'), shortcut: [altKey, 'U'], minScope: 'admin',
     },
     {
       id: 'menus', title: 'Quản lý Menu', subtitle: 'Menu điều hướng website',
-      icon: MenuIcon, category: 'pages', action: () => go('/menus'),
+      icon: MenuIcon, category: 'pages', action: () => go('/menus'), minScope: 'admin',
     },
     {
       id: 'languages', title: 'Quản lý ngôn ngữ', subtitle: 'Đa ngôn ngữ hệ thống',
-      icon: Languages, category: 'pages', action: () => go('/languages'),
+      icon: Languages, category: 'pages', action: () => go('/languages'), minScope: 'admin',
     },
     {
       id: 'ai-hub', title: 'AI Hub', subtitle: 'Cài đặt trợ lý AI',
-      icon: Bot, category: 'pages', action: () => go('/languages/ai-hub'),
+      icon: Bot, category: 'pages', action: () => go('/languages/ai-hub'), minScope: 'admin',
     },
     {
       id: 'embedding', title: 'Cài đặt Embedding', subtitle: 'Vector embedding cho AI',
-      icon: Database, category: 'pages', action: () => go('/languages/embedding'),
+      icon: Database, category: 'pages', action: () => go('/languages/embedding'), minScope: 'admin',
     },
     {
       id: 'audit-logs', title: 'Nhật ký hệ thống', subtitle: 'Lịch sử thao tác quản trị',
-      icon: ClipboardList, category: 'pages', action: () => go('/audit-logs'), shortcut: [altKey, 'L'],
+      icon: ClipboardList, category: 'pages', action: () => go('/audit-logs'), shortcut: [altKey, 'L'], minScope: 'admin',
+    },
+    {
+      id: 'appearance', title: 'Giao diện & Bố cục', subtitle: 'Header, Footer, bảng màu, hiệu ứng lễ hội & nhận diện',
+      icon: Palette, category: 'pages', action: () => go('/appearance'), minScope: 'admin',
     },
     {
       id: 'profile', title: 'Hồ sơ cá nhân', subtitle: 'Thông tin tài khoản của bạn',
-      icon: UserCircle, category: 'pages', action: () => go('/profile'),
+      icon: UserCircle, category: 'pages', action: () => go('/profile'), minScope: 'all',
     },
   ]
+
+  const pageCommands = allPageCommands.filter((cmd) => {
+    if (cmd.module) return canAccessCmsModule(user, cmd.module)
+    if (cmd.minScope === 'admin') return isAdmin
+    return true
+  })
 
   // Hành động nhanh
   const actionCommands: CommandItem[] = [
     {
       id: 'toggle-theme', title: 'Chuyển đổi giao diện Sáng / Tối', subtitle: 'Thay đổi theme hệ thống',
-      icon: SunMoon, category: 'actions', action: () => { onToggleTheme(); onClose() }, shortcut: [altKey, 'T'],
+      icon: SunMoon, category: 'actions', action: () => { onToggleTheme(); handleClose() }, shortcut: [altKey, 'T'],
     },
     {
       id: 'keyboard-help', title: 'Xem danh sách phím tắt', subtitle: 'Mở bảng trợ giúp phím tắt nhanh',
       icon: HelpCircle, category: 'actions',
-      action: () => { onClose(); setTimeout(() => onOpenHelp(), 100) }, shortcut: ['?'],
+      action: () => openKeyboardHelp(), shortcut: ['?'],
     },
     {
       id: 'logout', title: 'Đăng xuất khỏi hệ thống', subtitle: 'Kết thúc phiên làm việc hiện tại',
-      icon: LogOut, category: 'actions', action: () => { onLogout(); onClose() },
+      icon: LogOut, category: 'actions', action: () => { onLogout(); handleClose() },
     },
   ]
 
@@ -176,14 +221,15 @@ export function CommandPalette({
     if (!searchResults) return []
     const items: CommandItem[] = []
 
-    for (const a of searchResults.articles) {
+    for (const a of canAccessCmsModule(user, 'article') ? searchResults.articles : []) {
       const statusLabel = a.status === 'published' ? 'Đã đăng' : a.status === 'draft' ? 'Bản nháp' : a.status === 'archived' ? 'Lưu trữ' : a.status
       const parts: string[] = []
       if (a.category_name) parts.push(a.category_name)
       parts.push(statusLabel)
       // Thêm slug rút gọn nếu title trùng nhau
-      const shortSlug = a.slug.length > 30 ? a.slug.substring(0, 30) + '…' : a.slug
-      parts.push(`/${shortSlug}`)
+      const rawSlug = a.slug || ''
+      const shortSlug = rawSlug.length > 30 ? rawSlug.substring(0, 30) + '…' : rawSlug
+      if (shortSlug) parts.push(`/${shortSlug}`)
       items.push({
         id: `article-${a.id}`, title: a.title,
         subtitle: parts.join(' · '),
@@ -191,67 +237,86 @@ export function CommandPalette({
         action: () => go(`/articles/${a.id}/edit`),
       })
     }
-    for (const u of searchResults.users) {
-      items.push({
-        id: `user-${u.id}`, title: u.full_name, subtitle: u.email,
-        icon: Users, category: 'search-users',
-        action: () => go(`/users/${u.id}/edit`),
-      })
+    if (isAdmin) {
+      for (const u of searchResults.users) {
+        items.push({
+          id: `user-${u.id}`, title: u.full_name, subtitle: u.email,
+          icon: Users, category: 'search-users',
+          action: () => go(`/users/${u.id}/edit`),
+        })
+      }
     }
-    for (const c of searchResults.categories) {
-      items.push({
-        id: `cat-${c.id}`, title: c.name, subtitle: 'Danh mục',
-        icon: FolderTree, category: 'search-categories',
-        action: () => go('/categories'),
-      })
+    if (isAdmin) {
+      for (const c of searchResults.categories) {
+        items.push({
+          id: `cat-${c.id}`, title: c.name, subtitle: 'Danh mục',
+          icon: FolderTree, category: 'search-categories',
+          action: () => go('/categories'),
+        })
+      }
+      for (const t of searchResults.tags) {
+        items.push({
+          id: `tag-${t.id}`, title: t.name, subtitle: 'Thẻ',
+          icon: Tags, category: 'search-tags',
+          action: () => go('/tags'),
+        })
+      }
     }
-    for (const t of searchResults.tags) {
-      items.push({
-        id: `tag-${t.id}`, title: t.name, subtitle: 'Thẻ',
-        icon: Tags, category: 'search-tags',
-        action: () => go('/tags'),
-      })
-    }
-    for (const s of searchResults.staff) {
-      items.push({
-        id: `staff-${s.id}`, title: s.full_name, subtitle: s.email || 'Nhân sự',
-        icon: GraduationCap, category: 'search-staff',
-        action: () => go(`/teachers/${s.id}/edit`),
-      })
+    if (canAccessCmsModule(user, 'staff')) {
+      for (const s of searchResults.staff) {
+        items.push({
+          id: `staff-${s.id}`, title: s.full_name, subtitle: s.email || 'Nhân sự',
+          icon: GraduationCap, category: 'search-staff',
+          action: () => go(`/teachers/${s.id}/edit`),
+        })
+      }
     }
     return items
   }
 
-  // Gọi API tìm kiếm (debounce 300ms)
-  const performSearch = useCallback(async (keyword: string) => {
-    if (keyword.length < 2) {
-      setSearchResults(null)
-      setIsSearching(false)
-      return
-    }
-    setIsSearching(true)
-    try {
-      const { data } = await httpClient.get<SearchResults>('/admin/search', { params: { q: keyword, limit: 5 } })
-      setSearchResults(data)
-    } catch {
-      setSearchResults(null)
-    } finally {
-      setIsSearching(false)
-    }
-  }, [])
-
-  // Debounce search
+  // Debounce search (300ms + hủy request cũ tránh race condition)
   useEffect(() => {
     if (debounceRef.current) clearTimeout(debounceRef.current)
-    if (search.trim().length >= 2) {
+    const keyword = search.trim()
+    if (keyword.length >= 2) {
+      debounceRef.current = setTimeout(async () => {
+        abortControllerRef.current?.abort()
+        const controller = new AbortController()
+        abortControllerRef.current = controller
+        setIsSearching(true)
+        try {
+          const { data } = await httpClient.get<SearchResults>('/admin/search', {
+            params: { q: keyword, limit: 5 },
+            signal: controller.signal,
+          })
+          if (!controller.signal.aborted) {
+            setSearchResults(data)
+          }
+        } catch {
+          if (!controller.signal.aborted) {
+            setSearchResults(null)
+          }
+        } finally {
+          if (!controller.signal.aborted) {
+            setIsSearching(false)
+          }
+        }
+      }, 300)
+    }
+    return () => { if (debounceRef.current) clearTimeout(debounceRef.current) }
+  }, [search])
+
+  const handleSearchChange = (val: string) => {
+    setSearch(val)
+    setSelectedIndex(0)
+    if (val.trim().length >= 2) {
       setIsSearching(true)
-      debounceRef.current = setTimeout(() => performSearch(search.trim()), 300)
     } else {
+      abortControllerRef.current?.abort()
       setSearchResults(null)
       setIsSearching(false)
     }
-    return () => { if (debounceRef.current) clearTimeout(debounceRef.current) }
-  }, [search, performSearch])
+  }
 
   // Xây dựng danh sách command
   const searchCommands = buildSearchCommands()
@@ -292,18 +357,23 @@ export function CommandPalette({
         { id: 'actions', name: 'Thao tác nhanh' },
       ]
 
-  // Reset khi search thay đổi
-  useEffect(() => { setSelectedIndex(0) }, [search])
-
   // Focus input khi mở
   useEffect(() => {
     if (isOpen) {
-      setSearch('')
-      setSelectedIndex(0)
-      setSearchResults(null)
-      setTimeout(() => inputRef.current?.focus(), 50)
+      focusTimerRef.current = setTimeout(() => inputRef.current?.focus(), 50)
+    } else {
+      abortControllerRef.current?.abort()
+    }
+    return () => {
+      if (focusTimerRef.current) clearTimeout(focusTimerRef.current)
     }
   }, [isOpen])
+
+  useEffect(() => {
+    return () => {
+      abortControllerRef.current?.abort()
+    }
+  }, [])
 
   // Keyboard navigation
   useEffect(() => {
@@ -336,15 +406,16 @@ export function CommandPalette({
   const totalSearchResults = searchCommands.length
 
   return (
-    <Dialog open={isOpen} onOpenChange={(open) => !open && onClose()}>
+    <Dialog open={isOpen} onOpenChange={(open) => !open && handleClose()}>
       <DialogContent className="max-w-2xl overflow-hidden p-0 border-border bg-background/80 backdrop-blur-lg shadow-2xl transition-all duration-300">
+        <DialogTitle className="sr-only">Hộp lệnh nhanh</DialogTitle>
         {/* Brand Header */}
         <div className="flex items-center justify-between border-b px-4 py-3 bg-muted/20">
           <div className="flex items-center gap-2.5">
-            <img src={logoDhVinh} alt="Đại học Vinh Logo" className="h-6 w-6 object-contain" />
+            <img src={logoKtcn} alt="Logo Trường Kỹ thuật và Công nghệ" className="h-6 w-6 object-contain" />
             <div className="flex flex-col text-left">
               <span className="text-[11px] font-bold tracking-tight text-foreground leading-tight">
-                ĐẠI HỌC VINH
+                Trường Kỹ thuật và Công nghệ
               </span>
               <span className="text-[8px] text-muted-foreground font-mono leading-none">
                 CMS Search Portal
@@ -363,7 +434,7 @@ export function CommandPalette({
             ref={inputRef}
             placeholder="Tìm kiếm bài viết, thành viên, danh mục, hoặc gõ lệnh..."
             value={search}
-            onChange={(e) => setSearch(e.target.value)}
+            onChange={(e) => handleSearchChange(e.target.value)}
             className="flex h-11 w-full rounded-md bg-transparent py-3 text-sm outline-hidden border-none focus-visible:ring-0 focus-visible:ring-offset-0 px-0"
           />
           <div className="flex items-center gap-2 shrink-0 ml-2">
