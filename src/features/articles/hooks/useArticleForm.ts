@@ -21,6 +21,7 @@ import {
   generateSlug,
   hasMeaningfulHtmlContent,
   isArticleFormDirty,
+  tabWithErrors,
   validateArticleForm,
   type ArticleFormErrors,
   type ArticleFormValues,
@@ -480,6 +481,7 @@ export function useArticleForm({ articleId, showDraftsFeature = true }: UseArtic
       messages.forEach((msg) => toast.error(msg))
     }
     setErrors(nextErrors)
+    setActiveTab((tab) => tabWithErrors(nextErrors, tab))
     return Object.keys(nextErrors).length === 0
   }
 

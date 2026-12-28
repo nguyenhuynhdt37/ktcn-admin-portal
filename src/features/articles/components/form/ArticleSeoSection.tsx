@@ -83,8 +83,6 @@ export function ArticleSeoSection({
   const [isOpen, setIsOpen] = useState(false)
   const [analysis, setAnalysis] = useState<SeoAnalysisResponse | null>(null)
 
-  const maxTitleLength = SEO_CONFIG.MAX_TOTAL_TITLE_LENGTH
-
   // Render Title và Description thực tế hiển thị trên Google SERP Preview
   const displayTitle = seoTitle.trim() || generateSeoTitle(title) || 'Tiêu đề bài viết'
   const displayDesc = seoDescription.trim() || generateSeoDescription(content, excerpt) || 'Mô tả chi tiết bài viết...'
@@ -185,7 +183,7 @@ export function ArticleSeoSection({
               value={seoTitle}
               onChange={(e) => setSeoTitle(e.target.value)}
               disabled={disabled || !isSeoTitleOverridden}
-              maxLength={maxTitleLength}
+              maxLength={255}
               className={cn(
                 "h-10 text-sm",
                 (!isSeoTitleOverridden || disabled) ? "bg-muted/30 cursor-not-allowed" : "bg-background"

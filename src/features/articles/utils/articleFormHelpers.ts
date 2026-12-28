@@ -44,6 +44,7 @@ export interface ArticleFormErrors {
   expireAt?: string
 }
 
+const LEGACY_SEO_TITLE_LENGTHS = [7, 14]
 const EMBEDDED_MEDIA_TAG_RE = /<(img|iframe|video|audio|table|hr)\b/i
 
 export function generateSlug(text: string): string {
@@ -79,12 +80,20 @@ function stripSeoSuffix(rawSeoTitle: string | null | undefined): string {
     : value
 }
 
+/** Các bản trước tự cắt tiêu đề SEO còn 7 hoặc 14 ký tự; coi như chưa có để sinh lại đầy đủ. */
+function repairTruncatedSeoTitle(seoTitle: string, title: string): string {
+  const isTruncated = LEGACY_SEO_TITLE_LENGTHS.some(
+    (length) => title.trim().length > length && seoTitle.trim() === title.trim().slice(0, length).trim()
+  )
+  return isTruncated ? generateSeoTitle(title) : seoTitle
+}
+
 export function extractInitialArticleState(articleDetail: Article) {
   const vi = articleDetail.translations?.vi
   const en = articleDetail.translations?.en
 
-  const rawViSeoTitle = stripSeoSuffix(vi?.seo_title)
-  const rawEnSeoTitle = stripSeoSuffix(en?.seo_title)
+  const rawViSeoTitle = repairTruncatedSeoTitle(stripSeoSuffix(vi?.seo_title), vi?.title || '')
+  const rawEnSeoTitle = repairTruncatedSeoTitle(stripSeoSuffix(en?.seo_title), en?.title || '')
 
   const values: ArticleFormValues = {
     viTitle: vi?.title || '',
@@ -258,6 +267,14 @@ export function validateArticleForm(
   }
 
   return { errors, messages }
+}
+
+/** Tab ngôn ngữ cần mở để người dùng thấy ô bị lỗi; giữ tab hiện tại nếu tab đó có lỗi hoặc không tab nào lỗi. */
+export function tabWithErrors(errors: ArticleFormErrors, current: 'vi' | 'en'): 'vi' | 'en' {
+  if (errors[current]) return current
+  if (errors.vi) return 'vi'
+  if (errors.en) return 'en'
+  return current
 }
 
 export function buildArticlePayload(

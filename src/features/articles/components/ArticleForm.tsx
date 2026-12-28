@@ -280,7 +280,7 @@ export function ArticleForm({ articleId, showDraftsFeature = true }: ArticleForm
       </div>
 
       {/* Form Grid */}
-      <form onSubmit={handleSubmit} className="grid grid-cols-1 lg:grid-cols-12 gap-6">
+      <form noValidate onSubmit={handleSubmit} className="grid grid-cols-1 lg:grid-cols-12 gap-6">
         
         {/* Left Column (col-span-8) - Editor & Basic info */}
         <div className="lg:col-span-8 space-y-6">

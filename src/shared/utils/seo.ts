@@ -46,14 +46,11 @@ export function cleanHtml(html: string | null | undefined): string {
 }
 
 /**
- * Tự động sinh SEO Title thô từ Title bài viết (chưa bao gồm hậu tố thương hiệu).
- * Chỉ lấy tối đa (MAX_TOTAL_TITLE_LENGTH - SUFFIX.length) ký tự.
+ * Tự động sinh SEO Title từ Title bài viết. Không cắt: website tự thêm tên trường,
+ * còn Google tự rút gọn khi hiển thị.
  */
 export function generateSeoTitle(title: string): string {
-  const trimmed = title.trim()
-  if (!trimmed) return ''
-  const maxRawLength = Math.max(0, SEO_CONFIG.MAX_TOTAL_TITLE_LENGTH - SEO_CONFIG.SUFFIX.length)
-  return trimmed.length > maxRawLength ? trimmed.slice(0, maxRawLength) : trimmed
+  return title.trim()
 }
 
 /**
