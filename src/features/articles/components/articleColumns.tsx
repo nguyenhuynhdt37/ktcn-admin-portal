@@ -277,6 +277,14 @@ export const getArticleColumns = ({
     id: 'status',
     header: 'Trạng thái',
     cell: ({ row }) => {
+      // Bản nháp giữ sẵn trạng thái sẽ dùng khi đăng, nên phải xét cờ nháp trước
+      if (row.original.is_draft) {
+        return (
+          <Badge className="bg-amber-500/10 text-amber-700 border border-amber-500/20 shadow-none hover:bg-amber-500/15 py-0.5 px-2.5 rounded-full font-medium text-xs">
+            Bản nháp
+          </Badge>
+        )
+      }
       const status = row.original.status
       switch (status) {
         case 'PUBLISHED':
@@ -342,7 +350,7 @@ export const getArticleColumns = ({
     ),
     cell: ({ row }) => {
       const article = row.original
-      if (article.status === 'PUBLISHED' && article.published_at) {
+      if (!article.is_draft && article.status === 'PUBLISHED' && article.published_at) {
         return (
           <div className="flex flex-col text-xs text-emerald-600 gap-0.5 text-left font-medium">
             <span>{dayjs(article.published_at).format('DD/MM/YYYY')}</span>
@@ -407,7 +415,7 @@ export const getArticleColumns = ({
                     </DropdownMenuItem>
                   )}
 
-                  {canEdit && article.status === 'PUBLISHED' && (
+                  {canEdit && !article.is_draft && article.status === 'PUBLISHED' && (
                     <DropdownMenuItem
                       className="cursor-pointer"
                       onClick={() => onArchive(article.id)}

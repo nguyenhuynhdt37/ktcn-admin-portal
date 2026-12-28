@@ -81,8 +81,9 @@ export function ArticlesPage() {
     const tag_ids = searchParams.get('tag_ids') ? searchParams.get('tag_ids')!.split(',') : null
     const status = (searchParams.get('status') as ArticleListParams['status']) || null
     const is_pinned = searchParams.get('is_pinned') === 'true' ? true : searchParams.get('is_pinned') === 'false' ? false : null
-    const is_draft = searchParams.get('is_draft') === 'true'
     const deleted = searchParams.get('deleted') === 'true'
+    // Thùng rác không lọc theo nháp để bản nháp đã xóa vẫn khôi phục được
+    const is_draft = deleted ? null : searchParams.get('is_draft') === 'true'
     
     // Mặc định sắp xếp theo ngày giờ xuất bản giảm dần (published_at - desc)
     const sort_by = searchParams.get('sort_by') || 'published_at'
@@ -237,7 +238,8 @@ export function ArticlesPage() {
   const bulkMutation = useMutation({
     mutationFn: articleService.bulkStatus,
     onSuccess: (res) => {
-      toast.success(res.message || 'Thao tác hàng loạt thành công.')
+      if (res.failed_count > 0) toast.warning(res.message)
+      else toast.success(res.message || 'Thao tác hàng loạt thành công.')
       queryClient.invalidateQueries({ queryKey: ['articles'] })
       queryClient.invalidateQueries({ queryKey: ['article-stats'] })
       setRowSelection({}) // Reset lựa chọn sau khi thực thi
@@ -255,10 +257,11 @@ export function ArticlesPage() {
     setFilters({
       ...initialFilters,
       deleted: filters.deleted,
+      is_draft: filters.is_draft,
       sort_by: 'published_at',
       sort_dir: 'desc',
     })
-  }, [filters.deleted, setFilters])
+  }, [filters.deleted, filters.is_draft, setFilters])
 
   const handlePageChange = React.useCallback((newPage: number) => {
     setFilters((prev) => ({ ...prev, page: newPage }))
@@ -268,7 +271,8 @@ export function ArticlesPage() {
     setFilters({
       ...initialFilters,
       deleted: value === 'trash',
-      sort_by: 'published_at',
+      is_draft: value === 'drafts',
+      sort_by: value === 'drafts' ? 'updated_at' : 'published_at',
       sort_dir: 'desc',
     })
     setRowSelection({}) // Reset lựa chọn khi chuyển tab
@@ -336,7 +340,7 @@ export function ArticlesPage() {
         mainContent.scrollTop = 0
       }
     }
-  }, [filters.page, filters.deleted, isFetching, data])
+  }, [filters.page, filters.deleted, filters.is_draft, isFetching, data])
 
   return (
     <div className="space-y-6 animate-fade-in relative">
@@ -430,12 +434,15 @@ export function ArticlesPage() {
         )}
       </div>
 
-      {/* Tabs chuyển đổi giữa Bài viết và Thùng rác */}
+      {/* Tabs chuyển đổi giữa Bài viết, Bản nháp và Thùng rác */}
       <div className="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4 border-b border-border pb-4">
-        <Tabs value={filters.deleted ? 'trash' : 'articles'} onValueChange={handleTabChange} className="w-full sm:w-auto">
-          <TabsList className="grid grid-cols-2 w-[280px]">
+        <Tabs value={filters.deleted ? 'trash' : filters.is_draft ? 'drafts' : 'articles'} onValueChange={handleTabChange} className="w-full sm:w-auto">
+          <TabsList className="grid w-full grid-cols-3 sm:w-[390px]">
             <TabsTrigger value="articles" className="text-xs font-semibold cursor-pointer">
               Bài viết chính
+            </TabsTrigger>
+            <TabsTrigger value="drafts" className="text-xs font-semibold cursor-pointer">
+              Bản nháp
             </TabsTrigger>
             <TabsTrigger value="trash" className="text-xs font-semibold cursor-pointer flex items-center gap-1.5">
               <Trash2 className="h-3.5 w-3.5 text-muted-foreground" />
@@ -493,7 +500,7 @@ export function ArticlesPage() {
 
       {/* Floating Bulk Actions Toolbar (Notion & Vercel Style) */}
       {selectedIds.length > 0 && (
-        <div className="fixed bottom-6 left-1/2 -translate-x-1/2 z-50 bg-foreground text-background px-6 py-3 rounded-full shadow-2xl flex items-center gap-6 animate-in slide-in-from-bottom duration-300">
+        <div className="fixed bottom-6 left-1/2 -translate-x-1/2 z-50 bg-foreground text-background px-4 py-3 rounded-2xl shadow-2xl flex w-max max-w-[calc(100vw-1rem)] flex-wrap items-center justify-center gap-x-6 gap-y-2 sm:rounded-full sm:px-6 animate-in slide-in-from-bottom duration-300">
           <div className="flex items-center gap-2 border-r border-background/20 pr-4">
             <Sparkles className="h-4.5 w-4.5 text-amber-400 animate-pulse" />
             <span className="text-sm font-semibold whitespace-nowrap">
@@ -501,7 +508,7 @@ export function ArticlesPage() {
             </span>
           </div>
 
-          <div className="flex items-center gap-2">
+          <div className="flex flex-wrap items-center justify-center gap-2">
             {filters.deleted ? (
               <Button
                 variant="ghost"
@@ -514,24 +521,28 @@ export function ArticlesPage() {
               </Button>
             ) : (
               <>
-                <Button
-                  variant="ghost"
-                  size="sm"
-                  className="text-xs h-8 cursor-pointer hover:bg-background/10 text-amber-400 font-semibold"
-                  onClick={() => handleBulkAction('archive')}
-                >
-                  <Archive className="mr-1.5 h-3.5 w-3.5" />
-                  Lưu trữ hàng loạt
-                </Button>
-                <Button
-                  variant="ghost"
-                  size="sm"
-                  className="text-xs h-8 cursor-pointer hover:bg-background/10 text-sky-400 font-semibold"
-                  onClick={() => handleBulkAction('publish')}
-                >
-                  <Globe className="mr-1.5 h-3.5 w-3.5" />
-                  Đăng tải hàng loạt
-                </Button>
+                {!filters.is_draft && (
+                  <>
+                    <Button
+                      variant="ghost"
+                      size="sm"
+                      className="text-xs h-8 cursor-pointer hover:bg-background/10 text-amber-400 font-semibold"
+                      onClick={() => handleBulkAction('archive')}
+                    >
+                      <Archive className="mr-1.5 h-3.5 w-3.5" />
+                      Lưu trữ hàng loạt
+                    </Button>
+                    <Button
+                      variant="ghost"
+                      size="sm"
+                      className="text-xs h-8 cursor-pointer hover:bg-background/10 text-sky-400 font-semibold"
+                      onClick={() => handleBulkAction('publish')}
+                    >
+                      <Globe className="mr-1.5 h-3.5 w-3.5" />
+                      Đăng tải hàng loạt
+                    </Button>
+                  </>
+                )}
                 <Button
                   variant="ghost"
                   size="sm"

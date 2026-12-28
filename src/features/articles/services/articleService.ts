@@ -103,7 +103,7 @@ export const articleService = {
   },
 
   bulkStatus: async (payload: BulkStatusPayload): Promise<BulkStatusResponse> => {
-    const { data } = await httpClient.post<BulkStatusResponse>('/admin/articles/bulk-status', payload)
+    const { data } = await httpClient.put<BulkStatusResponse>('/admin/articles/bulk-status', payload)
     return data
   },
 
