@@ -280,6 +280,13 @@ export function isValidWebsiteUrl(value: string): boolean {
 }
 
 /**
+ * Largest request body the API accepts (MAX_CONTENT_LENGTH in the backend). It covers the whole
+ * multipart body, so a little room is kept for the form fields around the file.
+ */
+const MAX_UPLOAD_MB = 10;
+const MAX_UPLOAD_BYTES = MAX_UPLOAD_MB * 1024 * 1024 - 4096;
+
+/**
  * Client-side image file guard: checks MIME type, rejects SVG unless explicitly allowed, and caps size.
  */
 export function validateImageFile(
@@ -297,8 +304,18 @@ export function validateImageFile(
   if (!allowSvg && (normalizedType === "image/svg+xml" || normalizedName.endsWith(".svg"))) {
     return "Không hỗ trợ tải tệp SVG tại mục này.";
   }
-  if (file.size > maxSizeMb * 1024 * 1024) {
+  if (file.size > Math.min(maxSizeMb * 1024 * 1024, MAX_UPLOAD_BYTES)) {
     return `Dung lượng ảnh không được vượt quá ${maxSizeMb}MB.`;
   }
   return null;
 }
+
+/** Guard for documents and media inserted from the editor. */
+export function validateAttachmentFile(file: Pick<File, "size">): string | null {
+  return file.size > MAX_UPLOAD_BYTES
+    ? `Dung lượng tập tin phải nhỏ hơn ${MAX_UPLOAD_MB}MB.`
+    : null;
+}
+
+/** Shortest password the API accepts when one is set (MIN_PASSWORD_LENGTH in the backend). */
+export const MIN_PASSWORD_LENGTH = 10;

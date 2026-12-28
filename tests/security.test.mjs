@@ -7,6 +7,7 @@ import {
   toSafeInternalPath,
   isValidWebsiteUrl,
   validateImageFile,
+  validateAttachmentFile,
 } from '../src/shared/utils/security.ts';
 
 test('AI and CMS previews remove script, event handlers and unsafe links', () => {
@@ -59,4 +60,14 @@ test('validateImageFile rejects SVG, non-images and oversized uploads', () => {
   assert.ok(validateImageFile({ type: 'image/svg+xml', size: 100, name: 'x.svg' }));
   assert.ok(validateImageFile({ type: 'application/pdf', size: 100, name: 'x.pdf' }));
   assert.ok(validateImageFile({ type: 'image/png', size: 3 * 1024 * 1024, name: 'big.png' }, { maxSizeMb: 2 }));
+});
+
+test('editor attachments stop at the API limit of 10MB for the whole request', () => {
+  const mb = 1024 * 1024;
+  assert.equal(validateAttachmentFile({ size: 9 * mb }), null);
+  assert.match(validateAttachmentFile({ size: 10 * mb }), /10MB/);
+  assert.match(validateAttachmentFile({ size: 20 * mb }), /10MB/);
+  const image = (size) => validateImageFile({ type: 'image/png', name: 'a.png', size }, { maxSizeMb: 10 });
+  assert.equal(image(9 * mb), null);
+  assert.match(image(10 * mb), /10MB/);
 });

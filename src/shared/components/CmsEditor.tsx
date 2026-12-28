@@ -4,7 +4,8 @@ import { Code2, Columns2, Eye, LayoutGrid, Monitor, Smartphone } from 'lucide-re
 import { toast } from 'sonner'
 import { httpClient } from '@/services/http/client'
 import { getMediaUrl } from '@/features/articles/utils/media'
-import { sanitizeRichHtml, validateImageFile } from '@/shared/utils/security'
+import { UnavailableImagesNotice } from './cms-editor/UnavailableImagesNotice'
+import { sanitizeRichHtml, validateAttachmentFile, validateImageFile } from '@/shared/utils/security'
 import { ArticleBlockBuilder } from './cms-editor/ArticleBlockBuilder'
 import { HtmlCodePane } from './cms-editor/HtmlCodePane'
 import type { HtmlShortcodeItem, HtmlSnippet } from './cms-editor/htmlUtils'
@@ -254,6 +255,8 @@ export const CmsEditor = memo(function CmsEditor({
         )}
       </div>
 
+      <UnavailableImagesNotice html={value || ''} />
+
       {/* Mode 1: Visual (TinyMCE) */}
       {mode === 'visual' && (
         <>
@@ -283,6 +286,8 @@ export const CmsEditor = memo(function CmsEditor({
               init={{
                 base_url: 'https://cdnjs.cloudflare.com/ajax/libs/tinymce/7.1.1',
                 suffix: '.min',
+                // Giữ nguyên đường dẫn: mặc định TinyMCE đổi /images/a.png thành ../../images/a.png
+                convert_urls: false,
                 resize: false,
                 min_height: minHeight,
                 max_height: maxHeight,
@@ -349,14 +354,12 @@ export const CmsEditor = memo(function CmsEditor({
                     const file = (this as HTMLInputElement).files?.[0]
                     if (!file) return
 
-                    if (meta.filetype === 'image') {
-                      const fileError = validateImageFile(file, { maxSizeMb: 10 })
-                      if (fileError) {
-                        toast.error(fileError)
-                        return
-                      }
-                    } else if (file.size > 25 * 1024 * 1024) {
-                      toast.error('Dung lượng tập tin không được vượt quá 25MB.')
+                    const fileError =
+                      meta.filetype === 'image'
+                        ? validateImageFile(file, { maxSizeMb: 10 })
+                        : validateAttachmentFile(file)
+                    if (fileError) {
+                      toast.error(fileError)
                       return
                     }
 

@@ -12,7 +12,7 @@ import { toast } from 'sonner'
 import { Button } from '@/shared/components/ui/button'
 import { httpClient } from '@/services/http/client'
 import { getMediaUrl } from '@/features/articles/utils/media'
-import { validateImageFile } from '@/shared/utils/security'
+import { validateAttachmentFile, validateImageFile } from '@/shared/utils/security'
 import {
   ARTICLE_HTML_SNIPPETS,
   detectUnsafeHtmlWarnings,
@@ -76,14 +76,10 @@ export function HtmlCodePane({
   }
 
   const uploadAndInsert = async (file: File, kind: 'image' | 'file') => {
-    if (kind === 'image') {
-      const error = validateImageFile(file, { maxSizeMb: 10 })
-      if (error) {
-        toast.error(error)
-        return
-      }
-    } else if (file.size > 25 * 1024 * 1024) {
-      toast.error('Dung lượng tập tin không được vượt quá 25MB.')
+    const error =
+      kind === 'image' ? validateImageFile(file, { maxSizeMb: 10 }) : validateAttachmentFile(file)
+    if (error) {
+      toast.error(error)
       return
     }
 

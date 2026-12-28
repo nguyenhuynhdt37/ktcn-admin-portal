@@ -21,6 +21,7 @@ import { BioSection } from './form/BioSection'
 import { StatusSection } from './form/StatusSection'
 import { FacultyPermissionsSection } from './form/FacultyPermissionsSection'
 import { getMediaUrl } from '@/features/articles/utils/media'
+import { MIN_PASSWORD_LENGTH } from '@/shared/utils/security'
 
 const USERNAME_PATTERN = /^[a-zA-Z0-9_.-]{3,30}$/
 
@@ -288,8 +289,8 @@ export function UserForm({ userId }: UserFormProps) {
         toast.error('Email đã được sử dụng, vui lòng chọn email khác')
         return
       }
-      if (!password || password.length < 6) {
-        toast.error('Mật khẩu phải chứa ít nhất 6 ký tự')
+      if (!password || password.length < MIN_PASSWORD_LENGTH) {
+        toast.error(`Mật khẩu phải chứa ít nhất ${MIN_PASSWORD_LENGTH} ký tự`)
         return
       }
       if (password !== confirmPassword) {
@@ -299,8 +300,8 @@ export function UserForm({ userId }: UserFormProps) {
     }
 
     if (isEditMode && password) {
-      if (password.length < 6) {
-        toast.error('Mật khẩu cấp lại phải chứa ít nhất 6 ký tự')
+      if (password.length < MIN_PASSWORD_LENGTH) {
+        toast.error(`Mật khẩu cấp lại phải chứa ít nhất ${MIN_PASSWORD_LENGTH} ký tự`)
         return
       }
       if (password !== confirmPassword) {
