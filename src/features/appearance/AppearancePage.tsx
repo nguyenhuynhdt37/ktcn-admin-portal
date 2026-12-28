@@ -5,9 +5,8 @@ import { useForm, useWatch } from 'react-hook-form'
 import { zodResolver } from '@hookform/resolvers/zod'
 import {
   AlertCircle,
-  Image as ImageIcon,
+  Info,
   LayoutTemplate,
-  Link2,
   Loader2,
   Palette,
   RefreshCw,
@@ -23,7 +22,8 @@ import { Button } from '@/shared/components/ui/button'
 import { Form } from '@/shared/components/ui/form'
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/shared/components/ui/tabs'
 import { clearBackup } from './backup'
-import { AppearanceHelpDialog, type AppearanceTabKey } from './AppearanceHelpDialog'
+import { AppearanceHelpDialog } from './AppearanceHelpDialog'
+import { resolveTab } from './site-info'
 import { BrandingTab } from './tabs/BrandingTab'
 import { ContactLinksTab } from './tabs/ContactLinksTab'
 import { HeaderFooterTab } from './tabs/HeaderFooterTab'
@@ -35,20 +35,6 @@ import {
 } from './tabs/settingsFormSchema'
 import type { ChromeSlot } from './types'
 import './appearance.css'
-
-const VALID_TABS = new Set<AppearanceTabKey>([
-  'header-footer',
-  'theme-effects',
-  'branding',
-  'contact-links',
-])
-
-function resolveTab(raw: string | null): AppearanceTabKey {
-  if (raw && VALID_TABS.has(raw as AppearanceTabKey)) {
-    return raw as AppearanceTabKey
-  }
-  return 'header-footer'
-}
 
 function AppearanceWorkspace({
   initialSettings,
@@ -99,9 +85,18 @@ function AppearanceWorkspace({
     return () => window.removeEventListener('beforeunload', warn)
   }, [hasUnsaved])
 
+  // Nút trong khối mở tab này kèm nhóm cần sửa; chỉ cuộn khi tab đã hiện ra
+  const section = searchParams.get('section')
+  useEffect(() => {
+    if (activeTab === 'site-info' && section) {
+      document.getElementById(`site-info-${section}`)?.scrollIntoView()
+    }
+  }, [activeTab, section])
+
   const handleTabChange = (next: string) => {
     const tab = resolveTab(next)
     const params = new URLSearchParams(searchParams)
+    params.delete('section')
     if (tab === 'header-footer') params.delete('tab')
     else params.set('tab', tab)
     setSearchParams(params, { replace: true })
@@ -231,16 +226,9 @@ function AppearanceWorkspace({
             <Palette className="h-3.5 w-3.5" />
             Màu sắc & Hiệu ứng ngày lễ
           </TabsTrigger>
-          <TabsTrigger value="branding" className="gap-1.5 text-xs font-semibold cursor-pointer">
-            <ImageIcon className="h-3.5 w-3.5" />
-            Logo & Nhận diện
-          </TabsTrigger>
-          <TabsTrigger
-            value="contact-links"
-            className="gap-1.5 text-xs font-semibold cursor-pointer"
-          >
-            <Link2 className="h-3.5 w-3.5" />
-            Liên hệ, Lối tắt & Bản quyền
+          <TabsTrigger value="site-info" className="gap-1.5 text-xs font-semibold cursor-pointer">
+            <Info className="h-3.5 w-3.5" />
+            Thông tin chung
           </TabsTrigger>
         </TabsList>
 
@@ -270,19 +258,20 @@ function AppearanceWorkspace({
                 <ThemeEffectsTab form={form} onUploadStateChange={onUploadStateChange} />
               </TabsContent>
 
-              <TabsContent value="branding" forceMount className="data-[state=inactive]:hidden">
+              <TabsContent
+                value="site-info"
+                forceMount
+                className="space-y-6 data-[state=inactive]:hidden"
+              >
+                <p className="rounded-lg border bg-muted/30 p-3 text-sm text-muted-foreground">
+                  Nhập một lần tại đây, các khối ở tab Header & Footer và trang chủ tự lấy theo. Muốn
+                  đổi vị trí hoặc cách hiển thị thì sửa khối ở tab Header & Footer.
+                </p>
                 <BrandingTab
                   form={form}
                   disabled={isSavingSettings}
                   onUploadStateChange={onUploadStateChange}
                 />
-              </TabsContent>
-
-              <TabsContent
-                value="contact-links"
-                forceMount
-                className="data-[state=inactive]:hidden"
-              >
                 <ContactLinksTab form={form} />
               </TabsContent>
             </fieldset>

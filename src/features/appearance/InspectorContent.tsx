@@ -3,7 +3,13 @@ import type { ReactNode } from 'react'
 import { Field, TextField } from '@/features/settings/builder/BuilderFields'
 import { ImageUploadBox } from './ImageUploadBox'
 import { Toggle, UrlField } from './InspectorFields'
-import { ContactFields, LinkListFields, RenderedLinksFields } from './InspectorLinks'
+import {
+  ContactFields,
+  EditMenuLink,
+  LinkListFields,
+  RenderedLinksFields,
+  SiteInfoLink,
+} from './InspectorLinks'
 import { Segmented } from './Segmented'
 import {
   blockHasImage,
@@ -150,6 +156,7 @@ export function InspectorContent({
           />
         </div>
       )}
+      <SiteInfoLink block={block} />
       {brand && textField}
       {hasTitle && (
         <TextField
@@ -186,6 +193,7 @@ export function InspectorContent({
       )}
       {block.type === 'navigation' && (
         <>
+          <EditMenuLink code="header" />
           <Toggle
             label="Hiện Trang chủ"
             value={block.show_home}

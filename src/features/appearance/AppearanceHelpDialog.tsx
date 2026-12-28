@@ -8,12 +8,7 @@ import {
   DialogTitle,
   DialogTrigger,
 } from '@/shared/components/ui/dialog'
-
-export type AppearanceTabKey =
-  | 'header-footer'
-  | 'theme-effects'
-  | 'branding'
-  | 'contact-links'
+import type { AppearanceTabKey } from './site-info'
 
 const HELP_CONTENT: Record<
   AppearanceTabKey,
@@ -65,45 +60,32 @@ const HELP_CONTENT: Record<
       },
     ],
   },
-  branding: {
-    title: 'Hướng dẫn nhanh — Logo & Nhận diện',
-    subtitle: 'Quản lý hình ảnh thương hiệu và thuộc tính hỗ trợ tiếp cận / SEO.',
+  'site-info': {
+    title: 'Hướng dẫn nhanh — Thông tin chung',
+    subtitle: 'Nhập một lần, các khối ở Header, Footer và trang chủ tự lấy theo.',
     items: [
       {
-        heading: 'Logo Header, Footer & Ảnh Fanpage',
+        heading: 'Khác gì với tab Header & Footer?',
         detail:
-          'Hỗ trợ PNG, WebP, JPG hoặc SVG nền trong suốt (tối đa 10 MB). Nếu để trống Logo Footer, hệ thống tự động dùng theo Logo chính.',
+          'Tab này giữ nội dung: logo, tên, số điện thoại, liên kết. Tab Header & Footer quyết định nội dung đó hiện ở đâu, cỡ và màu ra sao.',
       },
       {
-        heading: 'Kích thước hiển thị linh hoạt',
+        heading: 'Sửa ở đây mà website không đổi?',
         detail:
-          'Kéo thanh trượt chiều rộng (80–600px) và chiều cao (24–120px) để căn chỉnh trên Desktop; trên màn hình di động logo tự thu gọn để không che thanh menu.',
+          'Khối có thể đã nhập nội dung riêng. Mở khối ở tab Header & Footer và xóa phần nhập riêng để khối lấy lại từ Thông tin chung.',
       },
       {
-        heading: 'Tên đơn vị & Văn bản thay thế (Alt Text)',
+        heading: 'Logo',
         detail:
-          'Nhập đầy đủ cả Tiếng Việt và Tiếng Anh để đồng bộ cho trình đọc màn hình, công cụ tìm kiếm (SEO) và khi khách chuyển ngôn ngữ VI/EN.',
-      },
-    ],
-  },
-  'contact-links': {
-    title: 'Hướng dẫn nhanh — Liên hệ, Lối tắt & Bản quyền',
-    subtitle: 'Thông tin liên hệ chuẩn hóa, thanh lối tắt trang chủ và chân trang.',
-    items: [
-      {
-        heading: 'Thông tin liên hệ & Mạng xã hội',
-        detail:
-          'Địa chỉ, điện thoại, email và đường dẫn Fanpage/Messenger được đồng bộ tự động lên TopBar, Footer và dữ liệu tham chiếu của Trợ lý ảo.',
+          'Hỗ trợ PNG, WebP, JPG hoặc SVG nền trong suốt (tối đa 10 MB). Cỡ logo chỉnh trong khối Thương hiệu, thẻ Hiển thị.',
       },
       {
-        heading: 'Lối tắt trang chủ (Home Shortcuts)',
-        detail:
-          'Tối đa 12 nút biểu tượng ngay dưới banner trang chủ (Lịch tuần, Thư điện tử, Văn bản – Biểu mẫu...). Dùng mũi tên Lên/Xuống để đổi thứ tự hiển thị.',
+        heading: 'Lối tắt trang chủ',
+        detail: 'Tối đa 12 nút. Dùng mũi tên Lên/Xuống để đổi thứ tự hiển thị.',
       },
       {
-        heading: 'Biến tự động {year} ở Thanh bản quyền',
-        detail:
-          'Chèn {year} vào dòng bản quyền (ví dụ: "© {year} Trường Kỹ thuật và Công nghệ") để website tự động cập nhật năm hiện tại mỗi dịp sang năm mới.',
+        heading: 'Biến {year} ở dòng bản quyền',
+        detail: 'Chèn {year} để website tự thay bằng năm hiện tại.',
       },
     ],
   },

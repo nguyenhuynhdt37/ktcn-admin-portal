@@ -18,6 +18,7 @@ import {
 import { Button } from '@/shared/components/ui/button'
 import { Badge } from '@/shared/components/ui/badge'
 import { cn } from '@/lib/utils'
+import { menuTargetWarning } from '../utils/menuDisplay'
 import type { TargetInfo } from '../types'
 import { useAuth } from '@/app/providers/AuthProvider'
 
@@ -83,6 +84,7 @@ export function SortableMenuItem({
 
   // Xác định xem liên kết đích có bị hỏng (đã bị xóa khỏi DB) hay không
   const isBrokenLink = targetInfo?.status === 'DELETED' || targetInfo?.name === '[Đã xóa]'
+  const targetWarning = menuTargetWarning(targetInfo?.status)
 
   // Chọn icon mặc định của loại liên kết
   const getTargetIcon = () => {
@@ -306,9 +308,9 @@ export function SortableMenuItem({
                   ⚠ Liên kết đã bị xóa
                 </Badge>
               ) : (
-                targetInfo && targetInfo.status && targetInfo.status !== 'ACTIVE' && (
+                targetWarning && (
                   <Badge variant="destructive" className="text-[10px] px-1 py-0 h-4.5 font-normal">
-                    ⚠ {targetInfo.status}
+                    ⚠ {targetWarning}
                   </Badge>
                 )
               )}

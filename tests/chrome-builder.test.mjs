@@ -29,6 +29,7 @@ import {
   redoHistory,
 } from '../src/features/appearance/history.ts'
 import { chromeStateSchema } from '../src/features/appearance/types.ts'
+import { overridesSiteInfo, resolveTab, siteInfoSection } from '../src/features/appearance/site-info.ts'
 
 test('chrome state accepts the split API response for each cet-v2 slot', () => {
   for (const slot of ['header', 'footer']) {
@@ -290,4 +291,26 @@ test('committed settings service preserves footer_builder in its HTTP save paylo
   assert.equal(request.url, '/admin/settings')
   assert.equal(request.payload, payload)
   assert.deepEqual(request.payload.footer_builder, payload.footer_builder)
+})
+
+test('old settings tab links open the merged site info tab', () => {
+  assert.equal(resolveTab('branding'), 'site-info')
+  assert.equal(resolveTab('contact-links'), 'site-info')
+  assert.equal(resolveTab('site-info'), 'site-info')
+  assert.equal(resolveTab('theme-effects'), 'theme-effects')
+  assert.equal(resolveTab('la'), 'header-footer')
+  assert.equal(resolveTab(null), 'header-footer')
+})
+
+test('blocks point at the site info group they read and report their own values', () => {
+  assert.equal(siteInfoSection({ type: 'brand' }), 'brand')
+  assert.equal(siteInfoSection({ type: 'links', source: 'useful_links' }), 'links')
+  assert.equal(siteInfoSection({ type: 'links', source: 'faculties' }), null)
+  assert.equal(siteInfoSection({ type: 'social', links: [] }), 'contact')
+  assert.equal(siteInfoSection({ type: 'social', links: [{}] }), null)
+  assert.equal(siteInfoSection({ type: 'search' }), null)
+  assert.equal(overridesSiteInfo({ type: 'brand', title_vi: '', image_object_key: null }), false)
+  assert.equal(overridesSiteInfo({ type: 'brand', image_object_key: 'a.png' }), true)
+  assert.equal(overridesSiteInfo({ type: 'copyright', text_vi: '© {year}' }), true)
+  assert.equal(overridesSiteInfo({ type: 'links', title_vi: 'x' }), false)
 })

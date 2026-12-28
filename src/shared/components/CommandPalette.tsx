@@ -15,7 +15,6 @@ import {
   FileText,
   FolderTree,
   Tags,
-  Image,
   Images,
   GraduationCap,
   Building2,
@@ -150,10 +149,6 @@ export function CommandPalette({
     {
       id: 'documents', title: 'Văn bản & Tài liệu', subtitle: 'Biểu mẫu, bài giảng, giáo trình',
       icon: FileText, category: 'pages', action: () => go('/documents'), minScope: 'admin',
-    },
-    {
-      id: 'banners', title: 'Quản lý Banner', subtitle: 'Hình ảnh quảng cáo, slider',
-      icon: Image, category: 'pages', action: () => go('/banners'), minScope: 'admin',
     },
     {
       id: 'positions', title: 'Quản lý chức vụ', subtitle: 'Danh sách chức vụ',
