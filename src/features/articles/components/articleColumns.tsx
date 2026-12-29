@@ -425,7 +425,7 @@ export const getArticleColumns = ({
                     </DropdownMenuItem>
                   )}
 
-                  {canEdit && article.status === 'ARCHIVED' && (
+                  {canEdit && !article.is_draft && article.status === 'ARCHIVED' && (
                     <DropdownMenuItem
                       className="cursor-pointer"
                       onClick={() => onPublish(article.id)}

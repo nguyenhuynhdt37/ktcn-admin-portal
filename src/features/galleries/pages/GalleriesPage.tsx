@@ -182,7 +182,7 @@ export function GalleriesPage() {
             Quản lý album hình ảnh hoạt động học thuật và nghiên cứu của các Khoa/Bộ môn.
           </p>
         </div>
-        <Button
+        <Button data-guide="galleries-create"
           onClick={() => navigate('/galleries/create')}
           className="cursor-pointer shadow-xs bg-primary text-primary-foreground hover:bg-primary/95 flex items-center gap-1.5 self-start sm:self-auto text-xs h-9 font-semibold"
         >
@@ -192,7 +192,7 @@ export function GalleriesPage() {
       </div>
 
       {/* Filter and Search Section */}
-      <Card className="border shadow-2xs">
+      <Card data-guide="galleries-filters" className="border shadow-2xs">
         <CardContent className="p-4 flex flex-col md:flex-row items-center gap-3">
           {/* Search form */}
           <form onSubmit={handleSearchSubmit} className="w-full md:w-80 flex items-center gap-2 shrink-0">
@@ -246,7 +246,7 @@ export function GalleriesPage() {
           </CardContent>
         </Card>
       ) : (
-        <div className="border border-border/80 rounded-xl bg-card overflow-hidden shadow-2xs">
+        <div data-guide="galleries-table" className="border border-border/80 rounded-xl bg-card overflow-hidden shadow-2xs">
           <DataTable
             columns={columns}
             data={galleryData.items}

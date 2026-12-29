@@ -273,7 +273,7 @@ export function DepartmentsPage() {
           </p>
         </div>
         {isAdmin && (
-          <Button
+          <Button data-guide="departments-create"
             onClick={handleAddClick}
             className="cursor-pointer shadow-sm bg-primary text-primary-foreground hover:bg-primary/95 flex items-center gap-1.5 self-start sm:self-auto text-xs h-9 font-semibold"
           >
@@ -343,7 +343,7 @@ export function DepartmentsPage() {
           </CardContent>
         </Card>
       ) : (
-        <div className="border border-border/80 rounded-xl bg-card overflow-hidden shadow-2xs">
+        <div data-guide="departments-table" className="border border-border/80 rounded-xl bg-card overflow-hidden shadow-2xs">
           <DataTable
             columns={columns}
             data={departments}

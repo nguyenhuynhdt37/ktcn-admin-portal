@@ -448,7 +448,7 @@ function AcademicEditor({
 
   return (
     <div className="grid gap-6 lg:grid-cols-[210px_minmax(0,1fr)]">
-      <aside className="space-y-3 lg:sticky lg:top-0 lg:self-start">
+      <aside data-guide="program-versions" className="space-y-3 lg:sticky lg:top-0 lg:self-start">
         <div className="flex items-center justify-between">
           <p className="text-xs font-semibold uppercase text-muted-foreground">Phiên bản</p>
           <Button size="icon-xs" variant="ghost" onClick={addVersion} title="Thêm phiên bản">
@@ -491,7 +491,7 @@ function AcademicEditor({
           </Button>
         </div>
 
-        <div className="mt-5 flex gap-1 overflow-x-auto border-b">
+        <div data-guide="program-sections" className="mt-5 flex gap-1 overflow-x-auto border-b">
           {sections.map((item) => (
             <button
               key={item.id}
@@ -733,7 +733,7 @@ function ProgramEditWorkspace({
         </div>
       </header>
 
-      <div className="flex gap-1 border-b">
+      <div data-guide="program-tabs" className="flex gap-1 border-b">
         <button type="button" onClick={() => setMainSection('general')} className={cn('flex h-11 items-center gap-2 border-b-2 px-4 text-sm font-medium', mainSection === 'general' ? 'border-primary text-primary' : 'border-transparent text-muted-foreground')}><GraduationCap className="size-4" />Thông tin chung</button>
         <button type="button" onClick={() => setMainSection('academic')} className={cn('flex h-11 items-center gap-2 border-b-2 px-4 text-sm font-medium', mainSection === 'academic' ? 'border-primary text-primary' : 'border-transparent text-muted-foreground')}><BookOpen className="size-4" />Hồ sơ học thuật</button>
       </div>
@@ -749,7 +749,7 @@ function ProgramEditWorkspace({
         <AcademicEditor profile={profileDraft} onChange={setProfileDraft} />
       )}
 
-      <div className="sticky bottom-0 z-10 flex items-center justify-between border-t bg-background/95 py-3 backdrop-blur">
+      <div data-guide="program-save" className="sticky bottom-0 z-10 flex items-center justify-between border-t bg-background/95 py-3 backdrop-blur">
         <span className="hidden items-center gap-2 text-xs text-muted-foreground sm:flex"><Check className="size-4 text-emerald-600" />Lưu sẽ cập nhật dữ liệu hiển thị trên website.</span>
         <Button className="ml-auto" onClick={() => saveMutation.mutate()} disabled={saveMutation.isPending}><Save />{saveMutation.isPending ? 'Đang lưu...' : 'Lưu thay đổi'}</Button>
       </div>

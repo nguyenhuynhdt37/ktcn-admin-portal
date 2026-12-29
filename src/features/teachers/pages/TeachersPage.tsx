@@ -418,7 +418,7 @@ export function TeachersPage() {
             Quản lý hồ sơ giảng viên, học hàm học vị, điện thoại liên hệ và lý lịch khoa học trong khoa.
           </p>
         </div>
-        <Button
+        <Button data-guide="teachers-create"
           onClick={handleAddClick}
           className="cursor-pointer shadow-sm bg-primary text-primary-foreground hover:bg-primary/95 flex items-center gap-1.5 self-start sm:self-auto text-xs h-9 font-semibold"
         >
@@ -483,7 +483,7 @@ export function TeachersPage() {
       </div>
 
       {/* Advanced Filter Toolbar */}
-      <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-6 gap-3 bg-muted/20 p-3.5 rounded-xl border text-left">
+      <div data-guide="teachers-filters" className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-6 gap-3 bg-muted/20 p-3.5 rounded-xl border text-left">
         {/* Tìm kiếm */}
         <div className="space-y-1 sm:col-span-2">
           <label className="text-[11px] font-bold uppercase tracking-wider text-muted-foreground/80">Tìm kiếm</label>
@@ -582,7 +582,7 @@ export function TeachersPage() {
           </CardContent>
         </Card>
       ) : (
-        <div className="border border-border/80 rounded-xl bg-card overflow-hidden shadow-2xs">
+        <div data-guide="teachers-table" className="border border-border/80 rounded-xl bg-card overflow-hidden shadow-2xs">
           <DataTable
             columns={columns}
             data={staffData.items}

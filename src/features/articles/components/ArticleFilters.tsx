@@ -109,7 +109,7 @@ export function ArticleFilters({ filters, onChange, onReset }: ArticleFiltersPro
   }, [filters])
 
   return (
-    <div className="bg-card rounded-xl border border-border p-5 shadow-xs space-y-4">
+    <div data-guide="articles-filters" className="bg-card rounded-xl border border-border p-5 shadow-xs space-y-4">
       {/* Hàng lọc cơ bản */}
       <div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-12 gap-3 items-end">
         {/* Tìm kiếm */}

@@ -17,6 +17,7 @@ import type { ArticleCreatePayload, TagSearchItem } from '../types/articles.type
 import { httpClient } from '@/services/http/client'
 import {
   buildArticlePayload,
+  canHideArticle,
   extractInitialArticleState,
   generateSlug,
   hasMeaningfulHtmlContent,
@@ -24,6 +25,7 @@ import {
   tabWithErrors,
   validateArticleForm,
   type ArticleFormErrors,
+  type ArticleFormStatus,
   type ArticleFormValues,
 } from '../utils/articleFormHelpers'
 
@@ -89,7 +91,7 @@ export function useArticleForm({ articleId, showDraftsFeature = true }: UseArtic
   const [departmentId, setDepartmentId] = useState<string>(() => user?.department_id || '')
   const [programId, setProgramId] = useState<string | null>(null)
   const [tagIds, setTagIds] = useState<string[]>([])
-  const [status, setStatus] = useState<'PUBLISHED' | 'SCHEDULED'>('PUBLISHED')
+  const [status, setStatus] = useState<ArticleFormStatus>('PUBLISHED')
   const [publishAt, setPublishAt] = useState('')
   const [expireAt, setExpireAt] = useState('')
   const [thumbnailKey, setThumbnailKey] = useState<string | null>(null)
@@ -569,7 +571,9 @@ export function useArticleForm({ articleId, showDraftsFeature = true }: UseArtic
         toast.success(
           isEditMode && !articleDetail?.is_draft
             ? 'Cập nhật bài viết thành công!'
-            : 'Xuất bản bài viết thành công!'
+            : status === 'ARCHIVED'
+              ? 'Đã lưu bài viết ở trạng thái ẩn!'
+              : 'Xuất bản bài viết thành công!'
         )
         navigate('/articles')
       },
@@ -656,6 +660,7 @@ export function useArticleForm({ articleId, showDraftsFeature = true }: UseArtic
     setTagIds,
     status,
     setStatus,
+    canHide: canHideArticle(articleDetail),
     publishAt,
     setPublishAt,
     expireAt,

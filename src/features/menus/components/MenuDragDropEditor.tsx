@@ -666,7 +666,7 @@ export function MenuDragDropEditor({
           <div className="h-4 w-px bg-border mx-1" />
 
           {canCreate && (
-            <Button
+            <Button data-guide="menus-create"
               variant="outline"
               size="sm"
               onClick={() => onCreateItem?.(null)}

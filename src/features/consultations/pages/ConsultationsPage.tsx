@@ -115,7 +115,7 @@ export function ConsultationsPage() {
             Tiếp nhận và theo dõi thông tin thí sinh, phụ huynh cần hỗ trợ.
           </p>
         </div>
-        <Button
+        <Button data-guide="consultations-export"
           variant="outline"
           onClick={() => void consultationService.export(exportParams)}
           className="shrink-0"
@@ -125,7 +125,7 @@ export function ConsultationsPage() {
         </Button>
       </div>
 
-      <Card>
+      <Card data-guide="consultations-filters">
         <CardContent className="p-4">
           <div className="grid gap-3 md:grid-cols-[minmax(0,1fr)_14rem_auto]">
             <label className="relative">
@@ -165,7 +165,7 @@ export function ConsultationsPage() {
         </CardContent>
       </Card>
 
-      <Card className="overflow-hidden">
+      <Card data-guide="consultations-table" className="overflow-hidden">
         <div className="overflow-x-auto">
           <table className="w-full min-w-[980px] text-sm">
             <thead className="border-b bg-muted/40 text-left text-xs font-semibold text-muted-foreground">

@@ -3,6 +3,16 @@ import { SEO_CONFIG } from '../../../shared/constants/seo.ts'
 import { generateSeoDescription, generateSeoTitle } from '../../../shared/utils/seo.ts'
 import type { Article, ArticleCreatePayload } from '../types/articles.types'
 
+export type ArticleFormStatus = 'PUBLISHED' | 'SCHEDULED' | 'ARCHIVED'
+
+/**
+ * Bài mới, bản nháp và bài đã đăng đều ẩn được. Bài lên lịch thì không: giờ hẹn cũ vẫn còn trên
+ * máy chủ, nên khi đăng lại từ danh sách bài sẽ chưa hiện.
+ */
+export function canHideArticle(article: { status?: string | null } | null | undefined): boolean {
+  return article?.status !== 'SCHEDULED'
+}
+
 export interface ArticleFormValues {
   viTitle: string
   viSlug: string
@@ -28,7 +38,7 @@ export interface ArticleFormValues {
   departmentId?: string | null
   programId?: string | null
   tagIds: string[]
-  status: 'PUBLISHED' | 'SCHEDULED'
+  status: ArticleFormStatus
   publishAt: string
   expireAt: string
   thumbnailKey: string | null
@@ -122,7 +132,10 @@ export function extractInitialArticleState(articleDetail: Article) {
     departmentId: articleDetail.department_id || '',
     programId: articleDetail.program_id ?? null,
     tagIds: articleDetail.tags?.map((t) => t.id) || [],
-    status: articleDetail.status === 'SCHEDULED' ? 'SCHEDULED' : 'PUBLISHED',
+    status:
+      articleDetail.status === 'SCHEDULED' || articleDetail.status === 'ARCHIVED'
+        ? articleDetail.status
+        : 'PUBLISHED',
     publishAt: articleDetail.publish_at
       ? dayjs(articleDetail.publish_at).format('YYYY-MM-DDTHH:mm')
       : '',
@@ -260,7 +273,8 @@ export function validateArticleForm(
         messages.push(errors.expireAt)
       }
     }
-    if (!selectedExpireTime.isAfter(now)) {
+    // Bài đang ẩn thì ngày hết hạn đã qua không còn ý nghĩa, không chặn việc lưu.
+    if (values.status !== 'ARCHIVED' && !selectedExpireTime.isAfter(now)) {
       errors.expireAt = 'Thời gian hết hạn phải lớn hơn thời gian hiện tại'
       messages.push(errors.expireAt)
     }

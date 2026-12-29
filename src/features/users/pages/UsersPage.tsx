@@ -421,7 +421,7 @@ export function UsersPage() {
           </p>
         </div>
         {canCreate && (
-          <Button className="cursor-pointer gap-1.5" onClick={() => navigate('/users/create')}>
+          <Button data-guide="users-create" className="cursor-pointer gap-1.5" onClick={() => navigate('/users/create')}>
             <Plus className="h-4 w-4" />
             Thêm thành viên
           </Button>
@@ -429,7 +429,7 @@ export function UsersPage() {
       </div>
 
       <div className="flex flex-col sm:flex-row gap-4 items-center justify-between">
-        <div className="flex flex-1 w-full sm:w-auto gap-4 flex-wrap">
+        <div data-guide="users-filters" className="flex flex-1 w-full sm:w-auto gap-4 flex-wrap">
           <Input
             placeholder="Tìm kiếm thành viên..."
             value={search}
@@ -470,15 +470,17 @@ export function UsersPage() {
           </p>
         </div>
       ) : (
-        <DataTable
-          columns={columns}
-          data={data?.items || []}
-          pageSize={pageSize}
-          totalCount={data?.total || 0}
-          pageCount={data?.total_pages || 0}
-          pageIndex={page}
-          onPageChange={handlePageChange}
-        />
+        <div data-guide="users-table">
+          <DataTable
+            columns={columns}
+            data={data?.items || []}
+            pageSize={pageSize}
+            totalCount={data?.total || 0}
+            pageCount={data?.total_pages || 0}
+            pageIndex={page}
+            onPageChange={handlePageChange}
+          />
+        </div>
       )}
 
       <ConfirmDialog
