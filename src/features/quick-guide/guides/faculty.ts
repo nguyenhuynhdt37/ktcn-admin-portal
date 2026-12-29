@@ -84,12 +84,13 @@ export const facultyGuides: Guide[] = [
       {
         target: 'department-info',
         title: 'Tên và bài giới thiệu',
-        text: 'Nhập theo từng ngôn ngữ. Bài giới thiệu soạn tự do như một bài viết: tự đặt đầu mục, chèn ảnh, bảng. Toàn bộ sẽ hiện ở mục "Giới thiệu" trên trang của đơn vị.',
+        text: 'Nhập theo từng ngôn ngữ. Bài giới thiệu soạn tự do như một bài viết: tự đặt đầu mục (lịch sử, hướng nghiên cứu...), chèn ảnh, bảng. Toàn bộ sẽ hiện ở mục "Giới thiệu" trên trang của đơn vị.',
       },
       {
         target: 'department-content',
-        title: 'Lịch sử và nghiên cứu',
-        text: 'Lưu lịch sử hình thành và tổng quan nghiên cứu. Hai phần này hiện chưa hiển thị trên website.',
+        optional: true,
+        title: 'Sứ mệnh và tầm nhìn',
+        text: 'Chỉ có ở Ban giám hiệu. Nội dung hiện trên trang giới thiệu Ban giám hiệu.',
       },
       {
         target: 'department-contact',

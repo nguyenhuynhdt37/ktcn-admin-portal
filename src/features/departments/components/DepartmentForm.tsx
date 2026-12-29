@@ -41,8 +41,6 @@ import {
   Search,
   FileText,
   Settings,
-  FlaskConical,
-  Clock,
 } from 'lucide-react'
 import { departmentPublicUrl } from '@/shared/utils/publicUrl'
 import { cn } from '@/lib/utils'
@@ -70,6 +68,7 @@ const translationSchema = z.object({
   description: z.string().trim().optional().or(z.literal('')),
   mission: z.string().optional().or(z.literal('')),
   vision: z.string().optional().or(z.literal('')),
+  // Không còn ô nhập; giữ lại để khi lưu không xóa mất nội dung cũ.
   history: z.string().optional().or(z.literal('')),
   research_overview: z.string().optional().or(z.literal('')),
   seo_title: z.string().trim().optional().or(z.literal('')),
@@ -922,8 +921,8 @@ function DepartmentFormInner({
               </CardContent>
             </Card>
 
-            {/* ── Nội dung chi tiết (CmsEditor) ── */}
-            <Card data-guide="department-content" className="border shadow-xs">
+            {/* ── Sứ mệnh, tầm nhìn: chỉ Ban giám hiệu ── */}
+            {showMission && <Card data-guide="department-content" className="border shadow-xs">
               <CardHeader className="pb-4">
                 <div className="flex items-center justify-between">
                   <div>
@@ -932,7 +931,7 @@ function DepartmentFormInner({
                       <span>Nội dung chi tiết ({activeTab.toUpperCase()})</span>
                     </CardTitle>
                     <CardDescription className="text-[11px]">
-                      {showMission ? 'Sứ mệnh, tầm nhìn, lịch sử và tổng quan nghiên cứu.' : 'Lịch sử và tổng quan nghiên cứu.'}
+                      Sứ mệnh và tầm nhìn của Trường.
                     </CardDescription>
                   </div>
                 </div>
@@ -940,141 +939,17 @@ function DepartmentFormInner({
               <CardContent className="space-y-5">
                 {/* ── Tiếng Việt Editors ── */}
                 {mountedTabs.has('vi') && <div className={cn("space-y-5", activeTab !== 'vi' && "hidden")}>
-                  {showMission && (
-                    <DepartmentMissionFields control={form.control} lang="vi" onTranslate={handleTranslateHtml} />
-                  )}
+                  <DepartmentMissionFields control={form.control} lang="vi" onTranslate={handleTranslateHtml} />
 
-                  {/* Lịch sử VI */}
-                  <div className="space-y-2">
-                    <div className="flex items-center justify-between">
-                      <Label className="text-xs font-semibold flex items-center gap-1.5">
-                        <Clock className="h-3.5 w-3.5 text-primary/70" />
-                        Lịch sử (VI)
-                      </Label>
-                      <Button
-                        type="button" variant="ghost" size="sm"
-                        className="h-6 text-[11px] px-2 text-primary cursor-pointer"
-                        onClick={() => handleTranslateHtml('translations.vi.history', 'translations.en.history', 'department_history', 'lịch sử')}
-                      >
-                        <Languages className="h-3 w-3 mr-1" /> Dịch sang EN
-                      </Button>
-                    </div>
-                    <FormField
-                      control={form.control}
-                      name="translations.vi.history"
-                      render={({ field }) => (
-                        <FormItem>
-                          <FormControl>
-                            <CmsEditor
-                              value={field.value || ''}
-                              onChange={field.onChange}
-                              placeholder="Nhập lịch sử hình thành bộ môn..."
-                              minHeight={120}
-                              maxHeight={300}
-                            />
-                          </FormControl>
-                          <FormMessage className="text-[11px]" />
-                        </FormItem>
-                      )}
-                    />
-                  </div>
-
-                  {/* Tổng quan nghiên cứu VI */}
-                  <div className="space-y-2">
-                    <div className="flex items-center justify-between">
-                      <Label className="text-xs font-semibold flex items-center gap-1.5">
-                        <FlaskConical className="h-3.5 w-3.5 text-primary/70" />
-                        Tổng quan nghiên cứu (VI)
-                      </Label>
-                      <Button
-                        type="button" variant="ghost" size="sm"
-                        className="h-6 text-[11px] px-2 text-primary cursor-pointer"
-                        onClick={() => handleTranslateHtml('translations.vi.research_overview', 'translations.en.research_overview', 'department_research_overview', 'tổng quan nghiên cứu')}
-                      >
-                        <Languages className="h-3 w-3 mr-1" /> Dịch sang EN
-                      </Button>
-                    </div>
-                    <FormField
-                      control={form.control}
-                      name="translations.vi.research_overview"
-                      render={({ field }) => (
-                        <FormItem>
-                          <FormControl>
-                            <CmsEditor
-                              value={field.value || ''}
-                              onChange={field.onChange}
-                              placeholder="Nhập tổng quan nghiên cứu..."
-                              minHeight={120}
-                              maxHeight={300}
-                            />
-                          </FormControl>
-                          <FormMessage className="text-[11px]" />
-                        </FormItem>
-                      )}
-                    />
-                  </div>
                 </div>}
 
                 {/* ── Tiếng Anh Editors ── */}
                 {mountedTabs.has('en') && <div className={cn("space-y-5", activeTab !== 'en' && "hidden")}>
-                  {showMission && (
-                    <DepartmentMissionFields control={form.control} lang="en" onTranslate={handleTranslateHtml} />
-                  )}
+                  <DepartmentMissionFields control={form.control} lang="en" onTranslate={handleTranslateHtml} />
 
-                  {/* Lịch sử EN */}
-                  <div className="space-y-2">
-                    <Label className="text-xs font-semibold flex items-center gap-1.5">
-                      <Clock className="h-3.5 w-3.5 text-primary/70" />
-                      Lịch sử (EN)
-                    </Label>
-                    <FormField
-                      control={form.control}
-                      name="translations.en.history"
-                      render={({ field }) => (
-                        <FormItem>
-                          <FormControl>
-                            <CmsEditor
-                              value={field.value || ''}
-                              onChange={field.onChange}
-                              placeholder="Enter department history..."
-                              minHeight={120}
-                              maxHeight={300}
-                            />
-                          </FormControl>
-                          <FormMessage className="text-[11px]" />
-                        </FormItem>
-                      )}
-                    />
-                  </div>
-
-                  {/* Tổng quan nghiên cứu EN */}
-                  <div className="space-y-2">
-                    <Label className="text-xs font-semibold flex items-center gap-1.5">
-                      <FlaskConical className="h-3.5 w-3.5 text-primary/70" />
-                      Tổng quan nghiên cứu (EN)
-                    </Label>
-                    <FormField
-                      control={form.control}
-                      name="translations.en.research_overview"
-                      render={({ field }) => (
-                        <FormItem>
-                          <FormControl>
-                            <CmsEditor
-                              value={field.value || ''}
-                              onChange={field.onChange}
-                              placeholder="Enter research overview..."
-                              minHeight={120}
-                              maxHeight={300}
-                            />
-                          </FormControl>
-                          <FormMessage className="text-[11px]" />
-                        </FormItem>
-                      )}
-                    />
-                  </div>
                 </div>}
               </CardContent>
-            </Card>
+            </Card>}
 
             {/* ── SEO ── */}
             <Card className="border shadow-xs">
@@ -1113,8 +988,9 @@ function DepartmentFormInner({
                     description: form.getValues(`translations.${activeTab}.description`) || '',
                     mission: form.getValues(`translations.${activeTab}.mission`) || '',
                     vision: form.getValues(`translations.${activeTab}.vision`) || '',
-                    history: form.getValues(`translations.${activeTab}.history`) || '',
-                    research_overview: form.getValues(`translations.${activeTab}.research_overview`) || '',
+                    // Hai ô cũ không còn sửa được và không hiện trên website, nên không tính điểm.
+                    history: '',
+                    research_overview: '',
                     seo_title: form.getValues(`translations.${activeTab}.seo_title`) || '',
                     seo_description: form.getValues(`translations.${activeTab}.seo_description`) || '',
                     thumbnail_object_key: form.getValues('thumbnail_object_key') || '',
