@@ -80,7 +80,7 @@ export function ArticleBasicInfoSection({
   }
 
   return (
-    <Card className="bg-card text-card-foreground text-left">
+    <Card data-guide="article-basic" className="bg-card text-card-foreground text-left">
       <CardHeader>
         <CardTitle className="text-base font-semibold">Thông tin cơ bản</CardTitle>
       </CardHeader>

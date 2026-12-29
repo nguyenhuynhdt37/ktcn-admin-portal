@@ -132,7 +132,7 @@ export function MenusPage() {
         <div className="grid grid-cols-1 gap-6 lg:grid-cols-12 items-start">
           {/* Cột chọn Menu và Trực quan kéo thả (Cột bên trái) */}
           <div className="lg:col-span-7 xl:col-span-8 space-y-6">
-            <Card className="border-border shadow-xs">
+            <Card data-guide="menus-tree" className="border-border shadow-xs">
               <CardHeader className="pb-4">
                 <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
                   <div>
@@ -197,7 +197,7 @@ export function MenusPage() {
           </div>
 
           {/* Cột cấu hình chi tiết (Cột bên phải) */}
-          <div className="lg:col-span-5 xl:col-span-4 lg:sticky lg:top-4">
+          <div data-guide="menus-config" className="lg:col-span-5 xl:col-span-4 lg:sticky lg:top-4">
             {panelState.mode === 'edit' && panelState.id && selectedMenuId ? (
               <ErrorBoundary>
                 <MenuItemConfigPanel

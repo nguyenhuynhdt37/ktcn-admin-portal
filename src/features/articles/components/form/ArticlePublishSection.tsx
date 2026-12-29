@@ -5,6 +5,7 @@ import { Select, SelectTrigger, SelectValue, SelectContent, SelectItem } from '@
 import { AutocompleteSelect, type AutocompleteOption } from '../AutocompleteSelect'
 import { Input } from '@/shared/components/ui/input'
 import type { CategorySearchItem, TagSearchItem } from '../../types/articles.types'
+import type { ArticleFormStatus } from '../../utils/articleFormHelpers'
 import { Calendar } from 'lucide-react'
 
 interface ArticlePublishSectionProps {
@@ -33,8 +34,9 @@ interface ArticlePublishSectionProps {
   isTagsLoading?: boolean
 
   // Status & Date
-  status: 'PUBLISHED' | 'SCHEDULED'
-  setStatus: (value: 'PUBLISHED' | 'SCHEDULED') => void
+  status: ArticleFormStatus
+  setStatus: (value: ArticleFormStatus) => void
+  canHide?: boolean
   publishAt: string
   setPublishAt: (value: string) => void
   expireAt: string
@@ -72,6 +74,7 @@ export function ArticlePublishSection({
 
   status,
   setStatus,
+  canHide = false,
   publishAt,
   setPublishAt,
   expireAt,
@@ -98,7 +101,7 @@ export function ArticlePublishSection({
   }))
 
   return (
-    <Card className="bg-card text-card-foreground">
+    <Card data-guide="article-publish" className="bg-card text-card-foreground">
       <CardHeader>
         <CardTitle className="text-base font-semibold">Cấu hình xuất bản</CardTitle>
       </CardHeader>
@@ -211,7 +214,7 @@ export function ArticlePublishSection({
           </Label>
           <Select
             value={status}
-            onValueChange={(val: 'PUBLISHED' | 'SCHEDULED') => setStatus(val)}
+            onValueChange={(val: ArticleFormStatus) => setStatus(val)}
             disabled={disabled}
           >
             <SelectTrigger id="status" className="h-10 text-sm cursor-pointer">
@@ -220,8 +223,16 @@ export function ArticlePublishSection({
             <SelectContent>
               <SelectItem value="PUBLISHED" className="cursor-pointer">Công khai (PUBLISHED)</SelectItem>
               <SelectItem value="SCHEDULED" className="cursor-pointer">Lên lịch (SCHEDULED)</SelectItem>
+              {canHide && (
+                <SelectItem value="ARCHIVED" className="cursor-pointer">Ẩn khỏi website (ARCHIVED)</SelectItem>
+              )}
             </SelectContent>
           </Select>
+          {status === 'ARCHIVED' && (
+            <p className="text-[11px] text-muted-foreground">
+              Bài được lưu trữ và không hiện trên website. Chọn "Công khai" để hiện lại.
+            </p>
+          )}
         </div>
 
         {/* Schedule Publish Date - Only visible on SCHEDULED */}

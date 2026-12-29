@@ -1,0 +1,80 @@
+.driver-popover.quick-guide {
+  width: 340px;
+  max-width: calc(100vw - 24px);
+  padding: 16px;
+  border: 1px solid hsl(var(--border));
+  border-radius: var(--radius);
+  background-color: hsl(var(--popover));
+  color: hsl(var(--popover-foreground));
+  font-family: inherit;
+}
+
+.quick-guide .driver-popover-title {
+  padding-right: 24px;
+  font-size: 16px;
+}
+
+.quick-guide .driver-popover-description {
+  font-size: 14px;
+  line-height: 1.6;
+}
+
+.quick-guide .driver-popover-progress-text,
+.quick-guide .driver-popover-close-btn {
+  color: hsl(var(--muted-foreground));
+}
+
+.quick-guide .driver-popover-close-btn {
+  width: 40px;
+  height: 40px;
+  line-height: 40px;
+}
+
+.quick-guide .driver-popover-close-btn:hover {
+  color: hsl(var(--popover-foreground));
+}
+
+.quick-guide .driver-popover-footer-btn {
+  padding: 8px 14px;
+  border: 1px solid hsl(var(--border));
+  border-radius: calc(var(--radius) - 2px);
+  background-color: hsl(var(--popover));
+  color: hsl(var(--popover-foreground));
+  font-size: 13px;
+  font-weight: 600;
+}
+
+.quick-guide .driver-popover-footer-btn:hover {
+  background-color: hsl(var(--accent));
+}
+
+.quick-guide .driver-popover-next-btn {
+  border-color: hsl(var(--primary));
+  background-color: hsl(var(--primary));
+  color: hsl(var(--primary-foreground));
+}
+
+.quick-guide .driver-popover-next-btn:hover {
+  background-color: hsl(var(--primary) / 0.9);
+}
+
+.quick-guide button:focus-visible {
+  outline: 2px solid hsl(var(--ring));
+  outline-offset: 2px;
+}
+
+.quick-guide .driver-popover-arrow-side-left {
+  border-left-color: hsl(var(--popover));
+}
+
+.quick-guide .driver-popover-arrow-side-right {
+  border-right-color: hsl(var(--popover));
+}
+
+.quick-guide .driver-popover-arrow-side-top {
+  border-top-color: hsl(var(--popover));
+}
+
+.quick-guide .driver-popover-arrow-side-bottom {
+  border-bottom-color: hsl(var(--popover));
+}

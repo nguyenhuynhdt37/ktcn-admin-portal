@@ -89,7 +89,7 @@ export function AccountDetailsSection({
   })
 
   return (
-    <Card>
+    <Card data-guide="user-account">
       <CardHeader>
         <CardTitle className="text-base">Thông tin tài khoản & Phân quyền</CardTitle>
         <CardDescription>Xác thực đăng nhập, vai trò hệ thống và đơn vị quản lý.</CardDescription>

@@ -118,7 +118,7 @@ export function ArticleMediaSection({
   return (
     <div className="space-y-6">
       {/* Thumbnail Upload Card */}
-      <Card className="bg-card text-card-foreground overflow-hidden">
+      <Card data-guide="article-media" className="bg-card text-card-foreground overflow-hidden">
         <CardHeader className="pb-3">
           <CardTitle className="text-sm font-semibold">Ảnh đại diện (Thumbnail)</CardTitle>
         </CardHeader>

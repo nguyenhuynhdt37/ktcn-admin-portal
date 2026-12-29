@@ -632,7 +632,7 @@ function TeacherFormInner({
             </p>
           </div>
         </div>
-        <Button
+        <Button data-guide="teacher-save"
           onClick={form.handleSubmit(onSubmit, onInvalid)}
           disabled={saveMutation.isPending}
           className="cursor-pointer text-xs h-9 font-semibold gap-1.5 shadow-sm"
@@ -653,7 +653,7 @@ function TeacherFormInner({
           <div className="lg:col-span-8 space-y-6">
             
             {/* Basic Information */}
-            <Card className="border shadow-xs">
+            <Card data-guide="teacher-basic" className="border shadow-xs">
               <CardHeader className="pb-4">
                 <CardTitle className="text-sm font-bold uppercase tracking-wider text-slate-800">Thông tin cơ bản</CardTitle>
                 <CardDescription className="text-[11px]">Các thông tin cá nhân cơ bản của giảng viên.</CardDescription>
@@ -816,7 +816,7 @@ function TeacherFormInner({
             </Card>
 
             {/* i18n Fields Section */}
-            <div className="space-y-4 border border-border/80 p-4 rounded-2xl bg-muted/5 relative">
+            <div data-guide="teacher-content" className="space-y-4 border border-border/80 p-4 rounded-2xl bg-muted/5 relative">
               <div className="flex items-center justify-between border-b pb-2">
                 <div className="text-xs font-bold text-foreground flex items-center gap-1.5">
                   <Globe className="h-4 w-4 text-primary" />
@@ -974,7 +974,7 @@ function TeacherFormInner({
               control={form.control}
               name="avatar_object_key"
               render={({ fieldState }) => (
-                <Card className={cn("border shadow-xs text-center", fieldState.invalid && "border-destructive/50")}>
+                <Card data-guide="teacher-avatar" className={cn("border shadow-xs text-center", fieldState.invalid && "border-destructive/50")}>
                   <CardHeader className="pb-3">
                     <CardTitle className="text-sm font-bold uppercase tracking-wider text-slate-800 flex items-center justify-center gap-1">
                       <span>Ảnh đại diện</span>
@@ -1046,7 +1046,7 @@ function TeacherFormInner({
             />
 
             {/* Contact Details Card */}
-            <Card className="border shadow-xs">
+            <Card data-guide="teacher-contact" className="border shadow-xs">
               <CardHeader className="pb-3">
                 <CardTitle className="text-sm font-bold uppercase tracking-wider text-slate-800">Thông tin liên hệ</CardTitle>
               </CardHeader>

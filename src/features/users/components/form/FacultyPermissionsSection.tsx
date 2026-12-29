@@ -46,7 +46,7 @@ export function FacultyPermissionsSection({
   }
 
   return (
-    <Card>
+    <Card data-guide="user-permissions">
       <CardHeader>
         <CardTitle className="text-base">Phân quyền tài khoản Khoa</CardTitle>
       </CardHeader>

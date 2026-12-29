@@ -2,6 +2,8 @@ import assert from 'node:assert/strict'
 import { readFileSync } from 'node:fs'
 import { test } from 'node:test'
 import {
+  buildArticlePayload,
+  canHideArticle,
   extractInitialArticleState,
   tabWithErrors,
   validateArticleForm,
@@ -47,4 +49,34 @@ test('the browser does not silently block the article form', () => {
   // Ô tiếng Anh nằm trong tab đang ẩn nên trình duyệt không hiện được thông báo của nó.
   const source = readFileSync(new URL('../src/features/articles/components/ArticleForm.tsx', import.meta.url), 'utf8')
   assert.match(source, /<form noValidate /)
+})
+
+test('saving a hidden article keeps it hidden', () => {
+  const { values } = extractInitialArticleState({ ...article(title), status: 'ARCHIVED', is_draft: false })
+  assert.equal(values.status, 'ARCHIVED')
+  const payload = buildArticlePayload(values, { isDraft: false, formattedPublishAt: null, formattedExpireAt: null })
+  assert.equal(payload.status, 'ARCHIVED')
+})
+
+test('new articles, drafts and published articles can be hidden, scheduled ones cannot', () => {
+  assert.equal(canHideArticle(undefined), true)
+  assert.equal(canHideArticle({ status: 'PUBLISHED', is_draft: false }), true)
+  assert.equal(canHideArticle({ status: 'ARCHIVED', is_draft: false }), true)
+  assert.equal(canHideArticle({ status: 'PUBLISHED', is_draft: true }), true)
+  // Ẩn bài lên lịch sẽ giữ lại giờ hẹn cũ, đăng lại từ danh sách thì bài vẫn chưa hiện.
+  assert.equal(canHideArticle({ status: 'SCHEDULED', is_draft: false }), false)
+})
+
+test('a draft meant to be hidden does not turn public when reopened', () => {
+  const draft = extractInitialArticleState({ ...article(title), status: 'ARCHIVED', is_draft: true })
+  assert.equal(draft.values.status, 'ARCHIVED')
+})
+
+test('an expired article can still be hidden, but not kept public', () => {
+  const check = (status) => validateArticleForm({
+    viTitle: title, viContent: '<p>Nội dung</p>', enTitle: 'T', enContent: '<p>Content</p>',
+    categoryId: '1', status, publishAt: '', expireAt: '2020-01-01T00:00',
+  }).messages.length
+  assert.equal(check('ARCHIVED'), 0)
+  assert.equal(check('PUBLISHED'), 1)
 })

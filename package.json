@@ -24,6 +24,7 @@
     "cmdk": "^1.1.1",
     "date-fns": "^4.4.0",
     "dayjs": "^1.11.21",
+    "driver.js": "1.14.0",
     "lucide-react": "^1.21.0",
     "radix-ui": "^1.6.0",
     "react": "^19.2.7",

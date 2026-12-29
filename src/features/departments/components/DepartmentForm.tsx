@@ -41,8 +41,6 @@ import {
   Search,
   FileText,
   Settings,
-  Eye,
-  Target,
   FlaskConical,
   Clock,
 } from 'lucide-react'
@@ -55,6 +53,8 @@ import { isValidWebsiteUrl, validateImageFile } from '@/shared/utils/security'
 import { CmsEditor } from '@/shared/components/CmsEditor'
 import { ConfirmDialog } from '@/shared/components/ConfirmDialog'
 import { DepartmentSeoAnalysisPanel } from './DepartmentSeoAnalysisPanel'
+import { DepartmentMissionFields } from './DepartmentMissionFields'
+import { isLeadershipUnit } from '../utils'
 import { departmentService } from '../services/departmentService'
 import type { Department } from '../types'
 
@@ -66,7 +66,8 @@ const translationSchema = z.object({
     .min(1, { message: 'Tên là bắt buộc' })
     .max(150, { message: 'Tên không vượt quá 150 ký tự' }),
   slug: z.string().trim().max(200, { message: 'Slug không vượt quá 200 ký tự' }).optional().or(z.literal('')),
-  description: z.string().trim().max(1000, { message: 'Mô tả không vượt quá 1000 ký tự' }).optional().or(z.literal('')),
+  // Bài giới thiệu soạn tự do: đầu mục, ảnh, bảng do từng đơn vị tự đặt.
+  description: z.string().trim().optional().or(z.literal('')),
   mission: z.string().optional().or(z.literal('')),
   vision: z.string().optional().or(z.literal('')),
   history: z.string().optional().or(z.literal('')),
@@ -345,6 +346,7 @@ function DepartmentFormInner({
   })
 
   const unitType = form.watch('unit_type')
+  const showMission = isLeadershipUnit(form.watch('translations.vi.slug'))
 
   const parentUnitType = useMemo(() => {
     if (unitType !== 'school' && unitType !== 'faculty') return 'faculty'
@@ -551,7 +553,7 @@ function DepartmentFormInner({
           extractErrors(val, 'Bản dịch Tiếng Anh')
         } else {
           const fieldLabel = key === 'name' ? 'Tên'
-            : key === 'description' ? 'Mô tả'
+            : key === 'description' ? 'Bài giới thiệu'
             : key === 'mission' ? 'Sứ mệnh'
             : key === 'vision' ? 'Tầm nhìn'
             : key === 'history' ? 'Lịch sử'
@@ -693,7 +695,7 @@ function DepartmentFormInner({
             </p>
           </div>
         </div>
-        <Button
+        <Button data-guide="department-save"
           onClick={form.handleSubmit(onSubmit, onInvalid)}
           disabled={saveMutation.isPending}
           className="cursor-pointer text-xs h-9 font-semibold gap-1.5 shadow-sm"
@@ -714,7 +716,7 @@ function DepartmentFormInner({
           <div className="lg:col-span-8 space-y-6">
 
             {/* ── Nội dung Đa Ngôn Ngữ ── */}
-            <Card className="border shadow-xs">
+            <Card data-guide="department-info" className="border shadow-xs">
               <CardHeader className="pb-4">
                 <div className="flex items-center justify-between">
                   <div>
@@ -722,7 +724,7 @@ function DepartmentFormInner({
                       <Globe className="h-4 w-4 text-primary" />
                       <span>Nội dung Đa Ngôn Ngữ <span className="text-destructive">*</span></span>
                     </CardTitle>
-                    <CardDescription className="text-[11px]">Tên, mô tả bộ môn theo từng ngôn ngữ.</CardDescription>
+                    <CardDescription className="text-[11px]">Tên và bài giới thiệu theo từng ngôn ngữ.</CardDescription>
                   </div>
                   <div className="flex items-center gap-2">
                     {isTranslating && (
@@ -826,14 +828,18 @@ function DepartmentFormInner({
                     name="translations.vi.description"
                     render={({ field }) => (
                       <FormItem>
-                        <FormLabel className="text-xs font-semibold">Mô tả bộ môn (VI) <span className="text-destructive">*</span></FormLabel>
+                        <FormLabel className="text-xs font-semibold">Bài giới thiệu (VI) <span className="text-destructive">*</span></FormLabel>
+                        <FormDescription className="text-[11px]">
+                          Hiện nguyên vẹn ở mục "Giới thiệu" trên trang của đơn vị.
+                        </FormDescription>
                         <FormControl>
                           <CmsEditor
                             value={field.value || ''}
                             onChange={field.onChange}
-                            placeholder="Nhập mô tả giới thiệu..."
-                            minHeight={120}
-                            maxHeight={300}
+                            enableBlockBuilder
+                            placeholder="Viết bài giới thiệu ở đây. Tự đặt đầu mục, chèn ảnh, bảng khi cần..."
+                            minHeight={340}
+                            maxHeight={620}
                           />
                         </FormControl>
                         <FormMessage className="text-[11px]" />
@@ -893,14 +899,18 @@ function DepartmentFormInner({
                     name="translations.en.description"
                     render={({ field }) => (
                       <FormItem>
-                        <FormLabel className="text-xs font-semibold">Mô tả bộ môn (EN) <span className="text-destructive">*</span></FormLabel>
+                        <FormLabel className="text-xs font-semibold">Bài giới thiệu (EN) <span className="text-destructive">*</span></FormLabel>
+                        <FormDescription className="text-[11px]">
+                          Hiện nguyên vẹn ở mục "Introduction" trên trang của đơn vị.
+                        </FormDescription>
                         <FormControl>
                           <CmsEditor
                             value={field.value || ''}
                             onChange={field.onChange}
-                            placeholder="Short description..."
-                            minHeight={120}
-                            maxHeight={300}
+                            enableBlockBuilder
+                            placeholder="Write the introduction here. Add your own headings, images and tables..."
+                            minHeight={340}
+                            maxHeight={620}
                           />
                         </FormControl>
                         <FormMessage className="text-[11px]" />
@@ -913,7 +923,7 @@ function DepartmentFormInner({
             </Card>
 
             {/* ── Nội dung chi tiết (CmsEditor) ── */}
-            <Card className="border shadow-xs">
+            <Card data-guide="department-content" className="border shadow-xs">
               <CardHeader className="pb-4">
                 <div className="flex items-center justify-between">
                   <div>
@@ -921,82 +931,18 @@ function DepartmentFormInner({
                       <FileText className="h-4 w-4 text-primary" />
                       <span>Nội dung chi tiết ({activeTab.toUpperCase()})</span>
                     </CardTitle>
-                    <CardDescription className="text-[11px]">Sứ mệnh, tầm nhìn, lịch sử và tổng quan nghiên cứu.</CardDescription>
+                    <CardDescription className="text-[11px]">
+                      {showMission ? 'Sứ mệnh, tầm nhìn, lịch sử và tổng quan nghiên cứu.' : 'Lịch sử và tổng quan nghiên cứu.'}
+                    </CardDescription>
                   </div>
                 </div>
               </CardHeader>
               <CardContent className="space-y-5">
                 {/* ── Tiếng Việt Editors ── */}
                 {mountedTabs.has('vi') && <div className={cn("space-y-5", activeTab !== 'vi' && "hidden")}>
-                  {/* Sứ mệnh VI */}
-                  <div className="space-y-2">
-                    <div className="flex items-center justify-between">
-                      <Label className="text-xs font-semibold flex items-center gap-1.5">
-                        <Target className="h-3.5 w-3.5 text-primary/70" />
-                        Sứ mệnh (VI)
-                      </Label>
-                      <Button
-                        type="button" variant="ghost" size="sm"
-                        className="h-6 text-[11px] px-2 text-primary cursor-pointer"
-                        onClick={() => handleTranslateHtml('translations.vi.mission', 'translations.en.mission', 'department_mission', 'sứ mệnh')}
-                      >
-                        <Languages className="h-3 w-3 mr-1" /> Dịch sang EN
-                      </Button>
-                    </div>
-                    <FormField
-                      control={form.control}
-                      name="translations.vi.mission"
-                      render={({ field }) => (
-                        <FormItem>
-                          <FormControl>
-                            <CmsEditor
-                              value={field.value || ''}
-                              onChange={field.onChange}
-                              placeholder="Nhập sứ mệnh của bộ môn..."
-                              minHeight={120}
-                              maxHeight={300}
-                            />
-                          </FormControl>
-                          <FormMessage className="text-[11px]" />
-                        </FormItem>
-                      )}
-                    />
-                  </div>
-
-                  {/* Tầm nhìn VI */}
-                  <div className="space-y-2">
-                    <div className="flex items-center justify-between">
-                      <Label className="text-xs font-semibold flex items-center gap-1.5">
-                        <Eye className="h-3.5 w-3.5 text-primary/70" />
-                        Tầm nhìn (VI)
-                      </Label>
-                      <Button
-                        type="button" variant="ghost" size="sm"
-                        className="h-6 text-[11px] px-2 text-primary cursor-pointer"
-                        onClick={() => handleTranslateHtml('translations.vi.vision', 'translations.en.vision', 'department_vision', 'tầm nhìn')}
-                      >
-                        <Languages className="h-3 w-3 mr-1" /> Dịch sang EN
-                      </Button>
-                    </div>
-                    <FormField
-                      control={form.control}
-                      name="translations.vi.vision"
-                      render={({ field }) => (
-                        <FormItem>
-                          <FormControl>
-                            <CmsEditor
-                              value={field.value || ''}
-                              onChange={field.onChange}
-                              placeholder="Nhập tầm nhìn của bộ môn..."
-                              minHeight={120}
-                              maxHeight={300}
-                            />
-                          </FormControl>
-                          <FormMessage className="text-[11px]" />
-                        </FormItem>
-                      )}
-                    />
-                  </div>
+                  {showMission && (
+                    <DepartmentMissionFields control={form.control} lang="vi" onTranslate={handleTranslateHtml} />
+                  )}
 
                   {/* Lịch sử VI */}
                   <div className="space-y-2">
@@ -1071,57 +1017,9 @@ function DepartmentFormInner({
 
                 {/* ── Tiếng Anh Editors ── */}
                 {mountedTabs.has('en') && <div className={cn("space-y-5", activeTab !== 'en' && "hidden")}>
-                  {/* Sứ mệnh EN */}
-                  <div className="space-y-2">
-                    <Label className="text-xs font-semibold flex items-center gap-1.5">
-                      <Target className="h-3.5 w-3.5 text-primary/70" />
-                      Sứ mệnh (EN)
-                    </Label>
-                    <FormField
-                      control={form.control}
-                      name="translations.en.mission"
-                      render={({ field }) => (
-                        <FormItem>
-                          <FormControl>
-                            <CmsEditor
-                              value={field.value || ''}
-                              onChange={field.onChange}
-                              placeholder="Enter department mission..."
-                              minHeight={120}
-                              maxHeight={300}
-                            />
-                          </FormControl>
-                          <FormMessage className="text-[11px]" />
-                        </FormItem>
-                      )}
-                    />
-                  </div>
-
-                  {/* Tầm nhìn EN */}
-                  <div className="space-y-2">
-                    <Label className="text-xs font-semibold flex items-center gap-1.5">
-                      <Eye className="h-3.5 w-3.5 text-primary/70" />
-                      Tầm nhìn (EN)
-                    </Label>
-                    <FormField
-                      control={form.control}
-                      name="translations.en.vision"
-                      render={({ field }) => (
-                        <FormItem>
-                          <FormControl>
-                            <CmsEditor
-                              value={field.value || ''}
-                              onChange={field.onChange}
-                              placeholder="Enter department vision..."
-                              minHeight={120}
-                              maxHeight={300}
-                            />
-                          </FormControl>
-                          <FormMessage className="text-[11px]" />
-                        </FormItem>
-                      )}
-                    />
-                  </div>
+                  {showMission && (
+                    <DepartmentMissionFields control={form.control} lang="en" onTranslate={handleTranslateHtml} />
+                  )}
 
                   {/* Lịch sử EN */}
                   <div className="space-y-2">
@@ -1325,7 +1223,7 @@ function DepartmentFormInner({
             </Card>
 
             {/* ── Thông tin liên hệ ── */}
-            <Card className="border shadow-xs">
+            <Card data-guide="department-contact" className="border shadow-xs">
               <CardHeader className="pb-3">
                 <CardTitle className="text-sm font-bold uppercase tracking-wider text-slate-800 dark:text-slate-200">Thông tin liên hệ</CardTitle>
               </CardHeader>
@@ -1386,7 +1284,7 @@ function DepartmentFormInner({
             </Card>
 
             {/* ── Cấu hình ── */}
-            <Card className="border shadow-xs">
+            <Card data-guide="department-settings" className="border shadow-xs">
               <CardHeader className="pb-3">
                 <CardTitle className="text-sm font-bold uppercase tracking-wider text-slate-800 dark:text-slate-200 flex items-center gap-1.5">
                   <Settings className="h-4 w-4 text-primary" />
@@ -1572,7 +1470,7 @@ function DepartmentFormInner({
         open={showConfirm}
         onOpenChange={setShowConfirm}
         title="Xác nhận ghi đè bản dịch"
-        description="Thông tin Tiếng Anh (Tên/Mô tả) hiện tại đã có dữ liệu. Bạn có chắc chắn muốn dịch lại và ghi đè bản dịch cũ không?"
+        description="Thông tin Tiếng Anh (Tên/Bài giới thiệu) hiện tại đã có dữ liệu. Bạn có chắc chắn muốn dịch lại và ghi đè bản dịch cũ không?"
         onConfirm={() => {
           handleAutoTranslate()
           setShowConfirm(false)

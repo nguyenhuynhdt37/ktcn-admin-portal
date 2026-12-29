@@ -456,7 +456,7 @@ export function UserForm({ userId }: UserFormProps) {
           </div>
         </div>
 
-        <div className="lg:col-span-12 flex justify-end gap-3 pt-4 border-t">
+        <div data-guide="user-save" className="lg:col-span-12 flex justify-end gap-3 pt-4 border-t">
           <Button
             type="button"
             variant="outline"

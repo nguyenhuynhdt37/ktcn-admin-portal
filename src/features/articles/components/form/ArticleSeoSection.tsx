@@ -102,7 +102,7 @@ export function ArticleSeoSection({
   }
 
   return (
-    <Card className="bg-card text-card-foreground">
+    <Card data-guide="article-seo" className="bg-card text-card-foreground">
       {/* Google SERP Preview (Always Open) */}
       <div className="p-5 space-y-4">
         <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">

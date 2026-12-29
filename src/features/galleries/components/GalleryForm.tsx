@@ -424,7 +424,7 @@ function GalleryFormInner({
               <ArrowLeft className="h-4 w-4" />
               Quay lại
             </Button>
-            <Button
+            <Button data-guide="gallery-save"
               type="submit"
               size="sm"
               disabled={saveMutation.isPending}
@@ -451,7 +451,7 @@ function GalleryFormInner({
           <div className="lg:col-span-8 space-y-6">
             
             {/* ── Thông tin chung ── */}
-            <Card className="border shadow-2xs">
+            <Card data-guide="gallery-info" className="border shadow-2xs">
               <CardHeader className="pb-3 flex flex-row items-center justify-between space-y-0">
                 <div className="space-y-1">
                   <CardTitle className="text-sm font-bold uppercase tracking-wider text-slate-800 dark:text-slate-200 flex items-center gap-1.5">
@@ -571,7 +571,7 @@ function GalleryFormInner({
             </Card>
 
             {/* ── Tải lên danh sách ảnh ── */}
-            <Card className="border shadow-2xs">
+            <Card data-guide="gallery-images" className="border shadow-2xs">
               <CardHeader className="pb-3 flex flex-row items-center justify-between space-y-0">
                 <div className="space-y-1">
                   <CardTitle className="text-sm font-bold uppercase tracking-wider text-slate-800 dark:text-slate-200">Danh sách hình ảnh ({items.length})</CardTitle>
@@ -726,7 +726,7 @@ function GalleryFormInner({
           <div className="lg:col-span-4 space-y-6 lg:sticky lg:top-4">
             
             {/* ── Metadata & Đơn vị sở hữu ── */}
-            <Card className="border shadow-2xs">
+            <Card data-guide="gallery-settings" className="border shadow-2xs">
               <CardHeader className="pb-3">
                 <CardTitle className="text-sm font-bold uppercase tracking-wider text-slate-800 dark:text-slate-200">Cấu hình chung</CardTitle>
               </CardHeader>
@@ -816,7 +816,7 @@ function GalleryFormInner({
             </Card>
 
             {/* ── Ảnh bìa (Cover Image) ── */}
-            <Card className="border shadow-2xs">
+            <Card data-guide="gallery-cover" className="border shadow-2xs">
               <CardHeader className="pb-3">
                 <CardTitle className="text-sm font-bold uppercase tracking-wider text-slate-800 dark:text-slate-200">Ảnh bìa Album <span className="text-destructive">*</span></CardTitle>
               </CardHeader>

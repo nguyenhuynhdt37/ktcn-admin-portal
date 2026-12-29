@@ -357,7 +357,7 @@ export function ArticlesPage() {
         </div>
 
         {!filters.deleted && (
-          <Button asChild className="cursor-pointer shadow-md bg-primary text-primary-foreground hover:bg-primary/95 flex items-center gap-1.5 self-start sm:self-auto">
+          <Button asChild data-guide="articles-create" className="cursor-pointer shadow-md bg-primary text-primary-foreground hover:bg-primary/95 flex items-center gap-1.5 self-start sm:self-auto">
             <Link to="/articles/create">
               <Plus className="h-4 w-4" /> Viết bài mới
             </Link>
@@ -437,7 +437,7 @@ export function ArticlesPage() {
       {/* Tabs chuyển đổi giữa Bài viết, Bản nháp và Thùng rác */}
       <div className="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4 border-b border-border pb-4">
         <Tabs value={filters.deleted ? 'trash' : filters.is_draft ? 'drafts' : 'articles'} onValueChange={handleTabChange} className="w-full sm:w-auto">
-          <TabsList className="grid w-full grid-cols-3 sm:w-[390px]">
+          <TabsList data-guide="articles-tabs" className="grid w-full grid-cols-3 sm:w-[390px]">
             <TabsTrigger value="articles" className="text-xs font-semibold cursor-pointer">
               Bài viết chính
             </TabsTrigger>
@@ -474,28 +474,30 @@ export function ArticlesPage() {
           </CardContent>
         </Card>
       ) : (
-        <DataTable
-          columns={columns}
-          data={data?.items || []}
-          canSelectRow={(article) => canManageArticle(currentUser, article)}
-          pageSize={filters.page_size || 10}
-          totalCount={data?.total_items || 0}
-          pageCount={data?.total_pages || 0}
-          pageIndex={filters.page! - 1}
-          onPageChange={(index) => handlePageChange(index + 1)}
-          isLoading={isLoading || isFetching}
-          sorting={sorting}
-          onSortingChange={handleSortingChange}
-          rowSelection={rowSelection}
-          onRowSelectionChange={setRowSelection}
-          onPageSizeChange={(size) =>
-            handleFilterChange({
-              ...filters,
-              page_size: size,
-              page: 1,
-            })
-          }
-        />
+        <div data-guide="articles-table">
+          <DataTable
+            columns={columns}
+            data={data?.items || []}
+            canSelectRow={(article) => canManageArticle(currentUser, article)}
+            pageSize={filters.page_size || 10}
+            totalCount={data?.total_items || 0}
+            pageCount={data?.total_pages || 0}
+            pageIndex={filters.page! - 1}
+            onPageChange={(index) => handlePageChange(index + 1)}
+            isLoading={isLoading || isFetching}
+            sorting={sorting}
+            onSortingChange={handleSortingChange}
+            rowSelection={rowSelection}
+            onRowSelectionChange={setRowSelection}
+            onPageSizeChange={(size) =>
+              handleFilterChange({
+                ...filters,
+                page_size: size,
+                page: 1,
+              })
+            }
+          />
+        </div>
       )}
 
       {/* Floating Bulk Actions Toolbar (Notion & Vercel Style) */}

@@ -120,7 +120,7 @@ export function ProgramsPage() {
             <CheckCircle2 className="size-4 text-emerald-600" />
             {data?.total ?? 0} chương trình
           </span>
-          <Button size="sm" className="cursor-pointer" onClick={openCreateDialog}>
+          <Button data-guide="programs-create" size="sm" className="cursor-pointer" onClick={openCreateDialog}>
             <Plus className="size-4" />
             Thêm chương trình đào tạo
           </Button>
@@ -128,7 +128,7 @@ export function ProgramsPage() {
       </header>
 
       <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
-        <label className="relative block w-full sm:max-w-md">
+        <label data-guide="programs-search" className="relative block w-full sm:max-w-md">
           <span className="sr-only">Tìm chương trình</span>
           <Search className="absolute left-3 top-2.5 size-4 text-muted-foreground" />
           <Input
@@ -155,7 +155,7 @@ export function ProgramsPage() {
         </Button>
       </div>
 
-      <div className="overflow-hidden rounded-md border bg-card">
+      <div data-guide="programs-list" className="overflow-hidden rounded-md border bg-card">
         <div className="grid grid-cols-[minmax(0,1fr)_120px] border-b bg-muted/40 px-4 py-2 text-xs font-semibold uppercase text-muted-foreground sm:grid-cols-[120px_minmax(0,1fr)_150px_150px_120px]">
           <span className="hidden sm:block">Mã ngành</span>
           <span>Chương trình</span>

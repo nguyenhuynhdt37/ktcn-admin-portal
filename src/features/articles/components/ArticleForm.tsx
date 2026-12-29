@@ -98,6 +98,7 @@ export function ArticleForm({ articleId, showDraftsFeature = true }: ArticleForm
     setTagIds,
     status,
     setStatus,
+    canHide,
     publishAt,
     setPublishAt,
     expireAt,
@@ -239,6 +240,7 @@ export function ArticleForm({ articleId, showDraftsFeature = true }: ArticleForm
               type="button"
               variant="outline"
               asChild
+              data-guide="article-preview"
               className="gap-2 text-xs font-semibold hover:bg-muted cursor-pointer"
             >
               <a href={`/articles/${currentArticleId}/preview`} target="_blank" rel="noopener noreferrer">
@@ -249,7 +251,7 @@ export function ArticleForm({ articleId, showDraftsFeature = true }: ArticleForm
           )}
 
           {showDraftsFeature && (
-            <>
+            <div data-guide="article-drafts" className="flex items-center gap-2">
               <Button
                 type="button"
                 variant="outline"
@@ -274,7 +276,7 @@ export function ArticleForm({ articleId, showDraftsFeature = true }: ArticleForm
                   </Badge>
                 )}
               </Button>
-            </>
+            </div>
           )}
         </div>
       </div>
@@ -285,7 +287,7 @@ export function ArticleForm({ articleId, showDraftsFeature = true }: ArticleForm
         {/* Left Column (col-span-8) - Editor & Basic info */}
         <div className="lg:col-span-8 space-y-6">
           {/* Language Switcher */}
-          <div className="flex border bg-muted/20 rounded-lg p-1 gap-1">
+          <div data-guide="article-languages" className="flex border bg-muted/20 rounded-lg p-1 gap-1">
             {[
               { code: 'vi' as const, label: 'Tiếng Việt' },
               { code: 'en' as const, label: 'Tiếng Anh' },
@@ -466,6 +468,7 @@ export function ArticleForm({ articleId, showDraftsFeature = true }: ArticleForm
               isTagsLoading={isTagsLoading}
               status={status}
               setStatus={setStatus}
+              canHide={canHide}
               publishAt={publishAt}
               setPublishAt={setPublishAt}
               expireAt={expireAt}
@@ -487,7 +490,7 @@ export function ArticleForm({ articleId, showDraftsFeature = true }: ArticleForm
           </div>
         </div>
 
-        <div className="lg:col-span-12 flex justify-end gap-3 pt-6 border-t border-border/60">
+        <div data-guide="article-actions" className="lg:col-span-12 flex justify-end gap-3 pt-6 border-t border-border/60">
           <Button
             type="button"
             variant="outline"
@@ -522,6 +525,8 @@ export function ArticleForm({ articleId, showDraftsFeature = true }: ArticleForm
               </>
             ) : (isEditMode && !articleDetail?.is_draft) ? (
               'Cập nhật bài viết'
+            ) : status === 'ARCHIVED' ? (
+              'Lưu bài ẩn'
             ) : (
               'Xuất bản bài viết'
             )}

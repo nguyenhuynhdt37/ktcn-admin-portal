@@ -10,7 +10,7 @@ interface StatusSectionProps {
 
 export function StatusSection({ isActive, setIsActive, disabled }: StatusSectionProps) {
   return (
-    <Card>
+    <Card data-guide="user-status">
       <CardContent className="flex items-center justify-between gap-4 p-5">
         <div className="space-y-0.5">
           <Label className="text-sm font-semibold text-foreground">Trạng thái hoạt động</Label>

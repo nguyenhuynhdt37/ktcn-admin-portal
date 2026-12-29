@@ -40,7 +40,7 @@ export function ArticleEditorSection({
 
   return (
     <>
-      <Card className="bg-card text-card-foreground text-left">
+      <Card data-guide="article-editor" className="bg-card text-card-foreground text-left">
         <CardHeader className="pb-3">
           <div className="space-y-1">
             <CardTitle className="text-base font-semibold">Nội dung bài viết</CardTitle>

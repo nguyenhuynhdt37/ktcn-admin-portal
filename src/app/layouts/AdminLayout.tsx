@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react'
+import { useCallback, useEffect, useState } from 'react'
 import { Link, NavLink, Outlet, useNavigate } from 'react-router'
 import {
   ROLE_LABELS,
@@ -38,6 +38,7 @@ import {
   FileSpreadsheet,
   Search,
   HelpCircle,
+  Keyboard,
   Building,
   Briefcase,
   GraduationCap,
@@ -47,6 +48,7 @@ import {
   Tag,
   MessageSquareText,
   BookOpen,
+  BookOpenCheck,
   Palette,
   PanelLeftClose,
   PanelLeftOpen,
@@ -62,6 +64,7 @@ import { CommandPalette } from '@/shared/components/CommandPalette'
 import { KeyboardShortcutsHelp } from '@/shared/components/KeyboardShortcutsHelp'
 import { getModifierKey, getAltKey } from '@/shared/utils/os'
 import { AdminNotificationBell } from '@/features/notifications/components/AdminNotificationBell'
+import { useQuickGuide } from '@/features/quick-guide/useQuickGuide'
 
 interface NavItem {
   label: string
@@ -101,6 +104,7 @@ function SidebarNavItem({ item, onClose, collapsed = false }: SidebarNavItemProp
       <NavLink
         to={item.href ?? item.children?.[0]?.href ?? '/'}
         end
+        data-guide={item.href ? `nav:${item.href}` : undefined}
         onClick={onClose}
         title={collapsed ? item.label : undefined}
         aria-label={collapsed ? item.label : undefined}
@@ -322,6 +326,14 @@ export function AdminLayout() {
   const { theme, setTheme } = useTheme()
   const navigate = useNavigate()
   const [mobileOpen, setMobileOpen] = useState(false)
+  // Khi hướng dẫn mở menu trên điện thoại, menu không được khóa các nút của hướng dẫn.
+  const [isMobileMenuModal, setIsMobileMenuModal] = useState(true)
+  const setMenuOpenForGuide = useCallback((open: boolean) => {
+    if (open) setIsMobileMenuModal(false)
+    setMobileOpen(open)
+  }, [])
+  const quickGuide = useQuickGuide(setMenuOpenForGuide)
+  const hotkeyOptions = { enabled: !quickGuide.active }
 
   // State điều khiển các phím tắt & thanh lệnh nhanh
   const [isCommandPaletteOpen, setIsCommandPaletteOpen] = useState(false)
@@ -358,14 +370,14 @@ export function AdminLayout() {
   const altKey = getAltKey()
 
   // 1. Phím tắt mở/đóng Command Palette (Cmd+K hoặc Ctrl+K)
-  useHotkeys('mod+k', () => setIsCommandPaletteOpen((prev) => !prev))
+  useHotkeys('mod+k', () => setIsCommandPaletteOpen((prev) => !prev), hotkeyOptions)
 
   // 2. Phím tắt ẩn/hiện Sidebar (Cmd+B hoặc Ctrl+B)
-  useHotkeys('mod+b', () => setIsSidebarCollapsed((prev) => !prev))
+  useHotkeys('mod+b', () => setIsSidebarCollapsed((prev) => !prev), hotkeyOptions)
 
   // 3. Phím tắt mở bảng trợ giúp phím tắt (? hoặc Cmd+/)
-  useHotkeys('shift+?', () => setIsHelpOpen((prev) => !prev))
-  useHotkeys('mod+/', () => setIsHelpOpen((prev) => !prev))
+  useHotkeys('shift+?', () => setIsHelpOpen((prev) => !prev), hotkeyOptions)
+  useHotkeys('mod+/', () => setIsHelpOpen((prev) => !prev), hotkeyOptions)
 
   // 4. Phím tắt chuyển đổi Theme (Alt+T)
   useHotkeys('alt+t', () => setTheme(theme === 'light' ? 'dark' : 'light'))
@@ -392,7 +404,15 @@ export function AdminLayout() {
       <div className="flex min-w-0 flex-1 flex-col overflow-hidden">
         <header className="flex h-16 shrink-0 items-center justify-between border-b bg-card px-4 md:px-6">
           <div className="flex items-center gap-4">
-            <Drawer open={mobileOpen} onOpenChange={setMobileOpen} direction="left">
+            <Drawer
+              open={mobileOpen}
+              onOpenChange={(open) => {
+                if (open) setIsMobileMenuModal(true)
+                setMobileOpen(open)
+              }}
+              modal={isMobileMenuModal}
+              direction="left"
+            >
               <DrawerTrigger asChild>
                 <Button variant="ghost" size="icon" className="md:hidden">
                   <Menu className="h-5 w-5" />
@@ -452,11 +472,28 @@ export function AdminLayout() {
               <span className="sr-only">Chuyển giao diện</span>
             </Button>
 
-            <AdminNotificationBell />
+            <Button
+              variant="ghost"
+              size="icon"
+              className="hidden sm:inline-flex"
+              onClick={quickGuide.startPage ?? quickGuide.startIntro}
+              title={quickGuide.startPage ? 'Hướng dẫn trang này' : 'Giới thiệu chung'}
+              aria-label={quickGuide.startPage ? 'Hướng dẫn trang này' : 'Giới thiệu chung'}
+            >
+              <HelpCircle className="h-5 w-5" />
+            </Button>
+
+            <div data-guide="notifications">
+              <AdminNotificationBell />
+            </div>
 
             <DropdownMenu>
               <DropdownMenuTrigger asChild>
-                <Button variant="ghost" className="flex items-center gap-1.5 px-2 hover:bg-muted py-1 h-auto rounded-lg">
+                <Button
+                  variant="ghost"
+                  data-guide="account-menu"
+                  className="flex items-center gap-1.5 px-2 hover:bg-muted py-1 h-auto rounded-lg"
+                >
                   <div className="flex h-7 w-7 items-center justify-center rounded-full bg-muted border overflow-hidden shrink-0">
                     {user?.avatar_url ? (
                       <img src={getMediaUrl(user.avatar_url)} alt={user.full_name} className="h-full w-full object-cover" />
@@ -481,8 +518,18 @@ export function AdminLayout() {
                   <Settings className="mr-2 h-4 w-4" />
                   <span>Giao diện & Bố cục</span>
                 </DropdownMenuItem>}
+                {quickGuide.startPage && (
+                  <DropdownMenuItem onClick={quickGuide.startPage}>
+                    <HelpCircle className="mr-2 h-4 w-4" />
+                    <span>Hướng dẫn trang này</span>
+                  </DropdownMenuItem>
+                )}
+                <DropdownMenuItem onClick={quickGuide.startIntro}>
+                  <BookOpenCheck className="mr-2 h-4 w-4" />
+                  <span>Giới thiệu chung</span>
+                </DropdownMenuItem>
                 <DropdownMenuItem onClick={() => setIsHelpOpen(true)}>
-                  <HelpCircle className="mr-2 h-4 w-4" />
+                  <Keyboard className="mr-2 h-4 w-4" />
                   <span>Trợ giúp phím tắt</span>
                   <DropdownMenuShortcut>?</DropdownMenuShortcut>
                 </DropdownMenuItem>
