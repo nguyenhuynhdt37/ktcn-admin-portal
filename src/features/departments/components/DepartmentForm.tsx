@@ -53,6 +53,8 @@ import { isValidWebsiteUrl, validateImageFile } from '@/shared/utils/security'
 import { CmsEditor } from '@/shared/components/CmsEditor'
 import { ConfirmDialog } from '@/shared/components/ConfirmDialog'
 import { DepartmentSeoAnalysisPanel } from './DepartmentSeoAnalysisPanel'
+import { DepartmentMissionFields } from './DepartmentMissionFields'
+import { isLeadershipUnit } from '../utils'
 import { departmentService } from '../services/departmentService'
 import type { Department } from '../types'
 
@@ -344,6 +346,7 @@ function DepartmentFormInner({
   })
 
   const unitType = form.watch('unit_type')
+  const showMission = isLeadershipUnit(form.watch('translations.vi.slug'))
 
   const parentUnitType = useMemo(() => {
     if (unitType !== 'school' && unitType !== 'faculty') return 'faculty'
@@ -928,13 +931,19 @@ function DepartmentFormInner({
                       <FileText className="h-4 w-4 text-primary" />
                       <span>Nội dung chi tiết ({activeTab.toUpperCase()})</span>
                     </CardTitle>
-                    <CardDescription className="text-[11px]">Lịch sử và tổng quan nghiên cứu.</CardDescription>
+                    <CardDescription className="text-[11px]">
+                      {showMission ? 'Sứ mệnh, tầm nhìn, lịch sử và tổng quan nghiên cứu.' : 'Lịch sử và tổng quan nghiên cứu.'}
+                    </CardDescription>
                   </div>
                 </div>
               </CardHeader>
               <CardContent className="space-y-5">
                 {/* ── Tiếng Việt Editors ── */}
                 {mountedTabs.has('vi') && <div className={cn("space-y-5", activeTab !== 'vi' && "hidden")}>
+                  {showMission && (
+                    <DepartmentMissionFields control={form.control} lang="vi" onTranslate={handleTranslateHtml} />
+                  )}
+
                   {/* Lịch sử VI */}
                   <div className="space-y-2">
                     <div className="flex items-center justify-between">
@@ -1008,6 +1017,10 @@ function DepartmentFormInner({
 
                 {/* ── Tiếng Anh Editors ── */}
                 {mountedTabs.has('en') && <div className={cn("space-y-5", activeTab !== 'en' && "hidden")}>
+                  {showMission && (
+                    <DepartmentMissionFields control={form.control} lang="en" onTranslate={handleTranslateHtml} />
+                  )}
+
                   {/* Lịch sử EN */}
                   <div className="space-y-2">
                     <Label className="text-xs font-semibold flex items-center gap-1.5">
