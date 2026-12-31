@@ -43,6 +43,7 @@ import {
   Briefcase,
   GraduationCap,
   Images,
+  GalleryHorizontal,
   Languages,
   BrainCircuit,
   Tag,
@@ -217,6 +218,7 @@ function SidebarContent({ user, onClose, collapsed = false }: SidebarContentProp
       { label: 'Giảng viên', href: '/teachers', icon: GraduationCap, permission: null },
 
       { type: 'group', label: 'Giao diện' },
+      { label: 'Ảnh trượt trang chủ', href: '/banners', icon: GalleryHorizontal, permission: null },
       { label: 'Giao diện & Bố cục', href: '/appearance', icon: Palette, permission: null },
 
       { type: 'group', label: 'Hệ thống & AI' },
