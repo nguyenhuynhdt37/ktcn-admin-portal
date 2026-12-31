@@ -97,7 +97,7 @@ const bannerFormResolver = zodResolver(bannerFormSchema)
 
 // Map position key to localized Vietnamese label
 const positionOptions = [
-  { value: BannerPosition.HOME_HERO, label: 'Carousel trượt lớn đầu trang chủ' },
+  { value: BannerPosition.HOME_HERO, label: 'Ảnh trượt đầu trang chủ' },
   { value: BannerPosition.HOME_POPUP, label: 'Popup thông báo trang chủ' },
   { value: BannerPosition.HOME_TOP, label: 'Banner ngang phía trên trang chủ' },
   { value: BannerPosition.NEWS_TOP, label: 'Banner đầu trang tin tức' },
@@ -454,7 +454,7 @@ export function BannerForm({
                       </div>
                       <div className="space-y-0.5">
                         <span className="text-xs font-semibold text-slate-700 dark:text-slate-300">Tải ảnh lên</span>
-                        <p className="text-[11px] text-muted-foreground">Kích thước: 1920x600 hoặc tỷ lệ 16:5</p>
+                        <p className="text-[11px] text-muted-foreground">Ảnh ngang 1600x900 (tỷ lệ 16:9)</p>
                       </div>
                     </div>
                   )}

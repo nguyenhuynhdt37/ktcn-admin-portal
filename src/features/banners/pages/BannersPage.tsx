@@ -25,7 +25,7 @@ import { useDebounce } from '@/shared/hooks/useDebounce'
 
 const positionFilterOptions = [
   { value: 'all', label: 'Tất cả vị trí hiển thị' },
-  { value: BannerPosition.HOME_HERO, label: 'Carousel trượt lớn đầu trang chủ' },
+  { value: BannerPosition.HOME_HERO, label: 'Ảnh trượt đầu trang chủ' },
   { value: BannerPosition.HOME_POPUP, label: 'Popup thông báo trang chủ' },
   { value: BannerPosition.HOME_TOP, label: 'Banner ngang phía trên trang chủ' },
   { value: BannerPosition.NEWS_TOP, label: 'Banner đầu trang tin tức' },
