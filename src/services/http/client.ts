@@ -3,6 +3,18 @@ import type { AxiosError, InternalAxiosRequestConfig } from 'axios'
 import { env } from '@/app/config/env'
 import { useAuthStore } from '@/stores/authStore'
 import { toast } from 'sonner'
+import { shrinkImage } from '@/shared/utils/uploadImage'
+
+declare module 'axios' {
+  interface AxiosRequestConfig {
+    /** Cạnh dài tối đa của ảnh khi gọi API tải tệp. */
+    maxImageEdge?: number
+  }
+}
+
+const UPLOAD_PATH = '/admin/media/upload'
+/** Tệp tối đa 10MB; đường truyền tới máy chủ có lúc chậm nên phải chờ lâu hơn các yêu cầu khác. */
+const UPLOAD_TIMEOUT = 300000
 
 export const httpClient = axios.create({
   baseURL: env.VITE_API_URL,
@@ -28,7 +40,15 @@ const processQueue = (error: unknown) => {
 }
 
 httpClient.interceptors.request.use(
-  (config: InternalAxiosRequestConfig) => {
+  async (config: InternalAxiosRequestConfig) => {
+    if (config.url === UPLOAD_PATH && config.data instanceof FormData) {
+      config.timeout = UPLOAD_TIMEOUT
+      const file = config.data.get('file')
+      if (file instanceof File) {
+        const smaller = await shrinkImage(file, config.maxImageEdge)
+        if (smaller !== file) config.data.set('file', smaller, smaller.name)
+      }
+    }
     return config
   },
   (error) => {
@@ -123,6 +143,7 @@ httpClient.interceptors.response.use(
       const errorMessage =
         responseData?.error?.message ||
         responseData?.message ||
+        (error.code === 'ECONNABORTED' && 'Đường truyền quá chậm, yêu cầu đã hết thời gian chờ. Vui lòng thử lại.') ||
         error.message ||
         'Đã xảy ra lỗi hệ thống'
       toast.error(errorMessage)

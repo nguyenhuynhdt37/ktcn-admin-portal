@@ -52,7 +52,7 @@ import { CmsEditor } from '@/shared/components/CmsEditor'
 import { ConfirmDialog } from '@/shared/components/ConfirmDialog'
 import { DepartmentSeoAnalysisPanel } from './DepartmentSeoAnalysisPanel'
 import { DepartmentMissionFields } from './DepartmentMissionFields'
-import { isLeadershipUnit } from '../utils'
+import { isLeadershipUnit, seoContent, translateNameAndIntro } from '../utils'
 import { departmentService } from '../services/departmentService'
 import type { Department } from '../types'
 
@@ -459,27 +459,9 @@ function DepartmentFormInner({
     setIsTranslatingName(true)
     setIsTranslatingDesc(true)
     try {
-      // Dịch tên
-      const nameRes = await httpClient.post<Record<string, string>>('/translation', {
-        text: nameVi,
-        target_languages: ['en'],
-        context: 'department_name'
-      })
-      if (nameRes.data?.en) {
-        form.setValue('translations.en.name', nameRes.data.en)
-      }
-
-      // Dịch mô tả
-      if (descVi) {
-        const descRes = await httpClient.post<Record<string, string>>('/translation', {
-          text: descVi,
-          target_languages: ['en'],
-          context: 'department_description'
-        })
-        if (descRes.data?.en) {
-          form.setValue('translations.en.description', descRes.data.en)
-        }
-      }
+      const translated = await translateNameAndIntro((url, body, config) => httpClient.post(url, body, config), nameVi, descVi)
+      form.setValue('translations.en.name', translated.name)
+      if (translated.description) form.setValue('translations.en.description', translated.description)
 
       toast.success('Dịch tự động thành công!')
     } catch (err) {
@@ -986,11 +968,7 @@ function DepartmentFormInner({
                   getFormValues={() => ({
                     name: form.getValues(`translations.${activeTab}.name`) || '',
                     description: form.getValues(`translations.${activeTab}.description`) || '',
-                    mission: form.getValues(`translations.${activeTab}.mission`) || '',
-                    vision: form.getValues(`translations.${activeTab}.vision`) || '',
-                    // Hai ô cũ không còn sửa được và không hiện trên website, nên không tính điểm.
-                    history: '',
-                    research_overview: '',
+                    ...seoContent(form.getValues(`translations.${activeTab}`), showMission),
                     seo_title: form.getValues(`translations.${activeTab}.seo_title`) || '',
                     seo_description: form.getValues(`translations.${activeTab}.seo_description`) || '',
                     thumbnail_object_key: form.getValues('thumbnail_object_key') || '',

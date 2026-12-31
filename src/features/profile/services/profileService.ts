@@ -1,4 +1,5 @@
 import { httpClient } from '@/services/http/client'
+import { AVATAR_IMAGE_EDGE } from '@/shared/utils/uploadImage'
 import type {
   MyProfileResponse,
   ProfileUpdateRequest,
@@ -43,6 +44,7 @@ export const profileService = {
     const formData = new FormData()
     formData.append('file', file)
     const { data } = await httpClient.post<{ id: string; name: string }>('/admin/media/upload', formData, {
+      maxImageEdge: AVATAR_IMAGE_EDGE,
       headers: { 'Content-Type': 'multipart/form-data' },
     })
     return data
